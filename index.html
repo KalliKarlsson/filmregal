@@ -12,7 +12,6 @@
 :root{
   --bg:#e9edf3; --surface:#fff; --ink:#14213d; --soft:#52607a; --line:#c6cedb;
   --action:#14213d; --on-action:#fff; --mark:#f2b705; --danger:#b3261e;
-  --dvd:#5b6472; --blu:#1559b7; --uhd:#10151f; --dig:#25704f;
   --head:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;
   --body:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif;
   color-scheme:light dark;
@@ -54,23 +53,19 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .chip{flex:none;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:transparent;font-weight:500;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--action);color:var(--on-action);border-color:var(--action)}
 .selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
-.selects select:first-child{grid-column:1/-1}
+.selects select:first-child,.selects.two select{grid-column:1/-1}
 .selects select{font-size:16px;padding-left:10px}
 
-/* Regal: jede Hülle hat einen Rücken, der Format oder Status zeigt */
+/* Regal */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 12px;padding:0;margin:0;list-style:none}
 .tile{display:block;text-decoration:none;min-width:0}
-.case{position:relative;display:flex;aspect-ratio:3/4.1;border-radius:3px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
-.spine{flex:0 0 17px;display:flex;flex-direction:column}
-.spine span{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:600 11px/17px var(--head);color:#fff;background:#14213d;white-space:nowrap}
-.spine .f-dvd{background:var(--dvd)} .spine .f-blu{background:var(--blu)}
-.spine .f-uhd{background:var(--uhd)} .spine .f-dig{background:var(--dig)}
-.spine .s-wish{background:var(--mark);color:#14213d}
-.spine .s-seen{background:var(--line);color:var(--ink)}
+.case{position:relative;display:flex;aspect-ratio:2/3;border-radius:3px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 .cover{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font:600 14px/1.2 var(--head);padding:6px;overflow:hidden;overflow-wrap:anywhere}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;color:transparent}
-.tick{position:absolute;right:5px;bottom:5px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#14213d;display:grid;place-items:center}
+.badges{position:absolute;right:5px;bottom:5px;display:flex;gap:4px}
+.tick{width:24px;height:24px;border-radius:50%;background:var(--mark);color:#14213d;display:grid;place-items:center}
 .tick svg{width:14px;height:14px}
+.tick.disk{background:#14213d;color:#fff;box-shadow:0 0 0 1px #aab6cd}
 .name{margin-top:7px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sub{font-size:13px;color:var(--soft);line-height:1.35}
 
@@ -90,8 +85,8 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .on{background:var(--mark)!important;color:#14213d!important;border-color:var(--mark)!important}
 
 nav{position:fixed;inset:auto 0 0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav div{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;text-decoration:none;font-size:13px;font-weight:500;color:var(--soft);border-top:3px solid transparent;margin-top:-1px}
+nav div{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;text-decoration:none;font-size:12px;font-weight:500;color:var(--soft);border-top:3px solid transparent;margin-top:-1px}
 nav a[aria-current]{color:var(--ink);border-color:var(--mark);font-weight:600}
 nav svg{width:24px;height:24px}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -132,6 +127,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 <nav aria-label="Bereiche"><div>
 <a href="#filme"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>Filme</a>
 <a href="#serien"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 2 4 5 4-5"/></svg>Serien</a>
+<a href="#wunschliste"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>Wunschliste</a>
 <a href="#suche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suche</a>
 <a href="#mehr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</a>
 </div></nav>
@@ -180,7 +176,7 @@ const key = it => it.type + '/' + it.id;
 const items = new Map();
 let token = '', lastBackup = 0, changes = 0;
 let view = 'filme', openKey = null, cameFromApp = false, preview = null, confirmDelete = false, pendingImport = null;
-const filters = {movie:{q:'',status:'alle',format:'',genre:'',sort:'added'}, tv:{q:'',status:'alle',format:'',genre:'',sort:'added'}};
+const filters = {movie:{q:'',status:'alle',format:'',genre:'',sort:'added'}, tv:{q:'',status:'alle',format:'',genre:'',sort:'added'}, wish:{q:'',status:'alle',format:'',genre:'',sort:'added'}};
 const search = {q:'', kind:'multi', list:[], page:0, pages:0, state:'idle', error:'', run:0, tab:0};
 
 function toast(msg) {
@@ -246,7 +242,7 @@ function fromResult(r, type) {
   const date = r.release_date || r.first_air_date || '';
   return {type, id:r.id, title:r.title || r.name || 'Ohne Titel', date, poster:r.poster_path || '',
     overview:r.overview || '', genres:[], cast:[], by:[], runtime:0, seasons:null, meta:0,
-    own:false, wish:false, seen:false, rating:0, formats:[], note:'', added:0, updated:0};
+    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], note:'', added:0, updated:0};
 }
 async function fetchMeta(type, id) {
   const p = {append_to_response:'credits', language:'de-DE'};
@@ -301,6 +297,7 @@ function deriveSeries(it) {
 function setStatus(it, f) {
   const v = !it[f];
   it[f] = v;
+  if (f === 'ripped') return;
   if (f === 'wish') return void (v && it.own && setStatus(it, 'own'));
   if (it.seasons) {
     if (v) regular(it).forEach(s => s[f] = true);
@@ -316,58 +313,60 @@ async function touch(it) {
 
 /* ---------- Ansichten ---------- */
 const year = it => (it.date || '').slice(0, 4);
-function spine(it) {
-  if (it.own) return it.formats.length
-    ? Object.keys(FORMATS).filter(f => it.formats.includes(f)).map(f => `<span class="f-${f}">${FORMATS[f]}</span>`).join('')
-    : '<span>Vorhanden</span>';
-  if (it.wish) return '<span class="s-wish">Wunschliste</span>';
-  return `<span class="s-seen">${it.seen ? 'Gesehen' : ''}</span>`;
-}
+const DISK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18M17 16.5h.01"/></svg>';
 function caseHtml(it, w = 342) {
-  return `<span class="case"><span class="spine">${spine(it)}</span><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : ''}</span>`;
+  const b = (it.own && it.ripped ? `<span class="tick disk">${DISK}<span class="sr">Digitalisiert</span></span>` : '') + (it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
+  return `<span class="case"><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
 }
 function tile(it) {
-  let sub = year(it);
-  if (it.type === 'tv' && it.seasons) {
-    const r = regular(it), n = r.filter(s => s.seen).length;
-    if (n && n < r.length) sub = `${n} von ${r.length} gesehen`;
-    else if (r.length) sub = r.length === 1 ? '1 Staffel' : `${r.length} Staffeln`;
+  let info = year(it);
+  if (!it.own) info = [it.type === 'tv' ? 'Serie' : 'Film', info].filter(Boolean).join(', ');
+  else {
+    if (it.type === 'tv' && it.seasons) {
+      const r = regular(it), n = r.filter(s => s.seen).length;
+      if (n && n < r.length) info = `${n} von ${r.length} gesehen`;
+      else if (r.length) info = r.length === 1 ? '1 Staffel' : `${r.length} Staffeln`;
+    }
+    info = [info, ...Object.keys(FORMATS).filter(f => it.formats.includes(f)).map(f => FORMATS[f])].filter(Boolean).join(', ');
   }
-  return `<li><a class="tile" href="#t/${key(it)}">${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${esc(sub)}</span></a></li>`;
+  return `<li><a class="tile" href="#t/${key(it)}">${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${esc(info)}</span></a></li>`;
 }
-const STATUS = {alle:['Alle', () => true], own:['Vorhanden', i => i.own], open:['Noch nicht gesehen', i => i.own && !i.seen], wish:['Wunschliste', i => i.wish], seen:['Gesehen', i => i.seen]};
+const SHELF = {alle:['Alle', () => true], open:['Noch nicht gesehen', i => !i.seen], seen:['Gesehen', i => i.seen], ripped:['Digitalisiert', i => i.ripped], unripped:['Nicht digitalisiert', i => !i.ripped]};
+const WISH = {alle:['Alle', () => true], movie:['Filme', i => i.type === 'movie'], tv:['Serien', i => i.type === 'tv']};
+const statusOf = m => m === 'wish' ? WISH : SHELF;
 const SORT = {added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], title:['Titel A–Z', () => 0], year:['Neueste zuerst', (a, b) => (b.date || '').localeCompare(a.date || '')], rating:['Beste Bewertung', (a, b) => b.rating - a.rating]};
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'de', {numeric:true});
-const typeOf = () => view === 'serien' ? 'tv' : 'movie';
-const ofType = t => [...items.values()].filter(i => i.type === t);
+const mode = () => ({serien:'tv', wunschliste:'wish'})[view] || 'movie';
+const pool = m => [...items.values()].filter(i => m === 'wish' ? i.wish : i.own && i.type === m);
+const loose = () => [...items.values()].filter(i => !i.own && !i.wish).sort(byTitle);
 const options = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
 
 function renderShelf() {
-  const type = typeOf(), f = filters[type], all = ofType(type), label = type === 'tv' ? 'Serien' : 'Filme';
+  const type = mode(), f = filters[type], all = pool(type), label = {movie:'Filme', tv:'Serien', wish:'Wunschliste'}[type];
   if (!all.length) {
-    $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>Hier steht noch nichts</h2><p>Suche einen Titel und lege ihn mit einem Tipp in deine Sammlung oder auf die Wunschliste.</p><a href="#suche"><button class="btn main" tabindex="-1">${type === 'tv' ? 'Serie' : 'Film'} suchen</button></a></div>` : setupHtml()}`;
+    $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>Hier steht noch nichts</h2><p>Suche einen Titel und tippe auf „${type === 'wish' ? 'Wunschliste' : 'Vorhanden'}“.</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:'Film', tv:'Serie', wish:'Titel'}[type]} suchen</button></a></div>` : setupHtml()}`;
     return;
   }
   const genres = [...new Set(all.flatMap(i => i.genres))].sort((a, b) => a.localeCompare(b, 'de'));
   if (f.genre && !genres.includes(f.genre)) f.genre = '';
   $('#main').innerHTML = `<div class="top"><h1>${label}</h1><span class="count" id="count"></span></div>
   ${changes >= 10 ? `<div class="note"><p>${changes} Änderungen seit dem letzten Backup.</p><button class="btn" data-act="export">Sichern</button></div>` : ''}
-  <input type="search" id="fq" placeholder="In der Sammlung suchen" aria-label="In der Sammlung suchen" value="${esc(f.q)}" autocomplete="off">
-  <div class="chips">${Object.entries(STATUS).map(([k, [l]]) => `<button class="chip" data-act="status" data-v="${k}" aria-pressed="${f.status === k}">${l}</button>`).join('')}</div>
-  <div class="selects"><select data-f="sort" aria-label="Sortierung">${options(Object.entries(SORT).map(([k, v]) => [k, v[0]]), f.sort)}</select>
+  <input type="search" id="fq" placeholder="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" aria-label="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" value="${esc(f.q)}" autocomplete="off">
+  <div class="chips">${Object.entries(statusOf(type)).map(([k, [l]]) => `<button class="chip" data-act="status" data-v="${k}" aria-pressed="${f.status === k}">${l}</button>`).join('')}</div>
+  <div class="selects${type === 'wish' ? ' two' : ''}"><select data-f="sort" aria-label="Sortierung">${options(Object.entries(SORT).map(([k, v]) => [k, v[0]]), f.sort)}</select>
   <select data-f="genre" aria-label="Genre">${options([['', 'Alle Genres'], ...genres.map(g => [g, g])], f.genre)}</select>
-  <select data-f="format" aria-label="Format">${options([['', 'Alle Formate'], ...Object.entries(FORMATS)], f.format)}</select></div>
+  ${type === 'wish' ? '' : `<select data-f="format" aria-label="Format">${options([['', 'Alle Formate'], ...Object.entries(FORMATS)], f.format)}</select>`}</div>
   <div id="list"></div>`;
   renderList();
 }
 function renderList() {
-  const type = typeOf(), f = filters[type], all = ofType(type), q = f.q.trim().toLocaleLowerCase('de');
-  const list = all.filter(i => STATUS[f.status][1](i) && (!f.genre || i.genres.includes(f.genre)) && (!f.format || (i.own && i.formats.includes(f.format)))
+  const type = mode(), f = filters[type], all = pool(type), q = f.q.trim().toLocaleLowerCase('de');
+  const list = all.filter(i => statusOf(type)[f.status][1](i) && (!f.genre || i.genres.includes(f.genre)) && (!f.format || i.formats.includes(f.format))
     && (!q || [i.title, i.note, ...i.cast, ...i.by].join(' ').toLocaleLowerCase('de').includes(q)))
     .sort((a, b) => SORT[f.sort][1](a, b) || byTitle(a, b));
   $('#count').textContent = list.length === all.length ? all.length : `${list.length} von ${all.length}`;
   $('#list').innerHTML = list.length ? `<ul class="grid">${list.map(tile).join('')}</ul>`
-    : '<div class="empty"><h2>Kein Titel passt</h2><p>Mit diesen Filtern ist nichts in deiner Sammlung.</p><button class="btn" data-act="reset">Filter zurücksetzen</button></div>';
+    : '<div class="empty"><h2>Kein Titel passt</h2><p>Mit diesen Filtern gibt es hier keinen Treffer.</p><button class="btn" data-act="reset">Filter zurücksetzen</button></div>';
 }
 
 function setupHtml() {
@@ -434,8 +433,9 @@ function renderMore() {
   <p class="muted">Letztes Backup: ${esc(last)}. Änderungen seitdem: ${changes}.</p>
   <div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="copy">Als Text kopieren</button></div></section>
   <section><h2>Backup einlesen</h2><div id="imp">${importHtml()}</div></section>
+  ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.1</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -477,8 +477,8 @@ function renderDetail() {
   el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Zurück</button></div><div class="dbody">
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
-  ${it.title ? `<div class="sec"><div class="three">${b('own', 'Vorhanden')}${b('seen', 'Gesehen')}${b('wish', 'Wunschliste')}</div></div>
-  ${it.own ? `<div class="sec"><h2>Format</h2><div class="row">${Object.entries(FORMATS).map(([k, l]) => `<button class="chip" aria-pressed="${it.formats.includes(k)}" data-act="format" data-v="${k}">${l}</button>`).join('')}</div></div>` : ''}
+  ${it.title ? `<div class="sec"><div class="three">${b('own', 'Vorhanden')}${b('seen', 'Gesehen')}${b('wish', 'Wunschliste')}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
+  ${it.own ? `<div class="sec"><h2>Digitalisiert</h2><button class="btn${it.ripped ? ' on' : ''}" aria-pressed="${!!it.ripped}" data-act="set" data-v="ripped">${it.ripped ? 'Ja, digitalisiert' : 'Als digitalisiert markieren'}</button></div><div class="sec"><h2>Format</h2><div class="row">${Object.entries(FORMATS).map(([k, l]) => `<button class="chip" aria-pressed="${it.formats.includes(k)}" data-act="format" data-v="${k}">${l}</button>`).join('')}</div></div>` : ''}
   ${it.seasons && it.seasons.length ? `<div class="sec"><h2>Staffeln</h2>${it.seasons.map(s => {
     const out = isOut(s) || (s.n === 0 && (!s.date || s.date <= today()));
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
@@ -522,7 +522,7 @@ function cleanItem(r) {
   const str = v => typeof v === 'string' ? v : '', num = v => Number.isFinite(v) ? v : 0, arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
-    genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), own:!!r.own, wish:!!r.wish, seen:!!r.seen,
+    genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
     rating:Math.min(5, Math.max(0, Math.round(num(r.rating)))), formats:arr(r.formats).filter(f => Object.hasOwn(FORMATS, f)), note:str(r.note), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
@@ -543,11 +543,11 @@ async function finishImport(replace) {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, suche:renderSearch, mehr:renderMore})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore})[view](); }
 function route() {
   const h = location.hash.slice(1), m = h.match(/^t\/((?:movie|tv)\/\d+)$/);
   if (m) { if (!$('#main').innerHTML) renderView(); openDetail(m[1]); return; }
-  const wasOpen = !!openKey, next = ['filme', 'serien', 'suche', 'mehr'].includes(h) ? h : 'filme', same = next === view;
+  const wasOpen = !!openKey, next = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'].includes(h) ? h : 'filme', same = next === view;
   const from = openKey; closeDetail(); view = next;
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const y = scrollY; renderView();
@@ -558,8 +558,8 @@ function route() {
 
 /* ---------- Eingaben ---------- */
 const actions = {
-  status(b) { filters[typeOf()].status = b.dataset.v; document.querySelectorAll('.chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderList(); },
-  reset() { const t = typeOf(); filters[t] = {q:'', status:'alle', format:'', genre:'', sort:filters[t].sort}; renderShelf(); },
+  status(b) { filters[mode()].status = b.dataset.v; document.querySelectorAll('.chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderList(); },
+  reset() { const t = mode(); filters[t] = {q:'', status:'alle', format:'', genre:'', sort:filters[t].sort}; renderShelf(); },
   kind(b) { search.kind = b.dataset.v; document.querySelectorAll('.chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); runSearch(); },
   retry() { runSearch(search.page > 0); }, more() { runSearch(true); },
   async quick(b) {
@@ -583,7 +583,7 @@ const actions = {
     const it = current(), k = key(it);
     if (!await persist(() => Storage.del(k))) return;
     items.delete(k); countChange();
-    search.list = search.list.map(r => key(r) === k ? {...it, own:false, wish:false, seen:false, rating:0, formats:[], note:'', added:0, meta:0, seasons:null} : r);
+    search.list = search.list.map(r => key(r) === k ? {...it, own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], note:'', added:0, meta:0, seasons:null} : r);
     toast(`„${it.title}“ entfernt.`); actions.close();
   },
   async token(b) {
@@ -610,13 +610,13 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'fq') { filters[typeOf()].q = t.value; renderList(); }
+  if (t.id === 'fq') { filters[mode()].q = t.value; renderList(); }
   else if (t.id === 'sq') { search.q = t.value; search.run++; clearTimeout(search.tab); search.tab = setTimeout(runSearch, 350); }
   else if (t.id === 'note') { const it = current(); it.note = t.value; it.updated = Date.now(); Storage.put(it).catch(() => {}); }
 });
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.dataset.f) { filters[typeOf()][t.dataset.f] = t.value; renderList(); }
+  if (t.dataset.f) { filters[mode()][t.dataset.f] = t.value; renderList(); }
   else if (t.id === 'note') { const it = current(); if (it && inShelf(it)) await save(it); }
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
