@@ -443,7 +443,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.2</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.3</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -537,7 +537,7 @@ function cleanItem(r) {
 function readImport(text) {
   const fail = m => { const e = $('#ierr'); if (e) { e.textContent = m; e.hidden = false; } };
   let d; try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return fail('Das ist kein lesbares Backup. Wähle die Datei „filmregal-backup-….json“ oder füge den ganzen Text ein.'); }
-  if (d?.app === 'filmregal-liste' && Array.isArray(d.items)) return startList(d.items) || fail('In dieser Liste sind keine Titel.');
+  if (d?.app === 'filmregal-liste' && Array.isArray(d.items)) return startList(d.items, d.target) || fail('In dieser Liste sind keine Titel.');
   const list = d?.app === 'filmregal' && Array.isArray(d.items) ? d.items.map(cleanItem).filter(Boolean) : [];
   if (!list.length) return fail('In diesem Backup sind keine Titel.');
   pendingImport = list; $('#imp').innerHTML = importHtml();
@@ -567,12 +567,12 @@ function similar(a, b) {
 }
 const saveQueue = () => Storage.set('queue', queue).catch(() => {});
 const countQ = st => queue.items.filter(e => st.includes(e.st)).length;
-function startList(raw) {
+function startList(raw, target) {
   const str = v => typeof v === 'string' ? v.trim().slice(0, 300) : '';
   const list = raw.filter(e => e && str(e.title)).map(e => ({title:str(e.title), search:str(e.search), year:Number.isInteger(e.year) ? e.year : 0, type:e.type === 'tv' ? 'tv' : 'movie',
     barcode:/^\d{6,14}$/.test(e.barcode) ? e.barcode : '', nr:Number.isInteger(e.nr) ? e.nr : 0, check:str(e.check), st:'open', cand:[]}));
   if (!list.length) return false;
-  queue = {format:'', ready:false, items:list}; listError = ''; assignAt = -1;
+  queue = {format:'', target:target === 'wish' ? 'wish' : 'own', ready:false, items:list}; listError = ''; assignAt = -1;
   saveQueue(); location.hash = 'zuordnen'; if (view === 'zuordnen') renderView();
   return true;
 }
@@ -610,11 +610,13 @@ async function lookup(e) {
   return {hit, cand:hit ? [hit, ...cand.filter(c => c.id !== hit.id)] : cand};
 }
 function takeEntry(e, c) {
-  const k = key(c), had = items.get(k), was = had && had.own;
+  const k = key(c), had = items.get(k), wish = queue.target === 'wish', was = had && (had.own || (wish && had.wish));
   const it = had || {...fromResult({id:c.id, title:c.title, release_date:c.date, poster_path:c.poster, overview:c.overview}, c.type), added:Date.now() + e.nr};
-  if (!it.own) setStatus(it, 'own');
+  // Vorhandene Titel kommen nicht auf die Wunschliste
+  if (wish) { if (was) { e.st = 'dup'; e.cand = []; return it; } setStatus(it, 'wish'); }
+  else if (!it.own) setStatus(it, 'own');
   if (e.barcode && !(it.barcodes || []).includes(e.barcode)) it.barcodes = [...(it.barcodes || []), e.barcode];
-  if (queue.format && !it.formats.includes(queue.format)) it.formats = [...it.formats, queue.format];
+  if (!wish && queue.format && !it.formats.includes(queue.format)) it.formats = [...it.formats, queue.format];
   it.updated = Date.now();
   items.set(k, it); e.st = was ? 'dup' : 'done'; e.cand = [];
   return it;
@@ -670,9 +672,10 @@ function progHtml() {
 function renderAssign() {
   const head = '<div class="top"><h1>Listen-Import</h1></div>';
   if (!queue) return void ($('#main').innerHTML = head + '<div class="empty"><h2>Keine Liste geladen</h2><p>Lies unter „Mehr“ eine Liste ein.</p><a href="#mehr"><button class="btn main" tabindex="-1">Zu „Mehr“</button></a></div>');
-  if (!queue.ready) return void ($('#main').innerHTML = `${head}<div class="settings"><section><h2>${queue.items.length} Titel gefunden</h2><p>Die App sucht jeden Titel bei TMDB und legt eindeutige Treffer als „Vorhanden“ in deine Sammlung. Bei unklaren Titeln fragt sie dich danach. Vorhandene Einträge bleiben erhalten.</p>
+  if (!queue.ready) return void ($('#main').innerHTML = `${head}<div class="settings"><section><h2>${queue.items.length} Titel gefunden</h2><p>Die App sucht jeden Titel bei TMDB und übernimmt eindeutige Treffer. Bei unklaren Titeln fragt sie dich danach. Vorhandene Einträge bleiben erhalten, und was du schon besitzt, kommt nicht auf die Wunschliste.</p>
     ${token ? '' : '<p class="err">Verbinde zuerst TMDB unter „Mehr“.</p>'}
-    <label for="lf">Format für alle Titel</label><select id="lf">${options([['', 'Offen lassen'], ...Object.entries(FORMATS)], '')}</select>
+    <label for="lt">Übernehmen in</label><select id="lt">${options([['own', 'Sammlung'], ['wish', 'Wunschliste']], queue.target)}</select>
+    <div id="lfbox"${queue.target === 'wish' ? ' hidden' : ''}><label for="lf">Format für alle Titel</label><select id="lf">${options([['', 'Offen lassen'], ...Object.entries(FORMATS)], '')}</select></div>
     <div class="row"><button class="btn main" data-act="lstart"${token ? '' : ' disabled'}>Import starten</button><button class="btn" data-act="ldrop">Abbrechen</button></div></section></div>`);
   const open = countQ(['open']);
   let body = '';
@@ -685,7 +688,7 @@ function renderAssign() {
       <div class="row" style="margin-top:12px"><button class="btn" data-act="asearch">Suchen</button><button class="btn" data-act="askip">Überspringen</button></div></section>`;
     else {
       const sk = queue.items.filter(x => x.st === 'skip');
-      body = `<section id="ask" class="sec"><h2>Import abgeschlossen</h2><p>${countQ(['done'])} Titel sind neu in deiner Sammlung. Sichere jetzt ein Backup.</p><div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="ldrop">Liste schließen</button></div>
+      body = `<section id="ask" class="sec"><h2>Import abgeschlossen</h2><p>${countQ(['done'])} Titel sind neu ${queue.target === 'wish' ? 'auf deiner Wunschliste' : 'in deiner Sammlung'}. Sichere jetzt ein Backup.</p><div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="ldrop">Liste schließen</button></div>
       ${sk.length ? `<h2 style="margin-top:24px">Übersprungen</h2><ul>${sk.map(x => `<li>${esc(x.title)}</li>`).join('')}</ul><button class="btn" data-act="lagain">Noch einmal zuordnen</button>` : ''}</section>`;
     }
   }
@@ -765,7 +768,7 @@ const actions = {
     token = v; await persist(() => Storage.set('token', v)); toast('Mit TMDB verbunden.'); renderView(); fillMeta();
   },
   async untoken() { token = ''; await persist(() => Storage.set('token', '')); toast('Token entfernt.'); renderView(); },
-  async lstart() { queue.format = $('#lf').value; queue.ready = true; await saveQueue(); runList(); renderAssign(); },
+  async lstart() { queue.target = $('#lt').value; queue.format = $('#lf').value; queue.ready = true; await saveQueue(); runList(); renderAssign(); },
   lrun() { runList(); renderAssign(); },
   async ldrop() { queue = null; assignAt = -1; listError = ''; await persist(() => Storage.set('queue', null)); location.hash = 'mehr'; },
   async lagain() { queue.items.forEach(e => { if (e.st === 'skip') e.st = 'ask'; }); assignAt = -1; await saveQueue(); renderAssign(); },
@@ -773,7 +776,7 @@ const actions = {
   async apick(b) {
     const e = queue.items[assignAt], c = (assignHits || e.cand)[+b.dataset.i], it = takeEntry(e, c);
     if (!await persist(() => Storage.put(it))) return;
-    countChange(); await saveQueue(); toast(e.st === 'dup' ? `„${c.title}“ war schon in der Sammlung.` : `„${c.title}“ übernommen.`);
+    countChange(); await saveQueue(); toast(e.st === 'dup' ? `„${c.title}“ hast du schon eingetragen.` : `„${c.title}“ übernommen.`);
     renderAssign(); scrollTo(0, 0); if (!it.meta) refresh(it).catch(() => {});
   },
   async askip() { queue.items[assignAt].st = 'skip'; await saveQueue(); renderAssign(); scrollTo(0, 0); },
@@ -797,6 +800,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.f) { filters[mode()][t.dataset.f] = t.value; renderList(); }
+  else if (t.id === 'lt') $('#lfbox').hidden = t.value === 'wish';
   else if (t.id === 'note') { const it = current(); if (it && inShelf(it)) await save(it); }
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
