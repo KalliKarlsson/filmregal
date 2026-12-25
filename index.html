@@ -117,6 +117,9 @@ dt{color:var(--soft)} dd{margin:0}
 .settings .row{margin-top:12px}
 ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .err{color:var(--danger);font-weight:600;margin-top:10px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;background:var(--mark)}
+.results button.pick{width:100%;text-align:left}
 .muted{color:var(--soft);font-size:15px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;max-width:480px;margin:auto;background:#14213d;color:#fff;box-shadow:0 0 0 1px #3b4866;border-radius:6px;padding:13px 16px;font-weight:500}
 @media (min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}
@@ -214,7 +217,7 @@ async function diagnose(e) {
   return (reach ? 'TMDB antwortet, aber der Browser gibt die Antwort nicht frei.' : 'Der Browser kommt nicht zu api.themoviedb.org durch. Möglich sind ein Werbeblocker, ein VPN oder ein DNS-Filter.')
     + ` Technische Angabe: ${e.name}, ${e.message}, ${location.host}.`;
 }
-async function api(path, params = {}, tk = token) {
+async function api(path, params = {}, tk = token, tries = 0) {
   if (!tk) throw new Error('Es ist noch kein TMDB-Zugang eingetragen. Das geht unter „Mehr“.');
   const u = new URL('https://api.themoviedb.org/3' + path);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
@@ -230,6 +233,10 @@ async function api(path, params = {}, tk = token) {
       catch (e) { if (!simple) throw e; r = await fetch(viaKey); useKey = true; }
     }
   } catch (e) { throw new Error(await diagnose(e)); }
+  if (r.status === 429 && tries < 4) {
+    await new Promise(ok => setTimeout(ok, 1000 * Math.min(10, (+r.headers.get('retry-after') || 1) + tries)));
+    return api(path, params, tk, tries + 1);
+  }
   if (r.status === 401) throw new Error('TMDB lehnt den Token ab. Kopiere den „API Read Access Token“ erneut und trage ihn unter „Mehr“ ein.');
   if (r.status === 404) throw new Error('TMDB kennt diesen Titel nicht mehr.');
   if (r.status === 429) throw new Error('Zu viele Anfragen an TMDB. Warte kurz und versuche es erneut.');
@@ -242,7 +249,7 @@ function fromResult(r, type) {
   const date = r.release_date || r.first_air_date || '';
   return {type, id:r.id, title:r.title || r.name || 'Ohne Titel', date, poster:r.poster_path || '',
     overview:r.overview || '', genres:[], cast:[], by:[], runtime:0, seasons:null, meta:0,
-    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], note:'', added:0, updated:0};
+    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], note:'', barcodes:[], added:0, updated:0};
 }
 async function fetchMeta(type, id) {
   const p = {append_to_response:'credits', language:'de-DE'};
@@ -362,7 +369,7 @@ function renderShelf() {
 function renderList() {
   const type = mode(), f = filters[type], all = pool(type), q = f.q.trim().toLocaleLowerCase('de');
   const list = all.filter(i => statusOf(type)[f.status][1](i) && (!f.genre || i.genres.includes(f.genre)) && (!f.format || i.formats.includes(f.format))
-    && (!q || [i.title, i.note, ...i.cast, ...i.by].join(' ').toLocaleLowerCase('de').includes(q)))
+    && (!q || [i.title, i.note, ...(i.barcodes || []), ...i.cast, ...i.by].join(' ').toLocaleLowerCase('de').includes(q)))
     .sort((a, b) => SORT[f.sort][1](a, b) || byTitle(a, b));
   $('#count').textContent = list.length === all.length ? all.length : `${list.length} von ${all.length}`;
   $('#list').innerHTML = list.length ? `<ul class="grid">${list.map(tile).join('')}</ul>`
@@ -432,10 +439,11 @@ function renderMore() {
   <section><h2>Backup</h2><p>Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.</p>
   <p class="muted">Letztes Backup: ${esc(last)}. Änderungen seitdem: ${changes}.</p>
   <div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="copy">Als Text kopieren</button></div></section>
-  <section><h2>Backup einlesen</h2><div id="imp">${importHtml()}</div></section>
+  ${queue ? listStatus() : ''}
+  <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.1</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.2</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -443,7 +451,7 @@ function importHtml() {
     return `<p><strong>${n} Titel im Backup gefunden.</strong></p><p>Beim Zusammenführen gilt bei doppelten Titeln der neuere Stand. Beim Ersetzen wird deine jetzige Sammlung (${items.size}) gelöscht.</p>
     <div class="row"><button class="btn main" data-act="imerge">Zusammenführen</button><button class="btn danger" data-act="ireplace">Sammlung ersetzen</button><button class="btn" data-act="icancel">Abbrechen</button></div>`;
   }
-  return `<label for="file">Backup-Datei</label><input type="file" id="file" accept=".json,.txt,application/json,text/plain">
+  return `<label for="file">Datei</label><input type="file" id="file" accept=".json,.txt,application/json,text/plain">
   <label for="paste">Oder Text einfügen</label><textarea id="paste" spellcheck="false" autocapitalize="off"></textarea><div class="row"><button class="btn" data-act="paste">Text prüfen</button></div><p class="err" id="ierr" role="alert" hidden></p>`;
 }
 
@@ -472,7 +480,7 @@ function closeDetail() {
 function renderDetail() {
   const it = current(), el = $('#detail'); if (!it || !openKey) return;
   const top = el.scrollTop, saved = inShelf(it);
-  const facts = [['Erschienen', it.date ? new Date(it.date + 'T12:00').toLocaleDateString('de-DE', {dateStyle:'long'}) : ''], ['Laufzeit', it.runtime ? `${it.runtime} Minuten` : ''], ['Genre', it.genres.join(', ')], [it.type === 'tv' ? 'Idee' : 'Regie', it.by.join(', ')], ['Besetzung', it.cast.join(', ')]].filter(f => f[1]);
+  const facts = [['Erschienen', it.date ? new Date(it.date + 'T12:00').toLocaleDateString('de-DE', {dateStyle:'long'}) : ''], ['Laufzeit', it.runtime ? `${it.runtime} Minuten` : ''], ['Genre', it.genres.join(', ')], [it.type === 'tv' ? 'Idee' : 'Regie', it.by.join(', ')], ['Besetzung', it.cast.join(', ')], ['Barcode', (it.barcodes || []).join(', ')]].filter(f => f[1]);
   const b = (f, l) => `<button class="btn${it[f] ? ' on' : ''}" aria-pressed="${it[f]}" data-act="set" data-v="${f}">${l}</button>`;
   el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Zurück</button></div><div class="dbody">
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
@@ -523,12 +531,13 @@ function cleanItem(r) {
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
     genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
-    rating:Math.min(5, Math.max(0, Math.round(num(r.rating)))), formats:arr(r.formats).filter(f => Object.hasOwn(FORMATS, f)), note:str(r.note), added:num(r.added), updated:num(r.updated),
+    rating:Math.min(5, Math.max(0, Math.round(num(r.rating)))), formats:arr(r.formats).filter(f => Object.hasOwn(FORMATS, f)), note:str(r.note), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
 function readImport(text) {
   const fail = m => { const e = $('#ierr'); if (e) { e.textContent = m; e.hidden = false; } };
-  let d; try { d = JSON.parse(text); } catch { return fail('Das ist kein lesbares Backup. Wähle die Datei „filmregal-backup-….json“ oder füge den ganzen Text ein.'); }
+  let d; try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return fail('Das ist kein lesbares Backup. Wähle die Datei „filmregal-backup-….json“ oder füge den ganzen Text ein.'); }
+  if (d?.app === 'filmregal-liste' && Array.isArray(d.items)) return startList(d.items) || fail('In dieser Liste sind keine Titel.');
   const list = d?.app === 'filmregal' && Array.isArray(d.items) ? d.items.map(cleanItem).filter(Boolean) : [];
   if (!list.length) return fail('In diesem Backup sind keine Titel.');
   pendingImport = list; $('#imp').innerHTML = importHtml();
@@ -542,14 +551,173 @@ async function finishImport(replace) {
   toast(replace ? `Sammlung ersetzt: ${list.length} Titel.` : `${list.length} Titel übernommen.`); renderView();
 }
 
+/* ---------- Listen-Import ----------
+   Eine Liste enthält nur Titel ohne TMDB-Nummer. Jeder Titel wird gesucht,
+   eindeutige Treffer kommen direkt in die Sammlung, der Rest wartet auf eine Auswahl.
+   Status je Eintrag: open, done, dup, ask, skip */
+let queue = null, listRun = false, listError = '', assignAt = -1, assignHits = null, assignState = '';
+const norm = v => String(v || '').normalize('NFKC').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function similar(a, b) {
+  a = norm(a); b = norm(b);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const x = new Set(a.split(' ')), y = new Set(b.split(' '));
+  let n = 0; x.forEach(w => { if (y.has(w)) n++; });
+  return .95 * 2 * n / (x.size + y.size);
+}
+const saveQueue = () => Storage.set('queue', queue).catch(() => {});
+const countQ = st => queue.items.filter(e => st.includes(e.st)).length;
+function startList(raw) {
+  const str = v => typeof v === 'string' ? v.trim().slice(0, 300) : '';
+  const list = raw.filter(e => e && str(e.title)).map(e => ({title:str(e.title), search:str(e.search), year:Number.isInteger(e.year) ? e.year : 0, type:e.type === 'tv' ? 'tv' : 'movie',
+    barcode:/^\d{6,14}$/.test(e.barcode) ? e.barcode : '', nr:Number.isInteger(e.nr) ? e.nr : 0, check:str(e.check), st:'open', cand:[]}));
+  if (!list.length) return false;
+  queue = {format:'', ready:false, items:list}; listError = ''; assignAt = -1;
+  saveQueue(); location.hash = 'zuordnen'; if (view === 'zuordnen') renderView();
+  return true;
+}
+async function lookup(e) {
+  const found = new Map(), terms = [...new Set([e.search, e.title, e.title.split(/ [-–] |: /)[0]].filter(Boolean))];
+  const score = c => {
+    const sim = Math.max(...[e.title, e.search].flatMap(t => [similar(t, c.title), similar(t, c.orig)]));
+    const y = +c.date.slice(0, 4), near = !e.year || Math.abs(y - e.year) <= 1;
+    return {sim, near, exactYear:y === e.year};
+  };
+  const add = d => (d.results || []).forEach(r => {
+    const c = fromResult(r, e.type);
+    if (!found.has(c.id)) found.set(c.id, {type:c.type, id:c.id, title:c.title, orig:r.original_title || r.original_name || '', date:c.date, poster:c.poster, overview:c.overview, votes:r.vote_count || 0});
+  });
+  const pick = () => {
+    const ok = [...found.values()].map(c => ({c, ...score(c)})).filter(x => x.near && x.sim >= .6).sort((a, b) => b.sim - a.sim || b.exactYear - a.exactYear || b.c.votes - a.c.votes);
+    if (!ok.length) return null;
+    const [a, b] = ok;
+    // Ohne Jahr nur übernehmen, wenn es genau einen Film mit diesem Titel gibt
+    if (!e.year) return a.sim === 1 && (!b || b.sim < 1) ? a.c : null;
+    if (!b || a.sim - b.sim >= .15 || a.c.votes >= 10 * (b.c.votes + 1)) return a.c;
+    return a.sim === 1 && a.exactYear && !(b.sim === 1 && b.exactYear) ? a.c : null;
+  };
+  let hit = null;
+  for (const q of terms) {
+    add(await api('/search/' + e.type, {query:q, language:'de-DE', include_adult:'false'}));
+    hit = pick();
+    if (!hit && e.year) {
+      add(await api('/search/' + e.type, {query:q, language:'de-DE', include_adult:'false', [e.type === 'tv' ? 'first_air_date_year' : 'primary_release_year']:e.year}));
+      hit = pick();
+    }
+    if (hit) break;
+  }
+  const cand = [...found.values()].map(c => ({c, ...score(c)})).sort((a, b) => (b.near * .4 + b.sim) - (a.near * .4 + a.sim) || b.c.votes - a.c.votes).slice(0, 6).map(x => x.c);
+  return {hit, cand:hit ? [hit, ...cand.filter(c => c.id !== hit.id)] : cand};
+}
+function takeEntry(e, c) {
+  const k = key(c), had = items.get(k), was = had && had.own;
+  const it = had || {...fromResult({id:c.id, title:c.title, release_date:c.date, poster_path:c.poster, overview:c.overview}, c.type), added:Date.now() + e.nr};
+  if (!it.own) setStatus(it, 'own');
+  if (e.barcode && !(it.barcodes || []).includes(e.barcode)) it.barcodes = [...(it.barcodes || []), e.barcode];
+  if (queue.format && !it.formats.includes(queue.format)) it.formats = [...it.formats, queue.format];
+  it.updated = Date.now();
+  items.set(k, it); e.st = was ? 'dup' : 'done'; e.cand = [];
+  return it;
+}
+const pool4 = async (list, fn) => { const l = [...list]; await Promise.all([1, 2, 3, 4].map(async () => { while (l.length && !listError) await fn(l.shift()); })); };
+async function runList() {
+  if (listRun || !queue || !queue.ready || !token) return;
+  listRun = true; listError = '';
+  let batch = [], n = 0;
+  const flush = async () => {
+    const b = batch; batch = [];
+    if (b.length) { if (!await persist(() => Storage.putMany(b))) listError = 'Speichern fehlgeschlagen.'; else { changes += b.length; Storage.set('changes', changes).catch(() => {}); } }
+    await saveQueue(); drawList();
+  };
+  const q = queue;
+  await pool4(q.items.filter(e => e.st === 'open'), async e => {
+    try {
+      const {hit, cand} = await lookup(e);
+      if (queue !== q) return void (listError = 'abgebrochen');
+      if (hit && !e.check) batch.push(takeEntry(e, hit)); else { e.cand = cand; e.st = 'ask'; }
+      if (++n % 10 === 0) await flush();
+    } catch (err) { listError = err.message; }
+  });
+  if (queue !== q) { listRun = false; listError = ''; return; }
+  await flush(); listRun = false; drawList();
+  if (!listError) fillMeta();
+}
+// Genres, Besetzung und Staffeln für neue Titel nachladen
+let filling = false;
+async function fillMeta() {
+  if (filling || listRun || !token) return;
+  filling = true;
+  const todo = [...items.values()].filter(i => !i.meta && (i.own || i.wish)); let n = 0, bad = 0;
+  await pool4(todo, async it => {
+    if (bad > 5 || !items.has(key(it)) || it.meta) return;
+    try { await refresh(it); } catch { bad++; }
+    if (++n % 10 === 0) drawList();
+  });
+  filling = false; drawList();
+}
+function listStatus() {
+  const all = queue.items.length, open = countQ(['open']), ask = countQ(['ask']);
+  return `<section><h2>Listen-Import</h2><p>${all - open} von ${all} Titeln gesucht.${ask ? ` ${ask} warten auf deine Auswahl.` : ''}</p><div class="row"><a href="#zuordnen"><button class="btn main" tabindex="-1">Import öffnen</button></a></div></section>`;
+}
+function drawList() { if (view === 'zuordnen' && !openKey) { const el = $('#prog'); el && !($('#prog').dataset.done) ? el.innerHTML = progHtml() : 0; if (queue && !countQ(['open']) && !$('#ask')) renderAssign(); } }
+function progHtml() {
+  const all = queue.items.length, open = countQ(['open']), rest = [...items.values()].filter(i => !i.meta && (i.own || i.wish)).length;
+  return `<div class="bar"><i style="width:${Math.round(100 * (all - open) / all)}%"></i></div><p>${all - open} von ${all} gesucht: ${countQ(['done'])} übernommen, ${countQ(['dup'])} doppelt, ${countQ(['ask'])} unklar, ${countQ(['skip'])} übersprungen.</p>
+  ${open && listRun ? '<p class="muted">Lass die App geöffnet und den Bildschirm an. Nach einer Unterbrechung geht es an derselben Stelle weiter.</p>' : ''}
+  ${!open && filling && rest ? `<p class="muted">Genres und Besetzung werden geladen, noch ${rest} Titel. Du kannst schon weitermachen.</p>` : ''}
+  ${open && !listRun ? `${listError ? `<p class="err">${esc(listError)}</p>` : ''}<button class="btn main" data-act="lrun">Weiter importieren</button>` : ''}`;
+}
+function renderAssign() {
+  const head = '<div class="top"><h1>Listen-Import</h1></div>';
+  if (!queue) return void ($('#main').innerHTML = head + '<div class="empty"><h2>Keine Liste geladen</h2><p>Lies unter „Mehr“ eine Liste ein.</p><a href="#mehr"><button class="btn main" tabindex="-1">Zu „Mehr“</button></a></div>');
+  if (!queue.ready) return void ($('#main').innerHTML = `${head}<div class="settings"><section><h2>${queue.items.length} Titel gefunden</h2><p>Die App sucht jeden Titel bei TMDB und legt eindeutige Treffer als „Vorhanden“ in deine Sammlung. Bei unklaren Titeln fragt sie dich danach. Vorhandene Einträge bleiben erhalten.</p>
+    ${token ? '' : '<p class="err">Verbinde zuerst TMDB unter „Mehr“.</p>'}
+    <label for="lf">Format für alle Titel</label><select id="lf">${options([['', 'Offen lassen'], ...Object.entries(FORMATS)], '')}</select>
+    <div class="row"><button class="btn main" data-act="lstart"${token ? '' : ' disabled'}>Import starten</button><button class="btn" data-act="ldrop">Abbrechen</button></div></section></div>`);
+  const open = countQ(['open']);
+  let body = '';
+  if (!open) {
+    if (assignAt < 0 || queue.items[assignAt]?.st !== 'ask') { assignAt = queue.items.findIndex(e => e.st === 'ask'); assignHits = null; assignState = ''; }
+    const e = queue.items[assignAt];
+    if (e) body = `<section id="ask" class="sec"><p class="muted">Noch ${countQ(['ask'])} zu klären</p><h2>${esc(e.title)}</h2>
+      ${e.check ? `<p>${esc(e.check)}</p>` : `<p>${e.year ? `Vermutlich von ${e.year}. ` : ''}Welcher Film ist es?</p>`}${e.barcode ? `<p class="muted">Barcode ${esc(e.barcode)}</p>` : ''}
+      <div id="hits">${hitsHtml()}</div><label for="aq" class="sr">Selbst suchen</label><input type="search" id="aq" placeholder="Anderen Titel suchen" enterkeyhint="search" autocomplete="off">
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="asearch">Suchen</button><button class="btn" data-act="askip">Überspringen</button></div></section>`;
+    else {
+      const sk = queue.items.filter(x => x.st === 'skip');
+      body = `<section id="ask" class="sec"><h2>Import abgeschlossen</h2><p>${countQ(['done'])} Titel sind neu in deiner Sammlung. Sichere jetzt ein Backup.</p><div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="ldrop">Liste schließen</button></div>
+      ${sk.length ? `<h2 style="margin-top:24px">Übersprungen</h2><ul>${sk.map(x => `<li>${esc(x.title)}</li>`).join('')}</ul><button class="btn" data-act="lagain">Noch einmal zuordnen</button>` : ''}</section>`;
+    }
+  }
+  $('#main').innerHTML = `${head}<div id="prog">${progHtml()}</div>${body}`;
+}
+function hitsHtml() {
+  if (assignState) return `<p class="muted">${esc(assignState)}</p>`;
+  const list = assignHits || queue.items[assignAt].cand;
+  if (!list.length) return '<p>Keine Treffer. Suche mit dem Originaltitel oder überspringe den Eintrag.</p>';
+  return `<ul class="results">${list.map((c, i) => `<li><span class="thumb">${c.poster ? `<img src="${esc(poster(c.poster, 154))}" alt="" loading="lazy">` : ''}</span><div><span class="t">${esc(c.title)}</span><span class="sub">${[c.type === 'tv' ? 'Serie' : 'Film', year(c), c.orig && c.orig !== c.title ? c.orig : ''].filter(Boolean).map(esc).join(', ')}</span><div class="row"><button class="btn" data-act="apick" data-i="${i}" aria-label="${esc(c.title)} ${esc(year(c))} übernehmen">Übernehmen</button></div></div></li>`).join('')}</ul>`;
+}
+async function assignSearch() {
+  const q = $('#aq').value.trim(), at = assignAt; if (q.length < 2) return;
+  assignState = 'Suche läuft …'; $('#hits').innerHTML = hitsHtml();
+  try {
+    const d = await api('/search/multi', {query:q, language:'de-DE', include_adult:'false'});
+    if (at !== assignAt) return;
+    assignHits = (d.results || []).filter(r => r.media_type === 'movie' || r.media_type === 'tv').slice(0, 12).map(r => { const c = fromResult(r, r.media_type); return {type:c.type, id:c.id, title:c.title, orig:r.original_title || r.original_name || '', date:c.date, poster:c.poster, overview:c.overview}; });
+    assignState = '';
+  } catch (e) { if (at !== assignAt) return; assignState = e.message; }
+  if ($('#hits')) $('#hits').innerHTML = hitsHtml();
+  assignState = '';
+}
+
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, zuordnen:renderAssign})[view](); }
 function route() {
   const h = location.hash.slice(1), m = h.match(/^t\/((?:movie|tv)\/\d+)$/);
   if (m) { if (!$('#main').innerHTML) renderView(); openDetail(m[1]); return; }
-  const wasOpen = !!openKey, next = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'].includes(h) ? h : 'filme', same = next === view;
+  const wasOpen = !!openKey, next = ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'zuordnen'].includes(h) ? h : 'filme', same = next === view;
   const from = openKey; closeDetail(); view = next;
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (view === 'zuordnen' ? 'mehr' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const y = scrollY; renderView();
   scrollTo(0, wasOpen && same ? y : 0);
   if (wasOpen && same) $(`#main a[href="#t/${from}"]:not([tabindex])`)?.focus({preventScroll:true});
@@ -594,9 +762,21 @@ const actions = {
     if (!/^[\w.-]+$/.test(v)) return fail('Der Token enthält ungültige Zeichen. Kopiere ihn erneut von TMDB.');
     b.disabled = true; b.textContent = 'Wird geprüft …';
     try { await api('/authentication', {}, v); } catch (e) { return fail(e.message); }
-    token = v; await persist(() => Storage.set('token', v)); toast('Mit TMDB verbunden.'); renderView();
+    token = v; await persist(() => Storage.set('token', v)); toast('Mit TMDB verbunden.'); renderView(); fillMeta();
   },
   async untoken() { token = ''; await persist(() => Storage.set('token', '')); toast('Token entfernt.'); renderView(); },
+  async lstart() { queue.format = $('#lf').value; queue.ready = true; await saveQueue(); runList(); renderAssign(); },
+  lrun() { runList(); renderAssign(); },
+  async ldrop() { queue = null; assignAt = -1; listError = ''; await persist(() => Storage.set('queue', null)); location.hash = 'mehr'; },
+  async lagain() { queue.items.forEach(e => { if (e.st === 'skip') e.st = 'ask'; }); assignAt = -1; await saveQueue(); renderAssign(); },
+  asearch: assignSearch,
+  async apick(b) {
+    const e = queue.items[assignAt], c = (assignHits || e.cand)[+b.dataset.i], it = takeEntry(e, c);
+    if (!await persist(() => Storage.put(it))) return;
+    countChange(); await saveQueue(); toast(e.st === 'dup' ? `„${c.title}“ war schon in der Sammlung.` : `„${c.title}“ übernommen.`);
+    renderAssign(); scrollTo(0, 0); if (!it.meta) refresh(it).catch(() => {});
+  },
+  async askip() { queue.items[assignAt].st = 'skip'; await saveQueue(); renderAssign(); scrollTo(0, 0); },
   export: exportBackup, copy: copyBackup,
   paste() { readImport($('#paste').value); }, imerge() { finishImport(false); }, ireplace() { finishImport(true); }, icancel() { pendingImport = null; renderMore(); }
 };
@@ -623,6 +803,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && openKey) actions.close();
   if (e.key === 'Enter' && e.target.id === 'sq') { clearTimeout(search.tab); e.target.blur(); runSearch(); }
+  if (e.key === 'Enter' && e.target.id === 'aq') { e.target.blur(); assignSearch(); }
   if (e.key === 'Enter' && e.target.id === 'tk') $('[data-act=token]').click();
   if (e.key === 'Tab' && openKey) {
     const f = [...document.querySelectorAll('#detail button, #detail textarea')], a = document.activeElement;
@@ -638,14 +819,17 @@ addEventListener('hashchange', route);
   try {
     await Storage.open();
     (await Storage.all()).forEach(i => items.set(key(i), i));
-    token = await Storage.get('token') || ''; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0;
+    token = await Storage.get('token') || ''; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null;
   } catch {
     $('#main').innerHTML = '<div class="empty"><h2>Speicher nicht verfügbar</h2><p>Dieser Browser erlaubt der Seite nicht, Daten zu speichern. Öffne sie in einem normalen Tab statt in einem privaten oder Fire Tab.</p></div>';
     return;
   }
   navigator.storage?.persist?.().catch(() => {});
   route();
+  if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
 })();
+// iOS hält die Seite im Hintergrund an, danach weitermachen
+document.addEventListener('visibilitychange', () => { if (!document.hidden && queue && queue.ready && !listRun && countQ(['open'])) runList(); });
 </script>
 </body>
 </html>
