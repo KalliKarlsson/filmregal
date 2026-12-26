@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org data:; connect-src https://api.themoviedb.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org data:; connect-src https://api.themoviedb.org https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Filmregal</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M7 6h5v20H7z' fill='%23f2b705'/%3E%3Cpath d='M14 6h5v20h-5z' fill='%23fff'/%3E%3Cpath d='M21 6h4v20h-4z' fill='%234a90e2'/%3E%3C/svg%3E">
 <style>
@@ -37,7 +37,7 @@ main{max-width:900px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top))
 .top{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
 .count{color:var(--soft);font-size:16px}
 
-input[type=search],input[type=password],input[type=text],textarea,select{
+input[type=search],input[type=password],input[type=email],input[type=text],textarea,select{
   width:100%;min-height:46px;padding:10px 12px;font-size:16px;background:var(--surface);
   border:1px solid var(--line);border-radius:6px;-webkit-appearance:none;appearance:none}
 textarea{min-height:92px;resize:vertical;display:block}
@@ -164,6 +164,8 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 
 <script>
 'use strict';
+// Zugang zur Datenbank. Beide Angaben sind öffentlich, geschützt wird über die Anmeldung.
+const CLOUD = {url:'', key:''};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -230,7 +232,7 @@ function setValue(it, k, yes) {
   it.custom = c;
 }
 const hasCustom = it => Object.keys(it.custom || {}).length > 0;
-async function saveFields() { if (await persist(() => Storage.set('fields', fields))) countChange(); }
+async function saveFields() { if (await persist(() => Storage.putFields(fields))) countChange(); }
 const CHECK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:4"><path d="m5 12 5 5 9-10"/></svg>';
 
 /* ---------- Speicher ----------
@@ -255,9 +257,32 @@ const Storage = {
     });
   },
   all() { return this.tx('items', s => s.getAll()); },
-  put(it) { return this.tx('items', s => { s.put(it, key(it)); }); },
-  del(k) { return this.tx('items', s => { s.delete(k); }); },
-  putMany(list, clear) { return this.tx('items', s => { if (clear) s.clear(); list.forEach(it => s.put(it, key(it))); }); },
+  // Jede Änderung merkt sich in derselben Transaktion, dass sie noch in die Datenbank muss
+  track: false,
+  write(fn, marks) {
+    return new Promise((ok, no) => {
+      const t = this.db.transaction(['items', 'settings'], 'readwrite'), out = t.objectStore('settings');
+      fn(t.objectStore('items'));
+      if (this.track) marks.forEach(([k, del]) => out.put({k, del, t:Date.now(), id:Math.random()}, 'out:' + k));
+      t.oncomplete = () => { ok(); if (this.track && marks.length) Sync.soon(); };
+      t.onerror = t.onabort = () => no(t.error);
+    });
+  },
+  put(it) { return this.write(s => { s.put(it, key(it)); }, [[key(it), false]]); },
+  del(k) { return this.write(s => { s.delete(k); }, [[k, true]]); },
+  putMany(list, clear) {
+    const keep = new Set(list.map(key)), gone = clear ? [...items.keys()].filter(k => !keep.has(k)) : [];
+    return this.write(s => { if (clear) s.clear(); list.forEach(it => s.put(it, key(it))); }, [...gone.map(k => [k, true]), ...list.map(it => [key(it), false])]);
+  },
+  putFields(f, at = Date.now()) { fieldsAt = at; return Promise.all([this.set('fields', f), this.set('fieldsAt', at), this.write(() => {}, [['fields', false]])]); },
+  // Aus der Datenbank Übernommenes gilt nicht als neue Änderung
+  apply(puts, dels, clear) { return this.tx('items', s => { if (clear) s.clear(); puts.forEach(it => s.put(it, key(it))); dels.forEach(k => s.delete(k)); }); },
+  outbox() { return this.tx('settings', s => s.getAll(IDBKeyRange.bound('out:', 'out:\uffff'))); },
+  settle(sent) {
+    return this.tx('settings', s => sent.forEach(o => { const q = s.get('out:' + o.k); q.onsuccess = () => { if (q.result?.id === o.id) s.delete('out:' + o.k); }; }));
+  },
+  markAll(keys) { return this.tx('settings', s => keys.forEach(k => s.put({k, del:false, t:Date.now(), id:Math.random()}, 'out:' + k))); },
+  clearOutbox() { return this.tx('settings', s => { s.delete(IDBKeyRange.bound('out:', 'out:\uffff')); }); },
   get(k) { return this.tx('settings', s => s.get(k)); },
   set(k, v) { return this.tx('settings', s => { s.put(v, k); }); }
 };
@@ -265,7 +290,7 @@ const key = it => it.type + '/' + it.id;
 
 /* ---------- Zustand ---------- */
 const items = new Map();
-let token = '', lastBackup = 0, changes = 0;
+let token = '', lastBackup = 0, changes = 0, fieldsAt = 0;
 let view = 'filme', openKey = null, cameFromApp = false, preview = null, confirmDelete = false, pendingImport = null;
 const filters = {movie:{q:'',on:{},sort:'title'}, tv:{q:'',on:{},sort:'title'}, wish:{q:'',on:{},sort:'title'}};
 const search = {q:'', kind:'multi', list:[], page:0, pages:0, state:'idle', error:'', run:0, tab:0};
@@ -450,7 +475,8 @@ function renderShelf() {
     return;
   }
   $('#main').innerHTML = `<div class="top"><h1>${label}</h1><span class="count" id="count"></span></div>
-  ${changes >= 10 ? `<div class="note"><p>${changes} Änderungen seit dem letzten Backup.</p><button class="btn" data-act="export">Sichern</button></div>` : ''}
+  ${Sync.on && Sync.info.owner && !Sync.session && !Sync.info.out ? '<div class="note"><p>Der Abgleich pausiert. Melde dich wieder an.</p><a href="#mehr"><button class="btn" tabindex="-1">Anmelden</button></a></div>' : ''}
+  ${changes >= (Sync.session ? 100 : 10) ? `<div class="note"><p>${changes} Änderungen seit dem letzten Backup.</p><button class="btn" data-act="export">Sichern</button></div>` : ''}
   <input type="search" id="fq" placeholder="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" aria-label="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" value="${esc(f.q)}" autocomplete="off">
   <div class="chips" id="fchips"></div>
   <div class="selects"><select data-f="sort" aria-label="Sortierung">${options(sorts().map(([k, v]) => [k, v[0]]), f.sort)}</select><button class="btn" data-act="select">Auswählen</button></div>
@@ -479,7 +505,7 @@ function renderList() {
 function setupHtml() {
   return `<div class="settings"><section><h2>TMDB verbinden</h2>
   <p>Titel, Poster und Besetzung kommen von TMDB. Dafür brauchst du einen kostenlosen Zugang.</p>
-  ${tokenForm()}</section><section><h2>Schon ein Backup?</h2><p>Lies es unter „Mehr“ ein, dann ist deine Sammlung wieder da.</p><a href="#mehr"><button class="btn" tabindex="-1">Zu den Backups</button></a></section></div>`;
+  ${tokenForm()}</section>${Sync.on && !Sync.session ? '<section><h2>Schon ein Konto?</h2><p>Melde dich unter „Mehr“ an, dann lädt die App deine Sammlung.</p><a href="#mehr"><button class="btn" tabindex="-1">Zur Anmeldung</button></a></section>' : ''}<section><h2>Schon ein Backup?</h2><p>Lies es unter „Mehr“ ein, dann ist deine Sammlung wieder da.</p><a href="#mehr"><button class="btn" tabindex="-1">Zu den Backups</button></a></section></div>`;
 }
 function tokenForm() {
   return `${isPreview() ? '<div class="note"><p>Das ist nur eine Vorschau. Hier ist keine Verbindung zu TMDB möglich. Öffne die App über ihre eigene Webadresse.</p></div>' : ''}<ol class="steps"><li>Auf <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> anmelden und in den Kontoeinstellungen „API“ öffnen.</li><li>Den „API Read Access Token“ kopieren.</li><li>Hier einfügen. Er bleibt in diesem Browser und geht nur an TMDB.</li></ol>
@@ -536,7 +562,8 @@ async function runSearch(more) {
 function renderMore() {
   const last = lastBackup ? new Date(lastBackup).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'}) : 'noch keins';
   $('#main').innerHTML = `<div class="top"><h1>Mehr</h1></div><div class="settings">
-  <section><h2>Backup</h2><p>Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.</p>
+  ${Sync.on ? `<section id="sync">${syncHtml()}</section>` : ''}
+  <section><h2>Backup</h2><p>${Sync.on && Sync.info.owner ? 'Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.' : 'Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.'}</p>
   <p class="muted">Letztes Backup: ${esc(last)}. Änderungen seitdem: ${changes}.</p>
   <div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="copy">Als Text kopieren</button></div></section>
   <section><h2>Metadaten</h2><p>Lege fest, welche Angaben es gibt und wonach du filtern kannst.</p><div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">Metadaten anpassen</button></a></div></section>
@@ -544,7 +571,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.6</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.7</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -715,7 +742,7 @@ function renderDetail() {
     return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen') ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
   ${saved && isOn('rating') ? `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">${it.rating ? `${stars(it.rating)}. Nochmal antippen zum Entfernen.` : 'Linke Hälfte für einen halben, rechte für einen ganzen Stern.'}</p></div>` : ''}
-  ${saved && isOn('note') ? `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>` : ''}
+  ${saved && isOn('note') ? `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" maxlength="5000" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>` : ''}
   <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
   ${saved ? `<div class="sec">${confirmDelete ? '<p><strong>Titel mit Bewertung und Notiz entfernen?</strong></p><div class="row"><button class="btn danger" data-act="delete">Entfernen</button><button class="btn" data-act="keep">Behalten</button></div>' : '<button class="btn danger" data-act="askdelete">Aus der Sammlung entfernen</button>'}</div>` : ''}` : ''}</div>`;
   el.scrollTop = top;
@@ -788,9 +815,161 @@ async function finishImport(replace) {
   if (!await persist(() => Storage.putMany(list, replace))) return;
   if (replace) items.clear();
   list.forEach(i => items.set(key(i), i));
-  if (pendingFields) { fields = replace ? pendingFields : mergeFields(fields, pendingFields); await persist(() => Storage.set('fields', fields)); }
+  if (pendingFields) { fields = replace ? pendingFields : mergeFields(fields, pendingFields); await persist(() => Storage.putFields(fields)); }
   pendingImport = pendingFields = null; countChange();
   toast(replace ? `Sammlung ersetzt: ${list.length} Titel.` : `${list.length} Titel übernommen.`); renderView();
+}
+
+/* ---------- Abgleich mit der Datenbank ----------
+   Die App arbeitet immer mit den Daten im Browser. Änderungen gehen gesammelt in die
+   Datenbank, fremde Änderungen kommen von dort. Je Titel gewinnt der neuere Stand. */
+const Sync = {
+  on: !!(CLOUD.url && CLOUD.key), session:null, info:{}, busy:false, again:false, error:'', timer:0, pending:0, choice:null, stale:false,
+  async start() {
+    if (!this.on) return;
+    this.session = await Storage.get('session') || null; this.info = await Storage.get('sync') || {};
+    Storage.track = !!this.info.owner; this.run();
+  },
+  keep() { return Storage.set('sync', this.info); },
+  async http(path, body, auth, method = 'POST') {
+    let r;
+    try {
+      r = await fetch(CLOUD.url + path, {method, headers:{apikey:CLOUD.key, 'Content-Type':'application/json', ...(auth ? {Authorization:'Bearer ' + auth} : {})}, body:JSON.stringify(body)});
+    } catch { throw Object.assign(new Error('Die Datenbank ist gerade nicht erreichbar. Deine Änderungen bleiben auf diesem Gerät und werden später abgeglichen.'), {offline:true}); }
+    const d = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error(d?.msg || d?.message || d?.error_description || `Fehler ${r.status}`), {status:r.status, code:d?.error_code || d?.code || ''});
+    return d;
+  },
+  async setSession(d) {
+    this.session = {access:d.access_token, refresh:d.refresh_token, exp:Date.now() + (d.expires_in || 3600) * 1000, uid:d.user.id, email:d.user.email || ''};
+    await Storage.set('session', this.session);
+  },
+  async access(force) {
+    if (!this.session) throw new Error('Nicht angemeldet.');
+    if (force || this.session.exp < Date.now() + 60000) {
+      try { await this.setSession(await this.http('/auth/v1/token?grant_type=refresh_token', {refresh_token:this.session.refresh})); }
+      catch (e) {
+        if ([400, 401, 403].includes(e.status)) { this.session = null; await Storage.set('session', null); throw new Error('Deine Anmeldung ist abgelaufen. Melde dich unter „Mehr“ wieder an.'); }
+        throw e;
+      }
+    }
+    return this.session.access;
+  },
+  async rpc(name, args) {
+    try { return await this.http('/rest/v1/rpc/filmregal_' + name, args, await this.access()); }
+    catch (e) {
+      if (e.status === 401) return this.http('/rest/v1/rpc/filmregal_' + name, args, await this.access(true));
+      if (e.code === 'PGRST202') throw new Error('Die Datenbank ist noch nicht eingerichtet. Führe zuerst „datenbank.sql“ im SQL Editor aus.');
+      throw e;
+    }
+  },
+  async login(email, password) {
+    let d;
+    try { d = await this.http('/auth/v1/token?grant_type=password', {email, password}); }
+    catch (e) {
+      if (e.code === 'invalid_credentials' || e.status === 400) throw new Error('E-Mail-Adresse oder Passwort stimmt nicht.');
+      if (e.status === 429) throw new Error('Zu viele Versuche. Warte ein paar Minuten.');
+      throw e;
+    }
+    await this.setSession(d);
+    const uid = this.session.uid, col = await this.rpc('open', {});
+    this.info.out = false;
+    if (this.info.owner === uid && this.info.col === col) { await this.keep(); return this.run(); }
+    const filled = (await this.rpc('pull', {p_collection:col, p_since:0, p_limit:1})).length > 0;
+    // Nur fragen, wenn auf beiden Seiten Daten liegen oder das Gerät vorher ein anderes Konto hatte
+    if (items.size && (filled || this.info.owner)) { this.choice = {uid, col}; return; }
+    return this.link(uid, col, items.size > 0);
+  },
+  async link(uid, col, upload) {
+    this.choice = null;
+    if (!upload) { await Storage.apply([], [], true); items.clear(); fields = cleanFields(); fieldsAt = 0; await Storage.set('fields', fields); await Storage.set('fieldsAt', 0); }
+    await Storage.clearOutbox();
+    if (upload) await Storage.markAll([...items.keys(), 'fields']);
+    this.info = {owner:uid, col, rev:0, merge:upload, last:0, out:false};
+    await this.keep(); Storage.track = true;
+    return this.run();
+  },
+  async logout() {
+    const s = this.session; this.session = this.choice = null; this.info.out = true; this.error = '';
+    await Storage.set('session', null); await this.keep();
+    if (s) this.http('/auth/v1/logout?scope=local', {}, s.access).catch(() => {});
+  },
+  soon() { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 3000); },
+  async run() {
+    if (!this.on || !this.session || !this.info.owner || this.choice) return;
+    if (this.busy) { this.again = true; return; }
+    this.busy = true; this.error = ''; this.draw();
+    let changed = false;
+    try { changed = await this.pull(); await this.push(); this.info.last = Date.now(); await this.keep(); }
+    catch (e) { this.error = e.message; }
+    this.pending = (await Storage.outbox().catch(() => [])).length;
+    this.busy = false; if (changed) this.refreshView(); this.draw();
+    if (this.again) { this.again = false; this.soon(); }
+  },
+  async pull() {
+    let any = false;
+    for (;;) {
+      const rows = await this.rpc('pull', {p_collection:this.info.col, p_since:this.info.rev, p_limit:500});
+      if (!this.session || !rows.length) break;
+      const waiting = new Map((await Storage.outbox()).map(o => [o.k, o])), puts = [], dels = [];
+      let remoteFields = null;
+      for (const row of rows) {
+        if (row.key === 'fields') { remoteFields = row; continue; }
+        const mine = items.get(row.key), wait = waiting.get(row.key), at = mine ? mine.updated || 0 : wait?.del ? wait.t : -1;
+        if (at > row.updated) continue;
+        if (row.deleted) { if (mine) dels.push(row.key); continue; }
+        const it = cleanItem(row.data);
+        if (!it || key(it) !== row.key || (mine && at === row.updated && mine.meta >= it.meta)) continue;
+        puts.push(it);
+      }
+      if (puts.length || dels.length) {
+        puts.forEach(it => items.set(key(it), it)); dels.forEach(k => items.delete(k));
+        await Storage.apply(puts, dels); any = true;
+      }
+      if (remoteFields && Array.isArray(remoteFields.data?.fields)) {
+        const other = cleanFields(remoteFields.data.fields);
+        if (this.info.merge) { fields = mergeFields(fields, other); await Storage.putFields(fields); any = true; }
+        else if (remoteFields.updated > fieldsAt) { fields = other; fieldsAt = remoteFields.updated; await Storage.set('fields', fields); await Storage.set('fieldsAt', fieldsAt); any = true; }
+      }
+      this.info.rev = rows[rows.length - 1].rev; await this.keep();
+      if (rows.length < 500) break;
+    }
+    if (this.info.merge) { this.info.merge = false; await this.keep(); }
+    return any;
+  },
+  async push() {
+    const all = await Storage.outbox();
+    for (let i = 0; i < all.length; i += 200) {
+      const part = all.slice(i, i + 200);
+      const rows = part.map(o => o.k === 'fields' ? {key:'fields', updated:fieldsAt || o.t, data:{fields}}
+        : items.has(o.k) ? {key:o.k, updated:items.get(o.k).updated || 0, data:items.get(o.k)} : {key:o.k, updated:o.t, deleted:true});
+      await this.rpc('push', {p_collection:this.info.col, p_rows:rows});
+      await Storage.settle(part);
+      this.pending = all.length - i - part.length; this.draw();
+    }
+  },
+  // Neue Daten zeigen, ohne eine laufende Eingabe zu stören
+  refreshView() {
+    const typing = document.activeElement?.matches('input, textarea, select');
+    if (selecting || !$('#bulk').hidden || typing) { this.stale = true; return; }
+    this.stale = false;
+    if (openKey) { if (current()) renderDetail(); return; }
+    if (['filme', 'serien', 'wunschliste', 'mehr'].includes(view)) { const y = scrollY; renderView(); scrollTo(0, y); }
+  },
+  draw() { const el = $('#sync'); if (el && !el.contains(document.activeElement)) el.innerHTML = syncHtml(); else if ($('#syncstate')) $('#syncstate').innerHTML = syncState(); }
+};
+function syncState() {
+  const last = Sync.info.last ? new Date(Sync.info.last).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'}) : 'noch nie';
+  if (Sync.busy) return `<p class="muted">Abgleich läuft${Sync.pending ? `, noch ${Sync.pending} Änderungen` : ''} …</p>`;
+  return `<p class="muted">Letzter Abgleich: ${esc(last)}.${Sync.pending ? ` ${Sync.pending} Änderungen warten noch.` : ''}</p>${Sync.error ? `<p class="err" role="alert">${esc(Sync.error)}</p>` : ''}`;
+}
+function syncHtml() {
+  if (Sync.choice) return `<h2>Konto verbinden</h2><p>Auf diesem Gerät sind ${items.size} Titel gespeichert. Was soll mit ihnen passieren?</p><div class="row"><button class="btn main" data-act="linkmerge">Mit dem Konto zusammenführen</button><button class="btn danger" data-act="linkreplace">Vom Gerät löschen, Konto laden</button><button class="btn" data-act="logout">Abbrechen</button></div>`;
+  if (Sync.session) return `<h2>Konto</h2><p>Angemeldet als ${esc(Sync.session.email)}. Deine Sammlung wird automatisch mit der Datenbank abgeglichen.</p><div id="syncstate">${syncState()}</div><div class="row"><button class="btn main" data-act="syncnow">Jetzt abgleichen</button><button class="btn" data-act="logout">Abmelden</button></div>`;
+  return `<h2>Konto</h2><p>Melde dich an, damit deine Sammlung in der Datenbank liegt und auf allen Geräten gleich ist.</p>${Sync.error ? `<p class="err">${esc(Sync.error)}</p>` : ''}
+    <label for="em">E-Mail-Adresse</label><input type="email" id="em" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="pw">Passwort</label><input type="password" id="pw" autocomplete="current-password">
+    <div class="row"><button class="btn main" data-act="login">Anmelden</button></div><p class="err" id="lgerr" role="alert" hidden></p>`;
 }
 
 /* ---------- Listen-Import ----------
@@ -1036,6 +1215,20 @@ const actions = {
     try { await api('/authentication', {}, v); } catch (e) { return fail(e.message); }
     token = v; await persist(() => Storage.set('token', v)); toast('Mit TMDB verbunden.'); renderView(); fillMeta();
   },
+  async login(b) {
+    const err = $('#lgerr'), email = $('#em').value.trim(), pw = $('#pw').value; err.hidden = true;
+    if (!email || !pw) { err.textContent = 'Gib E-Mail-Adresse und Passwort ein.'; err.hidden = false; return; }
+    b.disabled = true; b.textContent = 'Wird angemeldet …'; Sync.error = '';
+    try { $('#pw').blur(); await Sync.login(email, pw); if (view === 'mehr') { renderMore(); scrollTo(0, 0); } }
+    catch (e) {
+      if (Sync.session && !Sync.info.owner) await Sync.logout();
+      if ($('#lgerr')) { $('#lgerr').textContent = e.message; $('#lgerr').hidden = false; b.disabled = false; b.textContent = 'Anmelden'; }
+    }
+  },
+  async linkmerge() { const c = Sync.choice; await Sync.link(c.uid, c.col, true); renderView(); },
+  async linkreplace() { const c = Sync.choice; await Sync.link(c.uid, c.col, false); renderView(); },
+  async logout() { await Sync.logout(); toast('Abgemeldet. Die Titel bleiben auf diesem Gerät.'); renderView(); },
+  syncnow() { Sync.run(); },
   async untoken() { token = ''; await persist(() => Storage.set('token', '')); toast('Token entfernt.'); renderView(); },
   async lstart() { queue.target = $('#lt').value; queue.format = $('#lf').value; queue.ready = true; await saveQueue(); runList(); renderAssign(); },
   lrun() { runList(); renderAssign(); },
@@ -1095,6 +1288,7 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ' && selecting && e.target.matches('.tile')) { e.preventDefault(); toggleTile(e.target); }
   if (e.key === 'Enter' && e.target.id === 'sq') { clearTimeout(search.tab); e.target.blur(); runSearch(); }
   if (e.key === 'Enter' && e.target.id === 'aq') { e.target.blur(); assignSearch(); }
+  if (e.key === 'Enter' && e.target.id === 'pw') $('[data-act=login]').click();
   if (e.key === 'Enter' && e.target.id === 'nk') actions.fadd();
   if (e.key === 'Enter' && e.target.id?.startsWith('a-k') || e.key === 'Enter' && e.target.id === 'a-format') actions.oadd({dataset:{k:e.target.id.slice(2)}});
   if (e.key === 'Enter' && e.target.id === 'tk') $('[data-act=token]').click();
@@ -1111,7 +1305,7 @@ addEventListener('hashchange', route);
 (async () => {
   try {
     await Storage.open();
-    fields = cleanFields(await Storage.get('fields'));
+    fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => items.set(key(i), i));
     token = await Storage.get('token') || ''; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null;
   } catch {
@@ -1121,7 +1315,11 @@ addEventListener('hashchange', route);
   navigator.storage?.persist?.().catch(() => {});
   route();
   if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
+  Sync.start().catch(() => {});
 })();
+document.addEventListener('visibilitychange', () => Sync.run());
+addEventListener('online', () => Sync.run());
+setInterval(() => { if (!document.hidden) Sync.run(); if (Sync.stale) Sync.refreshView(); }, 60000);
 // iOS hält die Seite im Hintergrund an, danach weitermachen
 document.addEventListener('visibilitychange', () => { if (!document.hidden && queue && queue.ready && !listRun && countQ(['open'])) runList(); });
 </script>
