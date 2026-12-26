@@ -99,7 +99,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .dhead h1{font-size:30px;margin-bottom:8px;overflow-wrap:anywhere;hyphens:auto}
 .sec{border-top:1px solid var(--line);padding:18px 0}
 .sec>h2{margin-bottom:12px;font-size:20px}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.three{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .three .btn{padding:10px 4px;font-size:15px}
 .stars{display:flex;margin-left:-8px}
 .stars button{border:0;background:none;width:48px;height:48px;padding:8px;color:var(--soft)}
@@ -131,10 +131,18 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 #selbar>div{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #selbar .row{gap:8px} #selbar .btn{padding:10px 12px}
 #bulk{position:fixed;inset:0;z-index:12;background:rgba(10,16,32,.6);display:flex;align-items:flex-end}
-.sheet{width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;background:var(--bg);border-radius:12px 12px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet{width:100%;max-width:560px;max-height:90dvh;display:flex;flex-direction:column;margin:0 auto;background:var(--bg);border-radius:12px 12px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.srows{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.sheet h3{margin:16px 0 4px}
 .sheet h2{outline:0;margin-bottom:10px} .sheet>.row{margin-top:18px}
 .brow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
-.brow span{flex:1;font-weight:600} .brow .chip{padding:8px 13px}
+.brow span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600} .brow .chip{padding:8px 13px}
+.settings label.sw,.opt{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;font-weight:500;border-bottom:1px solid var(--line)}
+.sw span,.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt{padding:5px 0} .opt input[type=text]{flex:1;min-width:0;width:auto} .opt .btn{flex:none}
+.settings input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:var(--mark)}
+.fields h3{margin:18px 0 4px} .fields h2 input{font:inherit;font-size:20px}
+.ask{padding:12px 0;border-bottom:1px solid var(--line)}
 @media (min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}
 </style>
 </head>
@@ -157,7 +165,70 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 const $ = (s, r = document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-const FORMATS = {dvd:'DVD', blu:'Blu-ray', uhd:'4K', dig:'Digital'};
+
+/* ---------- Metadaten ----------
+   Jede Klasse ist entweder eine Liste von Einträgen (list) oder Ja/Nein (bool).
+   on: sichtbar und auswählbar, filter: im Filter angeboten. Ausblenden löscht nie Werte. */
+const BASE = [
+  {id:'format', name:'Format', type:'list', on:true, filter:false, options:[['dvd', 'DVD'], ['blu', 'Blu-ray'], ['uhd', '4K'], ['dig', 'Digital']].map(([id, name]) => ({id, name, on:true}))},
+  {id:'ripped', name:'Digitalisiert', type:'bool', on:true, filter:true},
+  {id:'seen', name:'Gesehen', type:'bool', on:true, filter:true},
+  {id:'rating', name:'Bewertung', type:'fixed', on:true}, {id:'note', name:'Notiz', type:'fixed', on:true}];
+const cleanName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+function cleanFields(raw) {
+  const list = Array.isArray(raw) ? raw.filter(f => f && typeof f.id === 'string') : [], seenIds = new Set();
+  const opts = (o, base) => {
+    const got = (Array.isArray(o) ? o : []).filter(x => x && /^[a-z]\w{1,30}$/.test(x.id) && cleanName(x.name));
+    return [...base.map(b => ({...b, on:got.find(x => x.id === b.id)?.on !== false})),
+      ...got.filter((x, i) => !base.some(b => b.id === x.id) && got.findIndex(y => y.id === x.id) === i).map(x => ({id:x.id, name:cleanName(x.name), on:x.on !== false, own:true}))];
+  };
+  const out = BASE.map(b => {
+    const f = list.find(x => x.id === b.id) || {};
+    return {...b, on:f.on !== false, ...(b.type === 'fixed' ? {} : {filter:typeof f.filter === 'boolean' ? f.filter : b.filter}), ...(b.options ? {options:opts(f.options, b.options)} : {})};
+  });
+  list.forEach(f => {
+    if (!/^k\w{1,30}$/.test(f.id) || !cleanName(f.name) || seenIds.has(f.id)) return;
+    seenIds.add(f.id);
+    out.push({id:f.id, name:cleanName(f.name), type:f.type === 'bool' ? 'bool' : 'list', on:f.on !== false, filter:f.filter !== false, own:true, ...(f.type === 'bool' ? {} : {options:opts(f.options, [])})});
+  });
+  return out;
+}
+let fields = cleanFields();
+const field = id => fields.find(f => f.id === id);
+const isOn = id => !!field(id)?.on;
+const active = f => f.options.filter(o => o.on);
+const formatList = () => isOn('format') ? active(field('format')) : [];
+const customFields = () => fields.filter(f => f.own && f.on && (f.type === 'bool' || active(f).length));
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// Zeilen für Filter und Mehrfachänderung. Schlüssel: „seen“, „format:dvd“, „k…:o…“
+function rowsFor(list) {
+  // Ja/Nein-Angaben zuerst, sonst wirken sie wie ein Teil der Klasse davor
+  return [...list.filter(f => f.type === 'bool'), ...list.filter(f => f.type !== 'bool')].map(f => f.type === 'bool' ? {title:'', rows:[[f.id, f.name]]} : {title:f.name, rows:active(f).map(o => [f.id + ':' + o.id, o.name])}).filter(g => g.rows.length);
+}
+function hasValue(it, k) {
+  const [f, o] = k.split(':');
+  if (f === 'type') return it.type === o;
+  if (f === 'format') return it.formats.includes(o);
+  if (f === 'seen' || f === 'ripped') return !!it[f];
+  const v = it.custom?.[f];
+  return o ? Array.isArray(v) && v.includes(o) : v === true;
+}
+function setValue(it, k, yes) {
+  const [f, o] = k.split(':');
+  // Umschalten in den gewünschten Zustand, bei Serien einschließlich aller Staffeln
+  if (f === 'seen') { it.seen = !yes; setStatus(it, 'seen'); return; }
+  if (f === 'ripped') { it.ripped = yes; return; }
+  if (f === 'format') { it.formats = it.formats.filter(x => x !== o); if (yes) it.formats.push(o); return; }
+  const c = {...it.custom};
+  if (!o) { if (yes) c[f] = true; else delete c[f]; }
+  else {
+    const v = (Array.isArray(c[f]) ? c[f] : []).filter(x => x !== o); if (yes) v.push(o);
+    if (v.length) c[f] = v; else delete c[f];
+  }
+  it.custom = c;
+}
+const hasCustom = it => Object.keys(it.custom || {}).length > 0;
+async function saveFields() { if (await persist(() => Storage.set('fields', fields))) countChange(); }
 const CHECK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:4"><path d="m5 12 5 5 9-10"/></svg>';
 
 /* ---------- Speicher ----------
@@ -194,7 +265,7 @@ const key = it => it.type + '/' + it.id;
 const items = new Map();
 let token = '', lastBackup = 0, changes = 0;
 let view = 'filme', openKey = null, cameFromApp = false, preview = null, confirmDelete = false, pendingImport = null;
-const filters = {movie:{q:'',status:'alle',sort:'title'}, tv:{q:'',status:'alle',sort:'title'}, wish:{q:'',status:'alle',sort:'title'}};
+const filters = {movie:{q:'',on:{},sort:'title'}, tv:{q:'',on:{},sort:'title'}, wish:{q:'',on:{},sort:'title'}};
 const search = {q:'', kind:'multi', list:[], page:0, pages:0, state:'idle', error:'', run:0, tab:0};
 
 function toast(msg, undoLabel) {
@@ -264,7 +335,7 @@ function fromResult(r, type) {
   const date = r.release_date || r.first_air_date || '';
   return {type, id:r.id, title:r.title || r.name || 'Ohne Titel', date, poster:r.poster_path || '',
     overview:r.overview || '', genres:[], cast:[], by:[], runtime:0, seasons:null, meta:0,
-    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], note:'', barcodes:[], added:0, updated:0};
+    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', barcodes:[], added:0, updated:0};
 }
 async function fetchMeta(type, id) {
   const p = {append_to_response:'credits', language:'de-DE'};
@@ -337,7 +408,7 @@ async function touch(it) {
 const year = it => (it.date || '').slice(0, 4);
 const DISK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18M17 16.5h.01"/></svg>';
 function caseHtml(it, w = 342) {
-  const b = (it.own && it.ripped ? `<span class="tick disk">${DISK}<span class="sr">Digitalisiert</span></span>` : '') + (it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
+  const b = (isOn('ripped') && it.own && it.ripped ? `<span class="tick disk">${DISK}<span class="sr">Digitalisiert</span></span>` : '') + (isOn('seen') && it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
   return `<span class="case"><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
 }
 function tile(it) {
@@ -346,17 +417,22 @@ function tile(it) {
   else {
     if (it.type === 'tv' && it.seasons) {
       const r = regular(it), n = r.filter(s => s.seen).length;
-      if (n && n < r.length) info = `${n} von ${r.length} gesehen`;
+      if (isOn('seen') && n && n < r.length) info = `${n} von ${r.length} gesehen`;
       else if (r.length) info = r.length === 1 ? '1 Staffel' : `${r.length} Staffeln`;
     }
-    info = [info, ...Object.keys(FORMATS).filter(f => it.formats.includes(f)).map(f => FORMATS[f])].filter(Boolean).join(', ');
+    info = [info, ...formatList().filter(f => it.formats.includes(f.id)).map(f => f.name)].map(esc).filter(Boolean).join(', ');
   }
   const pick = selecting ? ` role="checkbox" aria-checked="${selecting.has(key(it))}"` : '';
-  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${esc(info)}</span></a></li>`;
+  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span></a></li>`;
 }
-const SHELF = {alle:['Alle', () => true], open:['Noch nicht gesehen', i => !i.seen], seen:['Gesehen', i => i.seen], ripped:['Digitalisiert', i => i.ripped], unripped:['Nicht digitalisiert', i => !i.ripped]};
-const WISH = {alle:['Alle', () => true], movie:['Filme', i => i.type === 'movie'], tv:['Serien', i => i.type === 'tv']};
-const statusOf = m => m === 'wish' ? WISH : SHELF;
+// Alle gesetzten Filter müssen zutreffen
+const filterGroups = m => rowsFor(fields.filter(f => f.on && f.filter && (m !== 'wish' || !['format', 'ripped'].includes(f.id))));
+function activeFilters(m) {
+  const names = new Map(filterGroups(m).flatMap(g => g.rows.map(([k, l]) => [k, l])));
+  if (m === 'wish') names.set('type:movie', 'Filme').set('type:tv', 'Serien');
+  return Object.entries(filters[m].on).filter(([k, v]) => v && names.has(k)).map(([k, v]) => ({k, yes:v === 'ja', label:(v === 'ja' ? '' : 'Nicht: ') + names.get(k)}));
+}
+const sorts = () => Object.entries(SORT).filter(([k]) => k !== 'rating' || isOn('rating'));
 const yearSort = dir => (a, b) => !year(a) - !year(b) || dir * year(a).localeCompare(year(b));
 const SORT = {title:['Titel A–Z', () => 0], yearNew:['Jahr, neueste zuerst', yearSort(-1)], yearOld:['Jahr, älteste zuerst', yearSort(1)], added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], rating:['Beste Bewertung', (a, b) => b.rating - a.rating]};
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'de', {numeric:true});
@@ -366,6 +442,7 @@ const loose = () => [...items.values()].filter(i => !i.own && !i.wish).sort(byTi
 const options = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
 
 function renderShelf() {
+  if (filters[mode()].sort === 'rating' && !isOn('rating')) filters[mode()].sort = 'title';
   const type = mode(), f = filters[type], all = pool(type), label = {movie:'Filme', tv:'Serien', wish:'Wunschliste'}[type];
   if (!all.length) {
     $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>Hier steht noch nichts</h2><p>Suche einen Titel und tippe auf „${type === 'wish' ? 'Wunschliste' : 'Sammlung'}“.</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:'Film', tv:'Serie', wish:'Titel'}[type]} suchen</button></a></div>` : setupHtml()}`;
@@ -374,15 +451,22 @@ function renderShelf() {
   $('#main').innerHTML = `<div class="top"><h1>${label}</h1><span class="count" id="count"></span></div>
   ${changes >= 10 ? `<div class="note"><p>${changes} Änderungen seit dem letzten Backup.</p><button class="btn" data-act="export">Sichern</button></div>` : ''}
   <input type="search" id="fq" placeholder="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" aria-label="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" value="${esc(f.q)}" autocomplete="off">
-  <div class="chips">${Object.entries(statusOf(type)).map(([k, [l]]) => `<button class="chip" data-act="status" data-v="${k}" aria-pressed="${f.status === k}">${l}</button>`).join('')}</div>
-  <div class="selects"><select data-f="sort" aria-label="Sortierung">${options(Object.entries(SORT).map(([k, v]) => [k, v[0]]), f.sort)}</select><button class="btn" data-act="select">Auswählen</button></div>
+  <div class="chips" id="fchips"></div>
+  <div class="selects"><select data-f="sort" aria-label="Sortierung">${options(sorts().map(([k, v]) => [k, v[0]]), f.sort)}</select><button class="btn" data-act="select">Auswählen</button></div>
   <div id="list"></div>`;
   renderList();
 }
 let shown = [];
+function drawChips(on) {
+  const m = mode(), el = $('#fchips'), typ = m === 'wish' ? [['type:movie', 'Filme'], ['type:tv', 'Serien']] : [];
+  const rest = on.filter(x => !x.k.startsWith('type:'));
+  el.hidden = !typ.length && !filterGroups(m).length;
+  el.innerHTML = `${filterGroups(m).length ? `<button class="chip" data-act="filter" aria-haspopup="dialog">Filter${rest.length ? ` (${rest.length})` : ''}</button>` : ''}${typ.map(([k, l]) => `<button class="chip" data-act="ftype" data-k="${k}" aria-pressed="${filters[m].on[k] === 'ja'}">${l}</button>`).join('')}${rest.map(x => `<button class="chip" data-act="fdrop" data-k="${x.k}" aria-pressed="true" aria-label="Filter ${esc(x.label)} entfernen">${esc(x.label)} <span aria-hidden="true">✕</span></button>`).join('')}`;
+}
 function renderList() {
+  const on = activeFilters(mode()); drawChips(on);
   const type = mode(), f = filters[type], all = pool(type), q = f.q.trim().toLocaleLowerCase('de');
-  const list = all.filter(i => statusOf(type)[f.status][1](i)
+  const list = all.filter(i => on.every(x => hasValue(i, x.k) === x.yes)
     && (!q || [i.title, i.note, ...(i.barcodes || []), ...i.cast, ...i.by].join(' ').toLocaleLowerCase('de').includes(q)))
     .sort((a, b) => SORT[f.sort][1](a, b) || byTitle(a, b));
   shown = list.map(key); if (selecting) drawSelection();
@@ -454,11 +538,12 @@ function renderMore() {
   <section><h2>Backup</h2><p>Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.</p>
   <p class="muted">Letztes Backup: ${esc(last)}. Änderungen seitdem: ${changes}.</p>
   <div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="copy">Als Text kopieren</button></div></section>
+  <section><h2>Metadaten</h2><p>Lege fest, welche Angaben es gibt und wonach du filtern kannst.</p><div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">Metadaten anpassen</button></a></div></section>
   ${queue ? listStatus() : ''}
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.4</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.5</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -488,26 +573,40 @@ function toggleTile(a) {
   selecting.has(k) ? selecting.delete(k) : selecting.add(k);
   a.setAttribute('aria-checked', selecting.has(k)); drawSelection();
 }
-function closeBulk() { $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = false; document.documentElement.classList.remove('locked'); }
+function closeBulk() { $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; document.documentElement.classList.remove('locked'); }
+function openSheet(draw) {
+  draw(); $('#bulk').hidden = false; $('#main').inert = $('#selbar').inert = $('nav').inert = true;
+  document.documentElement.classList.add('locked'); $('#bulk h2').focus();
+}
+function redraw(draw, k, v) {
+  const top = $('#bulk .srows').scrollTop; draw(); $('#bulk .srows').scrollTop = top;
+  $(`#bulk [data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true});
+}
+function sheetRow(act, k, l, cur, none, no = true) {
+  return `<div class="brow" role="group" aria-label="${esc(l)}"><span>${esc(l)}</span>${[['', none], ['ja', 'Ja'], ...(no ? [['nein', 'Nein']] : [])].map(([v, t]) => `<button class="chip" data-act="${act}" data-k="${k}" data-v="${v}" aria-pressed="${(cur || '') === v}">${t}</button>`).join('')}</div>`;
+}
+const sheetGroups = (groups, act, vals, none) => groups.map(g => `${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.rows.map(([k, l]) => sheetRow(act, k, l, vals[k], none)).join('')}`).join('');
+function renderFilter() {
+  const m = mode();
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">Filter</h2><p class="muted">Angezeigt wird nur, worauf alles zutrifft.</p><div class="srows">${sheetGroups(filterGroups(m), 'fset', filters[m].on, 'Egal')}</div>
+    <div class="row"><button class="btn main" data-act="bclose">${shown.length} Titel anzeigen</button><button class="btn" data-act="fclear">Zurücksetzen</button></div></div>`;
+}
+function bulkGroups() {
+  const wish = mode() === 'wish';
+  return rowsFor(fields.filter(f => f.on && f.type !== 'fixed' && (!wish || bulk.own || !['format', 'ripped'].includes(f.id))));
+}
 function renderBulk() {
-  const wish = mode() === 'wish', n = selecting.size;
-  const row = (k, l) => `<div class="brow" role="group" aria-label="${l}"><span>${l}</span>${[['', 'Lassen'], ['ja', 'Ja'], ['nein', 'Nein']].filter(o => !(k === 'own' && o[0] === 'nein')).map(([v, t]) => `<button class="chip" data-act="bset" data-k="${k}" data-v="${v}" aria-pressed="${(bulk[k] || '') === v}">${t}</button>`).join('')}</div>`;
-  const some = Object.values(bulk).some(Boolean);
+  const wish = mode() === 'wish', n = selecting.size, some = Object.values(bulk).some(Boolean);
   $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${n} Titel ändern</h2>
-    ${wish ? row('own', 'In die Sammlung') : ''}${!wish || bulk.own ? Object.entries(FORMATS).map(([k, l]) => row(k, l)).join('') + row('ripped', 'Digitalisiert') : ''}${row('seen', 'Gesehen')}
+    <div class="srows">${wish ? sheetRow('bset', 'own', 'In die Sammlung', bulk.own, 'Lassen', false) : ''}${sheetGroups(bulkGroups(), 'bset', bulk, 'Lassen')}</div>
     <div class="row"><button class="btn main" data-act="bapply"${some ? '' : ' disabled'}>Änderungen speichern</button><button class="btn" data-act="bclose">Zurück</button></div></div>`;
 }
 async function applyBulk() {
-  const list = [...selecting].map(k => items.get(k)).filter(Boolean), old = structuredClone(list), wish = mode() === 'wish';
+  const list = [...selecting].map(k => items.get(k)).filter(Boolean), old = structuredClone(list), rows = bulkGroups().flatMap(g => g.rows.map(x => x[0])).filter(k => bulk[k]);
   const next = structuredClone(list), now = Date.now();
   next.forEach(it => {
     if (bulk.own === 'ja' && !it.own) setStatus(it, 'own');
-    if (!wish || bulk.own) {
-      Object.keys(FORMATS).forEach(f => { if (bulk[f]) { it.formats = it.formats.filter(x => x !== f); if (bulk[f] === 'ja') it.formats.push(f); } });
-      if (bulk.ripped) it.ripped = bulk.ripped === 'ja';
-    }
-    // Umschalten in den gewünschten Zustand, bei Serien einschließlich aller Staffeln
-    if (bulk.seen) { it.seen = bulk.seen !== 'ja'; setStatus(it, 'seen'); }
+    rows.forEach(k => setValue(it, k, bulk[k] === 'ja'));
     it.updated = now;
   });
   if (!await persist(() => Storage.putMany(next))) return;
@@ -525,6 +624,52 @@ async function undoBulk() {
   if (!await persist(() => Storage.putMany(back))) return;
   back.forEach(it => items.set(key(it), it)); countChange();
   const y = scrollY; renderView(); scrollTo(0, y); toast('Änderung zurückgenommen.');
+}
+
+/* ---------- Metadaten anpassen ---------- */
+let askField = '', fieldError = '';
+const usage = (f, o) => [...items.values()].filter(it => f.id === 'format' ? it.formats.includes(o) : o ? hasValue(it, f.id + ':' + o) : it.custom?.[f.id]).length;
+function renderFields() {
+  const sw = (label, set, f, val, o = '') => `<label class="sw"><span>${label}</span><input type="checkbox" data-fset="${set}" data-k="${f.id}" data-o="${o}"${val ? ' checked' : ''}></label>`;
+  const del = (f, o, name) => {
+    const n = usage(f, o);
+    return askField === f.id + ':' + (o || '') ? `<div class="ask"><p><strong>„${esc(name)}“ löschen?</strong> ${n ? `Die Angabe verschwindet bei ${n} ${n === 1 ? 'Titel' : 'Titeln'}.` : 'Kein Titel verwendet diese Angabe.'}</p><div class="row"><button class="btn danger" data-act="fdel" data-k="${f.id}" data-o="${o || ''}">Löschen</button><button class="btn" data-act="fkeep">Behalten</button></div></div>` : '';
+  };
+  $('#main').innerHTML = `<div class="top"><h1>Metadaten</h1></div><div class="settings fields"><p>Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest.</p>
+  ${fields.map(f => `<section data-field="${f.id}">${f.own ? `<h2><label class="sr" for="n-${f.id}">Name der Klasse</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}
+    ${sw('Anzeigen', 'on', f, f.on)}${f.type === 'fixed' ? '' : sw('Danach filtern können', 'filter', f, f.filter)}
+    ${f.options ? `<h3>Einträge</h3>${f.options.map(o => `<div class="opt">${o.own ? `<input type="text" aria-label="Name des Eintrags" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${esc(o.name)} löschen">Löschen</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${esc(o.name)} anzeigen" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}></div>${del(f, o.id, o.name)}`).join('')}
+      <div class="opt"><input type="text" id="a-${f.id}" aria-label="Neuer Eintrag für ${esc(f.name)}" placeholder="Neuer Eintrag" maxlength="40"><button class="btn" data-act="oadd" data-k="${f.id}">Hinzufügen</button></div>` : ''}
+    ${fieldError && fieldError[0] === f.id ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
+    ${f.own ? del(f, '', f.name) || `<div class="row"><button class="btn danger" data-act="fask" data-k="${f.id}" data-o="">Klasse löschen</button></div>` : ''}</section>`).join('')}
+  <section data-field="neu"><h2>Eigene Klasse anlegen</h2><label for="nk">Name</label><input type="text" id="nk" placeholder="Zum Beispiel Regal" maxlength="40">
+    <label for="nt">Art</label><select id="nt"><option value="list">Mehrere Einträge zur Auswahl</option><option value="bool">Einfach Ja oder Nein</option></select>
+    ${fieldError && fieldError[0] === 'neu' ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
+    <div class="row"><button class="btn main" data-act="fadd">Klasse anlegen</button></div></section></div>`;
+}
+const taken = (list, name, id) => list.some(x => x.id !== id && x.name.toLocaleLowerCase('de') === name.toLocaleLowerCase('de'));
+function redrawFields(focus) { const y = scrollY; renderFields(); scrollTo(0, y); if (focus) $(focus)?.focus({preventScroll:true}); }
+async function setField(t) {
+  const f = field(t.dataset.k), o = f.options?.find(x => x.id === t.dataset.o), what = t.dataset.fset, name = cleanName(t.value);
+  fieldError = '';
+  if (what === 'on') f.on = t.checked;
+  else if (what === 'filter') f.filter = t.checked;
+  else if (what === 'oon') o.on = t.checked;
+  else {
+    const x = what === 'name' ? f : o, list = what === 'name' ? fields : f.options;
+    if (!name || taken(list, name, x.id)) { fieldError = [f.id, name ? `„${name}“ gibt es schon.` : 'Der Name darf nicht leer sein.']; return redrawFields(); }
+    x.name = name;
+  }
+  await saveFields();
+}
+async function deleteField(k, o) {
+  const f = field(k), hit = [...items.values()].filter(it => k === 'format' ? it.formats.includes(o) : it.custom?.[k]);
+  const next = structuredClone(hit), now = Date.now();
+  next.forEach(it => { if (o) setValue(it, k + ':' + o, false); else delete it.custom[k]; it.updated = now; });
+  if (next.length && !await persist(() => Storage.putMany(next))) return;
+  next.forEach(it => items.set(key(it), it)); undo = null;
+  if (o) f.options = f.options.filter(x => x.id !== o); else fields = fields.filter(x => x.id !== k);
+  askField = ''; await saveFields(); redrawFields('#main h1');
 }
 
 /* ---------- Detailseite ---------- */
@@ -557,22 +702,24 @@ function renderDetail() {
   el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Zurück</button></div><div class="dbody">
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
-  ${it.title ? `<div class="sec"><div class="three">${b('own', 'Sammlung')}${b('seen', 'Gesehen')}${b('wish', 'Wunschliste')}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
-  ${it.own ? `<div class="sec"><h2>Digitalisiert</h2><button class="btn${it.ripped ? ' on' : ''}" aria-pressed="${!!it.ripped}" data-act="set" data-v="ripped">${it.ripped ? 'Ja, digitalisiert' : 'Als digitalisiert markieren'}</button></div><div class="sec"><h2>Format</h2><div class="row">${Object.entries(FORMATS).map(([k, l]) => `<button class="chip" aria-pressed="${it.formats.includes(k)}" data-act="format" data-v="${k}">${l}</button>`).join('')}</div></div>` : ''}
+  ${it.title ? `<div class="sec"><div class="three">${b('own', 'Sammlung')}${isOn('seen') ? b('seen', 'Gesehen') : ''}${b('wish', 'Wunschliste')}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
+  ${it.own && isOn('ripped') ? `<div class="sec"><h2>Digitalisiert</h2><button class="btn${it.ripped ? ' on' : ''}" aria-pressed="${!!it.ripped}" data-act="set" data-v="ripped">${it.ripped ? 'Ja, digitalisiert' : 'Als digitalisiert markieren'}</button></div>` : ''}
+  ${it.own && formatList().length ? `<div class="sec"><h2>Format</h2><div class="row">${formatList().map(o => `<button class="chip" aria-pressed="${it.formats.includes(o.id)}" data-act="format" data-v="${o.id}">${esc(o.name)}</button>`).join('')}</div></div>` : ''}
+  ${saved ? customFields().map(f => `<div class="sec"><h2>${esc(f.name)}</h2><div class="row">${(f.type === 'bool' ? [[f.id, 'Ja']] : active(f).map(o => [f.id + ':' + o.id, o.name])).map(([k, l]) => `<button class="chip" aria-pressed="${hasValue(it, k)}" data-act="custom" data-v="${k}">${esc(l)}</button>`).join('')}</div></div>`).join('') : ''}
   ${it.seasons && it.seasons.length ? `<div class="sec"><h2>Staffeln</h2>${it.seasons.map(s => {
     const out = isOut(s) || (s.n === 0 && (!s.date || s.date <= today()));
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
-    return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? ['own', 'seen'].map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
+    return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen') ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
-  ${saved ? `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= it.rating ? 'full' : ''}" data-act="rate" data-v="${n}" aria-pressed="${n === it.rating}" aria-label="${n} von 5 Sternen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.500l6.400-.8z"/></svg></button>`).join('')}</div></div>
-  <div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>` : ''}
+  ${saved && isOn('rating') ? `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= it.rating ? 'full' : ''}" data-act="rate" data-v="${n}" aria-pressed="${n === it.rating}" aria-label="${n} von 5 Sternen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.500l6.400-.8z"/></svg></button>`).join('')}</div></div>` : ''}
+  ${saved && isOn('note') ? `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>` : ''}
   <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
   ${saved ? `<div class="sec">${confirmDelete ? '<p><strong>Titel mit Bewertung und Notiz entfernen?</strong></p><div class="row"><button class="btn danger" data-act="delete">Entfernen</button><button class="btn" data-act="keep">Behalten</button></div>' : '<button class="btn danger" data-act="askdelete">Aus der Sammlung entfernen</button>'}</div>` : ''}` : ''}</div>`;
   el.scrollTop = top;
 }
 
 /* ---------- Backup ---------- */
-const backupText = () => JSON.stringify({app:'filmregal', version:1, created:new Date().toISOString(), items:[...items.values()]});
+const backupText = () => JSON.stringify({app:'filmregal', version:1, created:new Date().toISOString(), fields, items:[...items.values()]});
 function backupDone(msg) {
   lastBackup = Date.now(); changes = 0;
   Storage.set('lastBackup', lastBackup).catch(() => {}); Storage.set('changes', 0).catch(() => {});
@@ -597,13 +744,31 @@ async function copyBackup() {
   try { await navigator.clipboard.writeText(backupText()); backupDone('Backup kopiert. Füge es zum Beispiel in eine Notiz ein.'); }
   catch { toast('Kopieren wurde blockiert. Nutze „Backup sichern“.'); }
 }
+function cleanCustom(c) {
+  const out = {};
+  if (c && typeof c === 'object') for (const [k, v] of Object.entries(c)) {
+    if (!/^k\w{1,30}$/.test(k)) continue;
+    if (v === true) out[k] = true;
+    else if (Array.isArray(v)) { const l = v.filter(x => typeof x === 'string' && /^o\w{1,30}$/.test(x)); if (l.length) out[k] = l; }
+  }
+  return out;
+}
+// Beim Zusammenführen bleiben eigene Einstellungen, fehlende Klassen und Einträge kommen dazu
+function mergeFields(mine, other) {
+  const out = structuredClone(mine);
+  other.forEach(f => {
+    const m = out.find(x => x.id === f.id);
+    if (!m) out.push(f); else if (m.options && f.options) f.options.forEach(o => { if (!m.options.some(x => x.id === o.id)) m.options.push(o); });
+  });
+  return cleanFields(out);
+}
 function cleanItem(r) {
   if (!r || !['movie', 'tv'].includes(r.type) || !Number.isInteger(r.id) || r.id < 1 || typeof r.title !== 'string') return null;
   const str = v => typeof v === 'string' ? v : '', num = v => Number.isFinite(v) ? v : 0, arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
     genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
-    rating:Math.min(5, Math.max(0, Math.round(num(r.rating)))), formats:arr(r.formats).filter(f => Object.hasOwn(FORMATS, f)), note:str(r.note), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
+    rating:Math.min(5, Math.max(0, Math.round(num(r.rating)))), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
 function readImport(text) {
@@ -612,14 +777,16 @@ function readImport(text) {
   if (d?.app === 'filmregal-liste' && Array.isArray(d.items)) return startList(d.items, d.target) || fail('In dieser Liste sind keine Titel.');
   const list = d?.app === 'filmregal' && Array.isArray(d.items) ? d.items.map(cleanItem).filter(Boolean) : [];
   if (!list.length) return fail('In diesem Backup sind keine Titel.');
-  pendingImport = list; $('#imp').innerHTML = importHtml();
+  pendingImport = list; pendingFields = Array.isArray(d.fields) ? cleanFields(d.fields) : null; $('#imp').innerHTML = importHtml();
 }
+let pendingFields = null;
 async function finishImport(replace) {
   const list = pendingImport.filter(i => replace || !items.has(key(i)) || items.get(key(i)).updated < i.updated);
   if (!await persist(() => Storage.putMany(list, replace))) return;
   if (replace) items.clear();
   list.forEach(i => items.set(key(i), i));
-  pendingImport = null; countChange();
+  if (pendingFields) { fields = replace ? pendingFields : mergeFields(fields, pendingFields); await persist(() => Storage.set('fields', fields)); }
+  pendingImport = pendingFields = null; countChange();
   toast(replace ? `Sammlung ersetzt: ${list.length} Titel.` : `${list.length} Titel übernommen.`); renderView();
 }
 
@@ -747,7 +914,7 @@ function renderAssign() {
   if (!queue.ready) return void ($('#main').innerHTML = `${head}<div class="settings"><section><h2>${queue.items.length} Titel gefunden</h2><p>Die App sucht jeden Titel bei TMDB und übernimmt eindeutige Treffer. Bei unklaren Titeln fragt sie dich danach. Vorhandene Einträge bleiben erhalten, und was du schon besitzt, kommt nicht auf die Wunschliste.</p>
     ${token ? '' : '<p class="err">Verbinde zuerst TMDB unter „Mehr“.</p>'}
     <label for="lt">Übernehmen in</label><select id="lt">${options([['own', 'Sammlung'], ['wish', 'Wunschliste']], queue.target)}</select>
-    <div id="lfbox"${queue.target === 'wish' ? ' hidden' : ''}><label for="lf">Format für alle Titel</label><select id="lf">${options([['', 'Offen lassen'], ...Object.entries(FORMATS)], '')}</select></div>
+    <div id="lfbox"${queue.target === 'wish' || !formatList().length ? ' hidden' : ''}><label for="lf">Format für alle Titel</label><select id="lf">${options([['', 'Offen lassen'], ...formatList().map(o => [o.id, o.name])], '')}</select></div>
     <div class="row"><button class="btn main" data-act="lstart"${token ? '' : ' disabled'}>Import starten</button><button class="btn" data-act="ldrop">Abbrechen</button></div></section></div>`);
   const open = countQ(['open']);
   let body = '';
@@ -786,14 +953,14 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, zuordnen:renderAssign})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, zuordnen:renderAssign, metadaten:renderFields})[view](); }
 function route() {
   const h = location.hash.slice(1), m = h.match(/^t\/((?:movie|tv)\/\d+)$/);
   if (m) { if (!$('#main').innerHTML) renderView(); openDetail(m[1]); return; }
-  endSelect();
-  const wasOpen = !!openKey, next = ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'zuordnen'].includes(h) ? h : 'filme', same = next === view;
+  endSelect(); closeBulk(); askField = fieldError = '';
+  const wasOpen = !!openKey, next = ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'zuordnen', 'metadaten'].includes(h) ? h : 'filme', same = next === view;
   const from = openKey; closeDetail(); view = next;
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (view === 'zuordnen' ? 'mehr' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (['zuordnen', 'metadaten'].includes(view) ? 'mehr' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const y = scrollY; renderView();
   scrollTo(0, wasOpen && same ? y : 0);
   if (wasOpen && same) $(`#main a[href="#t/${from}"]:not([tabindex])`)?.focus({preventScroll:true});
@@ -802,20 +969,40 @@ function route() {
 
 /* ---------- Eingaben ---------- */
 const actions = {
-  status(b) { filters[mode()].status = b.dataset.v; document.querySelectorAll('.chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderList(); },
-  reset() { const t = mode(); filters[t] = {q:'', status:'alle', sort:filters[t].sort}; renderShelf(); },
+  filter() { openSheet(renderFilter); },
+  fset(b) { const {k, v} = b.dataset; filters[mode()].on[k] = v; renderList(); redraw(renderFilter, k, v); },
+  fclear() { const m = mode(), t = Object.entries(filters[m].on).filter(([k]) => k.startsWith('type:')); filters[m].on = Object.fromEntries(t); renderList(); renderFilter(); $('#bulk h2').focus(); },
+  fdrop(b) { delete filters[mode()].on[b.dataset.k]; renderList(); $('#fchips button')?.focus({preventScroll:true}); },
+  ftype(b) { const o = filters[mode()].on, k = b.dataset.k, v = o[k]; delete o['type:movie']; delete o['type:tv']; if (!v) o[k] = 'ja'; renderList(); $(`#fchips [data-k="${k}"]`).focus({preventScroll:true}); },
+  reset() { const t = mode(); filters[t] = {q:'', on:{}, sort:filters[t].sort}; renderShelf(); },
   kind(b) { search.kind = b.dataset.v; document.querySelectorAll('.chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); runSearch(); },
   select() { startSelect(); }, selend() { endSelect(); renderList(); },
   selall() { const all = shown.every(k => selecting.has(k)); shown.forEach(k => all ? selecting.delete(k) : selecting.add(k)); renderList(); },
-  bulk() { bulk = {}; renderBulk(); $('#bulk').hidden = false; $('#main').inert = $('#selbar').inert = true; document.documentElement.classList.add('locked'); $('#bulk h2').focus(); },
-  bset(b) { const {k, v} = b.dataset; bulk[k] = v; const top = $('#bulk .sheet').scrollTop; renderBulk(); $('#bulk .sheet').scrollTop = top; $(`#bulk [data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true}); },
+  bulk() { bulk = {}; openSheet(renderBulk); },
+  bset(b) { const {k, v} = b.dataset; bulk[k] = v; redraw(renderBulk, k, v); },
+  async fadd() {
+    const name = cleanName($('#nk').value), type = $('#nt').value;
+    if (!name || taken(fields, name)) { fieldError = ['neu', name ? `„${name}“ gibt es schon.` : 'Gib zuerst einen Namen ein.']; redrawFields('#nk'); return; }
+    const id = newId('k'); fieldError = '';
+    fields.push({id, name, type, on:true, filter:true, own:true, ...(type === 'list' ? {options:[]} : {})});
+    await saveFields(); renderFields(); $(`[data-field="${id}"]`).scrollIntoView({block:'center'});
+    if (type === 'list') $('#a-' + id).focus({preventScroll:true}); toast(`„${name}“ angelegt.`);
+  },
+  async oadd(b) {
+    const f = field(b.dataset.k), name = cleanName($('#a-' + f.id).value); fieldError = '';
+    if (!name || taken(f.options, name)) fieldError = [f.id, name ? `„${name}“ gibt es schon.` : 'Gib zuerst einen Namen ein.'];
+    else { f.options.push({id:newId('o'), name, on:true, own:true}); await saveFields(); }
+    redrawFields('#a-' + f.id);
+  },
+  fask(b) { askField = b.dataset.k + ':' + b.dataset.o; redrawFields('[data-act=fkeep]'); }, fkeep() { askField = ''; redrawFields(); },
+  fdel(b) { return deleteField(b.dataset.k, b.dataset.o); },
   bclose: closeBulk, bapply: applyBulk, undo: undoBulk,
   retry() { runSearch(search.page > 0); }, more() { runSearch(true); },
   async quick(b) {
     const k = b.dataset.k, it = items.get(k) || search.list.find(r => key(r) === k), f = b.dataset.v, fresh = !items.has(k);
     // Ein eben hinzugefügter Titel ohne weitere Angaben verschwindet beim Abwählen wieder
     setStatus(it, f);
-    if (!it.own && !it.wish && !it.seen && !it.rating && !it.note) {
+    if (!it.own && !it.wish && !it.seen && !it.rating && !it.note && !hasCustom(it)) {
       items.delete(k); await persist(() => Storage.del(k)); countChange(); renderResults(); return toast(`„${it.title}“ entfernt.`);
     }
     await touch(it); renderResults();
@@ -825,6 +1012,7 @@ const actions = {
   close() { if (cameFromApp) history.back(); else location.hash = view; },
   async set(b) { const it = current(); setStatus(it, b.dataset.v); await touch(it); renderDetail(); refocus(b); },
   async format(b) { const it = current(), v = b.dataset.v; it.formats = it.formats.includes(v) ? it.formats.filter(x => x !== v) : [...it.formats, v]; await touch(it); renderDetail(); refocus(b); },
+  async custom(b) { const it = current(); setValue(it, b.dataset.v, !hasValue(it, b.dataset.v)); await touch(it); renderDetail(); refocus(b); },
   async season(b) { const it = current(), s = it.seasons.find(x => x.n === +b.dataset.n); s[b.dataset.v] = !s[b.dataset.v]; deriveSeries(it); await touch(it); renderDetail(); refocus(b); },
   async rate(b) { const it = current(), v = +b.dataset.v; it.rating = it.rating === v ? 0 : v; await touch(it); renderDetail(); refocus(b); },
   askdelete() { confirmDelete = true; renderDetail(); $('[data-act=keep]').focus(); }, keep() { confirmDelete = false; renderDetail(); },
@@ -832,7 +1020,7 @@ const actions = {
     const it = current(), k = key(it);
     if (!await persist(() => Storage.del(k))) return;
     items.delete(k); countChange();
-    search.list = search.list.map(r => key(r) === k ? {...it, own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], note:'', added:0, meta:0, seasons:null} : r);
+    search.list = search.list.map(r => key(r) === k ? {...it, own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', added:0, meta:0, seasons:null} : r);
     toast(`„${it.title}“ entfernt.`); actions.close();
   },
   async token(b) {
@@ -893,8 +1081,9 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.dataset.fset) return setField(t);
   if (t.dataset.f) { filters[mode()][t.dataset.f] = t.value; renderList(); }
-  else if (t.id === 'lt') $('#lfbox').hidden = t.value === 'wish';
+  else if (t.id === 'lt') $('#lfbox').hidden = t.value === 'wish' || !formatList().length;
   else if (t.id === 'note') { const it = current(); if (it && inShelf(it)) await save(it); }
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
@@ -903,6 +1092,8 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ' && selecting && e.target.matches('.tile')) { e.preventDefault(); toggleTile(e.target); }
   if (e.key === 'Enter' && e.target.id === 'sq') { clearTimeout(search.tab); e.target.blur(); runSearch(); }
   if (e.key === 'Enter' && e.target.id === 'aq') { e.target.blur(); assignSearch(); }
+  if (e.key === 'Enter' && e.target.id === 'nk') actions.fadd();
+  if (e.key === 'Enter' && e.target.id?.startsWith('a-k') || e.key === 'Enter' && e.target.id === 'a-format') actions.oadd({dataset:{k:e.target.id.slice(2)}});
   if (e.key === 'Enter' && e.target.id === 'tk') $('[data-act=token]').click();
   if (e.key === 'Tab' && openKey) {
     const f = [...document.querySelectorAll('#detail button, #detail textarea')], a = document.activeElement;
@@ -917,6 +1108,7 @@ addEventListener('hashchange', route);
 (async () => {
   try {
     await Storage.open();
+    fields = cleanFields(await Storage.get('fields'));
     (await Storage.all()).forEach(i => items.set(key(i), i));
     token = await Storage.get('token') || ''; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null;
   } catch {
