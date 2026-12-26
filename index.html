@@ -64,7 +64,6 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .badges{position:absolute;right:5px;bottom:5px;display:flex;gap:4px}
 .tick{width:24px;height:24px;border-radius:50%;background:var(--mark);color:#14213d;display:grid;place-items:center}
 .tick svg{width:14px;height:14px}
-.tick.disk{background:#14213d;color:#fff;box-shadow:0 0 0 1px #aab6cd}
 .name{margin-top:7px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sub{font-size:13px;color:var(--soft);line-height:1.35}
 
@@ -101,10 +100,13 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .sec>h2{margin-bottom:12px;font-size:20px}
 .three{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .three .btn{padding:10px 4px;font-size:15px}
-.stars{display:flex;margin-left:-8px}
-.stars button{border:0;background:none;width:48px;height:48px;padding:8px;color:var(--soft)}
-.stars svg{width:32px;height:32px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linejoin:round}
-.stars .full svg{fill:var(--mark);stroke:var(--mark)}
+.stars{display:flex;margin-left:-6px}
+.star{position:relative;width:54px;height:54px;display:flex;color:var(--soft)}
+.star svg{flex:none;width:54px;height:54px;padding:6px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linejoin:round}
+.star .fill{position:absolute;inset:0 auto 0 0;overflow:hidden;pointer-events:none}
+.star .fill svg{fill:var(--mark);stroke:var(--mark)}
+.star button{position:absolute;top:0;bottom:0;left:0;width:50%;border:0;padding:0;background:none}
+.star button:last-child{left:50%}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
 .season .btn{min-height:44px;padding:8px 11px;font-size:14px}
@@ -406,9 +408,8 @@ async function touch(it) {
 
 /* ---------- Ansichten ---------- */
 const year = it => (it.date || '').slice(0, 4);
-const DISK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18M17 16.5h.01"/></svg>';
 function caseHtml(it, w = 342) {
-  const b = (isOn('ripped') && it.own && it.ripped ? `<span class="tick disk">${DISK}<span class="sr">Digitalisiert</span></span>` : '') + (isOn('seen') && it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
+  const b = (isOn('seen') && it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
   return `<span class="case"><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
 }
 function tile(it) {
@@ -543,7 +544,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.5</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.6</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -694,6 +695,8 @@ function closeDetail() {
   $('#detail').hidden = true; $('#detail').innerHTML = '';
   document.documentElement.classList.remove('locked');
 }
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.5l6.400-.8z"/></svg>';
+const stars = v => `${String(v).replace('.', ',')} von 5 Sternen`;
 function renderDetail() {
   const it = current(), el = $('#detail'); if (!it || !openKey) return;
   const top = el.scrollTop, saved = inShelf(it);
@@ -711,7 +714,7 @@ function renderDetail() {
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
     return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen') ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
-  ${saved && isOn('rating') ? `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= it.rating ? 'full' : ''}" data-act="rate" data-v="${n}" aria-pressed="${n === it.rating}" aria-label="${n} von 5 Sternen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.500l6.400-.8z"/></svg></button>`).join('')}</div></div>` : ''}
+  ${saved && isOn('rating') ? `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">${it.rating ? `${stars(it.rating)}. Nochmal antippen zum Entfernen.` : 'Linke Hälfte für einen halben, rechte für einen ganzen Stern.'}</p></div>` : ''}
   ${saved && isOn('note') ? `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>` : ''}
   <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
   ${saved ? `<div class="sec">${confirmDelete ? '<p><strong>Titel mit Bewertung und Notiz entfernen?</strong></p><div class="row"><button class="btn danger" data-act="delete">Entfernen</button><button class="btn" data-act="keep">Behalten</button></div>' : '<button class="btn danger" data-act="askdelete">Aus der Sammlung entfernen</button>'}</div>` : ''}` : ''}</div>`;
@@ -768,7 +771,7 @@ function cleanItem(r) {
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
     genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
-    rating:Math.min(5, Math.max(0, Math.round(num(r.rating)))), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
+    rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
 function readImport(text) {
