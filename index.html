@@ -137,6 +137,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .star .fill svg{fill:var(--mark);stroke:var(--mark)}
 .star button{position:absolute;top:0;bottom:0;left:0;width:50%;border:0;padding:0;background:none}
 .star button:last-child{left:50%}
+.sec .num{max-width:11rem}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
 .season .btn{min-height:44px;padding:8px 11px;font-size:14px}
@@ -572,6 +573,12 @@ const WORDS = {en:{
   'Zum Beispiel Regal': 'For example Shelf',
   'Mehrere Einträge zur Auswahl': 'Several entries to choose from',
   'Einfach Ja oder Nein': 'Simple yes or no',
+  'Freitext, wie bei der Notiz': 'Free text, like the note',
+  'Zahl, zum Beispiel Preis in €': 'Number, for example price in €',
+  '{0} eingetragen': '{0} filled in',
+  'Niedrigste zuerst: {0}': 'Lowest first: {0}',
+  'Höchste zuerst: {0}': 'Highest first: {0}',
+  'Bitte nur eine Zahl eingeben, zum Beispiel 12,50.': 'Please enter a number only, for example 12.50.',
   'Klasse anlegen': 'Create class',
   '„{0}“ gibt es schon.': '“{0}” already exists.',
   'Der Name darf nicht leer sein.': 'The name cannot be empty.',
@@ -732,7 +739,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
 /* ---------- Metadaten ----------
-   Jede Klasse ist entweder eine Liste von Einträgen (list) oder Ja/Nein (bool).
+   Jede Klasse ist eine Liste von Einträgen (list), Ja/Nein (bool), Freitext (text) oder eine Zahl (num).
    on: sichtbar und auswählbar, filter: im Filter angeboten, lists: auf welchen Listen. Ausblenden löscht nie Werte. */
 const LISTS = [['movie', T('Filme')], ['tv', T('Serien')], ['wish', T('Wunschliste')]];
 // Format und Digitalisiert beschreiben die eigene Ausgabe, auf der Wunschliste gibt es sie nicht
@@ -762,7 +769,8 @@ function cleanFields(raw) {
   list.forEach(f => {
     if (!/^k\w{1,30}$/.test(f.id) || !cleanName(f.name) || seenIds.has(f.id)) return;
     seenIds.add(f.id);
-    out.push({id:f.id, name:cleanName(f.name), type:f.type === 'bool' ? 'bool' : 'list', on:f.on !== false, lists:cleanLists(f.id, f.lists), filter:f.filter !== false, own:true, ...(f.type === 'bool' ? {} : {options:opts(f.options, [])})});
+    const type = ['bool', 'text', 'num'].includes(f.type) ? f.type : 'list';
+    out.push({id:f.id, name:cleanName(f.name), type, on:f.on !== false, lists:cleanLists(f.id, f.lists), filter:f.filter !== false, own:true, ...(type === 'list' ? {options:opts(f.options, [])} : {})});
   });
   // pos gibt es erst, wenn jemand selbst sortiert hat. Vorher stehen eigene Klassen vor Bewertung und Notiz.
   const at = f => { const p = list.find(x => x.id === f.id)?.pos; return Number.isFinite(p) ? p : 1e6; };
@@ -780,7 +788,7 @@ const formatList = m => isOn('format', m) ? active(field('format')) : [];
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 // Zeilen für Filter und Mehrfachänderung. Schlüssel: „seen“, „format:dvd“, „k…:o…“
 function rowsFor(list) {
-  return list.map(f => f.type === 'bool' ? {title:'', rows:[[f.id, f.name]]} : {title:f.name, rows:active(f).map(o => [f.id + ':' + o.id, o.name])}).filter(g => g.rows.length);
+  return list.map(f => f.type !== 'list' ? {title:'', rows:[[f.id, f.type === 'bool' ? f.name : T('{0} eingetragen', f.name)]]} : {title:f.name, rows:active(f).map(o => [f.id + ':' + o.id, o.name])}).filter(g => g.rows.length);
 }
 function hasValue(it, k) {
   const [f, o] = k.split(':');
@@ -789,7 +797,7 @@ function hasValue(it, k) {
   if (f === 'format') return it.formats.includes(o);
   if (f === 'seen' || f === 'ripped') return !!it[f];
   const v = it.custom?.[f];
-  return o ? Array.isArray(v) && v.includes(o) : v === true;
+  return o ? Array.isArray(v) && v.includes(o) : v === true || typeof v === 'number' || (typeof v === 'string' && v.trim() !== '');
 }
 function setValue(it, k, yes) {
   const [f, o] = k.split(':');
@@ -805,6 +813,18 @@ function setValue(it, k, yes) {
   }
   it.custom = c;
 }
+function setCustom(it, k, v) { const c = {...it.custom}; if (v === null || v === '') delete c[k]; else c[k] = v; it.custom = c; it.updated = Date.now(); }
+// Zahlen dürfen Komma oder Punkt haben, auch Tausendertrennung und Eurozeichen
+function parseNum(text) {
+  let t = text.replace(/[\s€$£']/g, ''); if (!t) return null;
+  const c = t.lastIndexOf(','), p = t.lastIndexOf('.');
+  if (c >= 0 && p >= 0) t = c > p ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  else if ((EN ? /^-?\d{1,3}(,\d{3})+$/ : /^-?\d{1,3}(\.\d{3})+$/).test(t)) t = t.replace(/[.,]/g, '');
+  else t = t.replace(',', '.');
+  return /^-?\d*\.?\d+$/.test(t) && Math.abs(+t) < 1e12 ? Math.round(+t * 1e4) / 1e4 : NaN;
+}
+// Beträge bekommen zwei Nachkommastellen, wenn sie nicht glatt sind
+const numText = (f, v) => typeof v !== 'number' ? '' : (/[€$£]|\b(EUR|Euro)\b/i.test(f.name) && v % 1 ? v.toFixed(2) : String(v)).replace('.', COMMA);
 const hasCustom = it => Object.keys(it.custom || {}).length > 0;
 async function saveFields() { if (await persist(() => Storage.putFields(fields))) countChange(); }
 // Zwei Augen: offen = gesehen, geschlossen = nicht gesehen, eins offen = teilweise gesehen
@@ -1070,7 +1090,12 @@ function activeFilters(m) {
   if (m === 'wish') names.set('type:movie', T('Filme')).set('type:tv', T('Serien'));
   return Object.entries(filters[m].on).filter(([k, v]) => v && names.has(k)).map(([k, v]) => ({k, yes:v === 'ja', label:(v === 'ja' ? '' : T('Nicht: ')) + names.get(k)}));
 }
-const sorts = () => Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating', mode()) : k === 'price' ? mode() === 'wish' : ['imdb', 'rt', 'mc'].includes(k) ? pool(mode()).some(i => (i.ext?.[k] ?? null) !== null) : true);
+// Je Zahlenfeld gibt es zwei Sortierungen, Titel ohne Angabe stehen am Ende
+const numSorts = () => fields.filter(f => f.type === 'num' && showsOn(f, mode())).flatMap(f => [['up', 1, T('Niedrigste zuerst: {0}', f.name)], ['down', -1, T('Höchste zuerst: {0}', f.name)]].map(([d, m, l]) => [`${f.id}:${d}`, [l, (a, b) => {
+  const x = a.custom?.[f.id], y = b.custom?.[f.id], i = typeof x === 'number', j = typeof y === 'number'; return i && j ? (x - y) * m : j - i;
+}]]));
+const sortBy = k => SORT[k] || numSorts().find(x => x[0] === k)?.[1] || SORT.title;
+const sorts = () => [...Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating', mode()) : k === 'price' ? mode() === 'wish' : ['imdb', 'rt', 'mc'].includes(k) ? pool(mode()).some(i => (i.ext?.[k] ?? null) !== null) : true), ...numSorts()];
 const yearSort = dir => (a, b) => !year(a) - !year(b) || dir * year(a).localeCompare(year(b));
 const SORT = {title:[T('Titel A–Z'), () => 0], yearNew:[T('Jahr, neueste zuerst'), yearSort(-1)], yearOld:[T('Jahr, älteste zuerst'), yearSort(1)], added:[T('Zuletzt hinzugefügt'), (a, b) => b.added - a.added], rating:[T('Beste Bewertung'), (a, b) => b.rating - a.rating], price:[T('Preis, günstigste zuerst'), (a, b) => cheapest(a) - cheapest(b)], ...Object.fromEntries(['imdb', 'rt', 'mc'].map((k, i) => [k, [[T('Beste bei IMDb'), T('Beste bei Rotten Tomatoes'), T('Beste bei Metacritic')][i], (a, b) => (b.ext?.[k] ?? -1) - (a.ext?.[k] ?? -1)]]))};
 const byTitle = (a, b) => nameOf(a).localeCompare(nameOf(b), LANG, {numeric:true});
@@ -1103,7 +1128,7 @@ const indexed = new WeakMap();
 function searchText(it) {
   const sig = [it.updated, it.meta, it.metaV, it.title].join('|'); let x = indexed.get(it);
   if (!x || x.sig !== sig) {
-    const own = Object.entries(it.custom || {}).flatMap(([k, v]) => Array.isArray(v) ? v.map(o => field(k)?.options?.find(y => y.id === o)?.name) : []);
+    const own = Object.entries(it.custom || {}).flatMap(([k, v]) => Array.isArray(v) ? v.map(o => field(k)?.options?.find(y => y.id === o)?.name) : typeof v === 'string' ? v : typeof v === 'number' ? String(v) : []);
     x = {sig, parts:[forSearch(nameOf(it)), forSearch([it.title, it.series, ...(it.alt || [])].join(' / ')), forSearch([year(it), it.note, ...own, ...(it.barcodes || []), ...it.cast, ...it.by].join(' / '))]};
     x.words = [...new Set((x.parts[0] + x.parts[1] + forSearch([...it.cast, ...it.by].join(' '))).split(' ').filter(w => w.length > 3))]; indexed.set(it, x);
   }
@@ -1154,7 +1179,7 @@ function renderList() {
   // Erst wenn nichts genau passt, auch ähnlich geschriebene Wörter gelten lassen
   similarOnly = !list.length && words.length > 0;
   if (similarOnly) list = some.filter(i => searchFuzzy(i, words));
-  list.sort((a, b) => rank.get(a) - rank.get(b) || SORT[f.sort][1](a, b) || byTitle(a, b));
+  list.sort((a, b) => rank.get(a) - rank.get(b) || sortBy(f.sort)[1](a, b) || byTitle(a, b));
   shown = list.map(key); if (selecting) drawSelection();
   $('#count').textContent = list.length === all.length ? all.length : `${T('{0} von {1}', list.length, all.length)}`;
   $('#list').innerHTML = list.length ? `${similarOnly ? `<p class="muted">${T('Kein genauer Treffer. Meintest du vielleicht:')}</p>` : ''}<ul class="grid${layout ? ' list' : ''}">${list.map(tile).join('')}</ul>`
@@ -1237,7 +1262,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.29</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.30</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -1290,7 +1315,7 @@ function renderFilter() {
 function bulkGroups() {
   // Wandern Titel in die Sammlung, gelten die Angaben ihrer neuen Liste
   const to = bulk.own ? [...new Set([...selecting].map(k => k.split('/')[0]))] : [mode()];
-  return rowsFor(fields.filter(f => f.type !== 'fixed' && to.some(m => showsOn(f, m))));
+  return rowsFor(fields.filter(f => ['bool', 'list'].includes(f.type) && to.some(m => showsOn(f, m))));
 }
 function renderBulk() {
   const wish = mode() === 'wish', n = selecting.size, some = Object.values(bulk).some(Boolean);
@@ -1408,7 +1433,7 @@ class PdfFile {
 function pdfFields() {
   const m = mode(), own = m !== 'wish';
   return [['year', T('Jahr'), true], !own && ['kind', T('Film oder Serie'), true], !own && ['price', T('Geschätzter Preis'), true], m === 'tv' && ['seasons', T('Staffeln'), true],
-    ...fields.filter(f => showsOn(f, m) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note']),
+    ...fields.filter(f => showsOn(f, m) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note' && f.type !== 'text']),
     pool(m).some(i => i.ext) && ['ext', T('Bewertungen im Netz'), false], ['genres', T('Genre'), false], ['by', m === 'tv' ? T('Idee') : m === 'wish' ? T('Regie oder Idee') : T('Regie'), false], m !== 'tv' && ['runtime', T('Laufzeit'), false], ['barcodes', T('Barcode'), false]].filter(Boolean);
 }
 let pdfPick = {};
@@ -1425,6 +1450,7 @@ function pdfDetails(it) {
     else if (f.id === 'ripped') { if (it.own && it.ripped) out.push(f.name); }
     else if (f.id === 'note') { if (it.note.trim()) out.push(`${T('Notiz: {0}', it.note.trim().replace(/\s+/g, ' '))}`); }
     else if (f.type === 'bool') { if (hasValue(it, f.id)) out.push(f.name); }
+    else if (f.type === 'text' || f.type === 'num') { if (hasValue(it, f.id)) out.push(`${f.name}: ${f.type === 'num' ? numText(f, it.custom[f.id]) : it.custom[f.id].trim().replace(/\s+/g, ' ')}`); }
     else if (f.type === 'list') { const l = active(f).filter(o => hasValue(it, f.id + ':' + o.id)).map(o => o.name); if (l.length) out.push(`${f.name}: ${l.join(', ')}`); }
   });
   if (pdfHas('ext') && it.ext) EXT.forEach(([k, l, , f]) => { if (it.ext[k] !== null) out.push(`${l} ${f(it.ext[k])}`); });
@@ -1568,7 +1594,7 @@ function drawExt() { const el = $('#extstate'); if (el) el.innerHTML = extState(
 function pdfScope() {
   const m = mode(), f = filters[m], on = activeFilters(m).map(x => x.label);
   if (f.q.trim()) on.push(`${T('Suche „{0}“', f.q.trim())}`);
-  return {name:{movie:T('Filme'), tv:T('Serien'), wish:T('Wunschliste')}[m], filter:on.join(', '), sort:SORT[f.sort][0]};
+  return {name:{movie:T('Filme'), tv:T('Serien'), wish:T('Wunschliste')}[m], filter:on.join(', '), sort:sortBy(f.sort)[0]};
 }
 async function makePdf(kind) {
   const run = ++pdf.run, list = shown.map(k => items.get(k)).filter(Boolean), scope = pdfScope(), wish = mode() === 'wish', doc = new PdfFile();
@@ -1652,7 +1678,7 @@ async function savePdf() {
 
 /* ---------- Metadaten anpassen ---------- */
 let askField = '', fieldError = '';
-const usage = (f, o) => [...items.values()].filter(it => f.id === 'format' ? it.formats.includes(o) : o ? hasValue(it, f.id + ':' + o) : it.custom?.[f.id]).length;
+const usage = (f, o) => [...items.values()].filter(it => f.id === 'format' ? it.formats.includes(o) : o ? hasValue(it, f.id + ':' + o) : it.custom?.[f.id] !== undefined).length;
 const ICON_UP = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM4 2h4v1h-4zM3 3h6v1h-6zM2 4h8v1h-8zM1 5h10v1h-10zM4 6h4v1h-4zM4 7h4v1h-4zM4 8h4v1h-4zM4 9h4v1h-4z"/></svg>', ICON_X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg>';
 function renderFields() {
   const mv = (f, o, name, i, n) => `<span class="mv">${[[-1, T('nach oben'), i === 0], [1, T('nach unten'), i === n - 1]].map(([d, t, off]) => `<button class="btn" data-act="fmove" data-k="${f.id}" data-o="${o}" data-v="${d}" aria-label="${esc(name)} ${t}"${off ? ' disabled' : ''}>${ICON_UP}</button>`).join('')}</span>`;
@@ -1669,7 +1695,7 @@ function renderFields() {
     ${fieldError && fieldError[0] === f.id ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
     ${f.own ? del(f, '', f.name) || `<div class="row"><button class="btn danger" data-act="fask" data-k="${f.id}" data-o="">${T('Klasse löschen')}</button></div>` : ''}</section>`).join('')}
   <section data-field="neu"><h2>${T('Eigene Klasse anlegen')}</h2><label for="nk">${T('Name')}</label><input type="text" id="nk" placeholder="${T('Zum Beispiel Regal')}" maxlength="40">
-    <label for="nt">${T('Art')}</label><select id="nt"><option value="list">${T('Mehrere Einträge zur Auswahl')}</option><option value="bool">${T('Einfach Ja oder Nein')}</option></select>
+    <label for="nt">${T('Art')}</label><select id="nt"><option value="list">${T('Mehrere Einträge zur Auswahl')}</option><option value="bool">${T('Einfach Ja oder Nein')}</option><option value="text">${T('Freitext, wie bei der Notiz')}</option><option value="num">${T('Zahl, zum Beispiel Preis in €')}</option></select>
     ${fieldError && fieldError[0] === 'neu' ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
     <div class="row"><button class="btn main" data-act="fadd">${T('Klasse anlegen')}</button></div></section></div>`;
 }
@@ -1690,7 +1716,7 @@ async function setField(t) {
   await saveFields();
 }
 async function deleteField(k, o) {
-  const f = field(k), hit = [...items.values()].filter(it => k === 'format' ? it.formats.includes(o) : it.custom?.[k]);
+  const f = field(k), hit = [...items.values()].filter(it => k === 'format' ? it.formats.includes(o) : it.custom?.[k] !== undefined);
   const next = structuredClone(hit), now = Date.now();
   next.forEach(it => { if (o) setValue(it, k + ':' + o, false); else delete it.custom[k]; it.updated = now; });
   if (next.length && !await persist(() => Storage.putMany(next))) return;
@@ -1712,7 +1738,7 @@ async function openDetail(k) {
   renderDetail(); $('#detail').scrollTop = 0; $('.dbar button').focus({preventScroll:true});
   if (needsMeta(it) || Date.now() - (it.meta || 0) > 7 * 864e5) {
     try { await refresh(it); } catch (e) { if (!it.meta) detailError = e.message; }
-    if (openKey === k && document.activeElement?.id !== 'note') renderDetail();
+    if (openKey === k && !document.activeElement?.matches('#detail textarea, #detail input')) renderDetail();
   }
 }
 function closeDetail() {
@@ -1738,6 +1764,8 @@ function fieldSection(f, it, saved) {
   if (f.id === 'rating') return `<div class="sec"><h2>${T('Deine Bewertung')}</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div></div>`;
   if (f.id === 'note') return `<div class="sec"><h2><label for="note">${T('Notiz')}</label></h2><textarea id="note" maxlength="5000" placeholder="${T('Zum Beispiel Regalplatz oder verliehen an')}">${esc(it.note)}</textarea></div>`;
   if (f.type === 'list') return active(f).length ? choiceSection(f, it) : '';
+  if (f.type === 'text') return `<div class="sec"><h2><label for="c-${f.id}">${esc(f.name)}</label></h2><textarea id="c-${f.id}" data-ctext="${f.id}" maxlength="5000">${esc(typeof it.custom?.[f.id] === 'string' ? it.custom[f.id] : '')}</textarea></div>`;
+  if (f.type === 'num') return `<div class="sec"><h2><label for="c-${f.id}">${esc(f.name)}</label></h2><input type="text" class="num" id="c-${f.id}" data-cnum="${f.id}" inputmode="decimal" autocomplete="off" maxlength="20" value="${esc(numText(f, it.custom?.[f.id]))}"><p class="err" role="alert" hidden>${T('Bitte nur eine Zahl eingeben, zum Beispiel 12,50.')}</p></div>`;
   return `<div class="sec"><h2>${esc(f.name)}</h2><div class="row"><button class="chip" aria-pressed="${hasValue(it, f.id)}" data-act="custom" data-v="${f.id}">${T('Ja')}</button></div></div>`;
 }
 function renderDetail() {
@@ -1792,7 +1820,8 @@ function cleanCustom(c) {
   const out = {};
   if (c && typeof c === 'object') for (const [k, v] of Object.entries(c)) {
     if (!/^k\w{1,30}$/.test(k)) continue;
-    if (v === true) out[k] = true;
+    if (v === true || (typeof v === 'number' && Number.isFinite(v))) out[k] = v;
+    else if (typeof v === 'string') { if (v.trim()) out[k] = v.slice(0, 5000); }
     else if (Array.isArray(v)) { const l = v.filter(x => typeof x === 'string' && /^o\w{1,30}$/.test(x)); if (l.length) out[k] = l; }
   }
   return out;
@@ -2365,6 +2394,8 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'fq') { filters[mode()].q = t.value; renderList(); }
   else if (t.id === 'sq') { search.q = t.value; search.run++; clearTimeout(search.tab); search.tab = setTimeout(runSearch, 350); }
+  else if (t.dataset.ctext) { const it = current(); setCustom(it, t.dataset.ctext, t.value.trim() ? t.value : ''); Storage.put(it).catch(() => {}); }
+  else if (t.dataset.cnum) { const it = current(), v = parseNum(t.value); if (!Number.isNaN(v)) { t.nextElementSibling.hidden = true; setCustom(it, t.dataset.cnum, v); Storage.put(it).catch(() => {}); } }
   else if (t.id === 'note') { const it = current(); it.note = t.value; it.updated = Date.now(); Storage.put(it).catch(() => {}); }
 });
 document.addEventListener('change', async e => {
@@ -2378,7 +2409,8 @@ document.addEventListener('change', async e => {
   if (t.dataset.fset) return setField(t);
   if (t.dataset.f) { filters[mode()][t.dataset.f] = t.value; renderList(); }
   else if (t.id === 'lt') $('#lfbox').hidden = t.value === 'wish' || !formatList().length;
-  else if (t.id === 'note') { const it = current(); if (it && inShelf(it)) await save(it); }
+  else if (t.dataset.cnum && Number.isNaN(parseNum(t.value))) t.nextElementSibling.hidden = false;
+  else if (t.id === 'note' || t.dataset.ctext || t.dataset.cnum) { const it = current(); if (t.dataset.cnum) t.value = numText(field(t.dataset.cnum), it?.custom?.[t.dataset.cnum]); if (it && inShelf(it)) await save(it); }
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
 document.addEventListener('keydown', e => {
@@ -2391,7 +2423,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id?.startsWith('a-k') || e.key === 'Enter' && e.target.id === 'a-format') actions.oadd({dataset:{k:e.target.id.slice(2)}});
   if (e.key === 'Enter' && e.target.id === 'tk') $('[data-act=token]').click();
   if (e.key === 'Tab' && openKey) {
-    const f = [...document.querySelectorAll('#detail button, #detail textarea')], a = document.activeElement;
+    const f = [...document.querySelectorAll('#detail button, #detail textarea, #detail input')], a = document.activeElement;
     if (e.shiftKey && a === f[0]) { e.preventDefault(); f.at(-1).focus(); }
     else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
   }
