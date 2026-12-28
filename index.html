@@ -131,6 +131,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
 dt{color:var(--soft)} dd{margin:0}
 .settings section{padding:20px 0;border-top:1px solid var(--line);max-width:62ch}
 .settings section>h2{margin-bottom:8px}
+.ihead{display:flex;align-items:center;margin:-8px 0 0} .ihead h2{margin:0}
+.ibtn{flex:none;width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.ibtn span{width:22px;height:22px;border:1.5px solid var(--soft);border-radius:50%;color:var(--soft);display:grid;place-items:center;font-size:14px;line-height:1;font-weight:700}
+.ibtn[aria-expanded=true] span{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.settings .info{margin:0 0 12px}
+@media (hover:hover){.settings section{position:relative} .ihead:has(.ibtn:hover)+.info[hidden]{display:block!important;position:absolute;z-index:5;left:0;right:0;margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px}}
 .settings label{display:block;font-weight:600;margin:12px 0 6px}
 .settings .row{margin-top:12px}
 ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
@@ -164,6 +170,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .sw span,.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
 .opt{padding:5px 0} .opt input[type=text]{flex:1;min-width:0;width:auto} .opt .btn{flex:none}
 .settings input[type=checkbox],.sheet input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:var(--mark)}
+:root[data-theme="16bit"] .ibtn span{border-radius:0;border-width:3px;width:26px;height:26px;font-size:18px}
 .fhead{display:flex;align-items:center;gap:10px;margin-bottom:8px} .fhead h2{flex:1;min-width:0;margin:0}
 .btn.small{min-height:44px;padding:6px 14px;font-size:15px}
 .sec .fhead{min-height:44px}
@@ -714,20 +721,23 @@ async function runSearch(more) {
   renderResults();
 }
 
+// Überschrift mit „i“. Der Text erscheint beim Antippen, mit der Maus schon beim Zeigen.
+const openInfo = new Set();
+const infoHead = (id, title, text) => `<div class="ihead"><h2>${title}</h2><button class="ibtn" data-act="info" data-v="${id}" aria-expanded="${openInfo.has(id)}" aria-controls="info-${id}" aria-label="Hinweis zu ${title}"><span aria-hidden="true">i</span></button></div><p class="info" id="info-${id}"${openInfo.has(id) ? '' : ' hidden'}>${text}</p>`;
 function renderMore() {
   const last = lastBackup ? new Date(lastBackup).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'}) : 'noch keins';
   $('#main').innerHTML = `<div class="top"><h1>Mehr</h1></div><div class="fillinfo">${fillHtml()}</div><div class="settings">
   ${Sync.on ? `<section id="sync">${syncHtml()}</section>` : ''}
-  <section><h2>Backup</h2><p>${Sync.on && Sync.info.owner ? 'Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.' : 'Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.'}</p>
+  <section>${Sync.on && Sync.info.owner ? infoHead('backup', 'Backup', 'Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.') : '<h2>Backup</h2><p>Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.</p>'}
   <p class="muted">Letztes Backup: ${esc(last)}. Änderungen seitdem: ${changes}.</p>
   <div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="copy">Als Text kopieren</button></div></section>
-  <section><h2>Metadaten</h2><p>Lege fest, welche Angaben es gibt und wonach du filtern kannst.</p><div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">Metadaten anpassen</button></a></div></section>
-  <section><h2>Design</h2><p>Gilt für dieses Gerät.</p><div class="designs" role="group" aria-label="Design">${DESIGNS.map(([k, l]) => `<button class="btn${design() === k ? ' main' : ''}" data-act="design" data-v="${k}" aria-pressed="${design() === k}">${l}</button>`).join('')}</div></section>
+  <section>${infoHead('metadaten', 'Metadaten', 'Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.')}<div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">Metadaten anpassen</button></a></div></section>
+  <section>${infoHead('design', 'Design', 'Gilt nur für dieses Gerät.')}<div class="designs" role="group" aria-label="Design">${DESIGNS.map(([k, l]) => `<button class="btn${design() === k ? ' main' : ''}" data-act="design" data-v="${k}" aria-pressed="${design() === k}">${l}</button>`).join('')}</div></section>
   ${queue ? listStatus() : ''}
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.19</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.20</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -1395,8 +1405,8 @@ function syncState() {
 }
 function syncHtml() {
   if (Sync.choice) return `<h2>Konto verbinden</h2><p>Auf diesem Gerät sind ${items.size} Titel gespeichert. Was soll mit ihnen passieren?</p><div class="row"><button class="btn main" data-act="linkmerge">Mit dem Konto zusammenführen</button><button class="btn danger" data-act="linkreplace">Vom Gerät löschen, Konto laden</button><button class="btn" data-act="logout">Abbrechen</button></div>`;
-  if (Sync.session) return `<h2>Konto</h2><p>Angemeldet als ${esc(Sync.session.email)}. Deine Sammlung wird automatisch mit der Datenbank abgeglichen.</p><div id="syncstate">${syncState()}</div><div class="row"><button class="btn main" data-act="syncnow">Jetzt abgleichen</button><button class="btn" data-act="logout">Abmelden</button></div>`;
-  return `<h2>Konto</h2><p>Melde dich an, damit deine Sammlung in der Datenbank liegt und auf allen Geräten gleich ist.</p>${Sync.error ? `<p class="err">${esc(Sync.error)}</p>` : ''}
+  if (Sync.session) return `${infoHead('konto', 'Konto', `Angemeldet als ${esc(Sync.session.email)}. Deine Sammlung wird automatisch mit der Datenbank abgeglichen.`)}<div id="syncstate">${syncState()}</div><div class="row"><button class="btn main" data-act="syncnow">Jetzt abgleichen</button><button class="btn" data-act="logout">Abmelden</button></div>`;
+  return `${infoHead('konto', 'Konto', 'Melde dich an, damit deine Sammlung in der Datenbank liegt und auf allen Geräten gleich ist.')}${Sync.error ? `<p class="err">${esc(Sync.error)}</p>` : ''}
     <label for="em">E-Mail-Adresse</label><input type="email" id="em" autocomplete="username" autocapitalize="off" spellcheck="false">
     <label for="pw">Passwort</label><input type="password" id="pw" autocomplete="current-password">
     <div class="row"><button class="btn main" data-act="login">Anmelden</button></div><p class="err" id="lgerr" role="alert" hidden></p>`;
@@ -1594,6 +1604,10 @@ function route() {
 
 /* ---------- Eingaben ---------- */
 const actions = {
+  info(b) {
+    const v = b.dataset.v, open = !openInfo.has(v); open ? openInfo.add(v) : openInfo.delete(v);
+    b.setAttribute('aria-expanded', open); $('#info-' + v).hidden = !open;
+  },
   filter() { openSheet(renderFilter); },
   fset(b) { const {k, v} = b.dataset; filters[mode()].on[k] = v; renderList(); redraw(renderFilter, k, v); },
   fany(b) { const o = filters[mode()].on, k = b.dataset.k; if (o[k]) delete o[k]; else o[k] = 'ja'; renderList(); redraw(renderFilter, k, 'ja'); },
