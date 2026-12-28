@@ -41,6 +41,12 @@ main{max-width:900px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top))
 input[type=search],input[type=password],input[type=email],input[type=text],textarea,select{
   width:100%;min-height:46px;padding:10px 12px;font-size:16px;background:var(--surface);
   border:1px solid var(--line);border-radius:6px;-webkit-appearance:none;appearance:none}
+.sbox{position:relative}
+.sbox input[type=search]{padding-right:48px}
+.sbox input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sbox button{position:absolute;top:0;right:0;bottom:0;width:46px;border:0;background:none;color:var(--soft);display:grid;place-items:center;padding:0}
+.sbox button svg{width:20px;height:20px}
+.sbox input:placeholder-shown+button{display:none}
 textarea{min-height:92px;resize:vertical;display:block}
 select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 
@@ -483,7 +489,7 @@ function renderShelf() {
   $('#main').innerHTML = `<div class="top"><h1>${label}</h1><span class="count" id="count"></span><button class="btn" data-act="pdf" aria-label="Diese Ansicht als PDF exportieren">PDF</button></div>
   ${Sync.on && Sync.info.owner && !Sync.session && !Sync.info.out ? '<div class="note"><p>Der Abgleich pausiert. Melde dich wieder an.</p><a href="#mehr"><button class="btn" tabindex="-1">Anmelden</button></a></div>' : ''}
   ${changes >= (Sync.session ? 100 : 10) ? `<div class="note"><p>${changes} Änderungen seit dem letzten Backup.</p><button class="btn" data-act="export">Sichern</button></div>` : ''}
-  <input type="search" id="fq" placeholder="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" aria-label="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" value="${esc(f.q)}" autocomplete="off">
+  <div class="sbox"><input type="search" id="fq" placeholder="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" aria-label="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" value="${esc(f.q)}" autocomplete="off"><button type="button" data-act="clearq" aria-label="Suchtext löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="chips" id="fchips"></div>
   <div class="selects"><select data-f="sort" aria-label="Sortierung">${options(sorts().map(([k, v]) => [k, v[0]]), f.sort)}</select><button class="btn" data-act="select">Auswählen</button></div>
   <div id="list"></div>`;
@@ -570,7 +576,7 @@ function tokenForm() {
 function renderSearch() {
   if (!token) { $('#main').innerHTML = `<div class="top"><h1>Suche</h1></div>${setupHtml()}`; return; }
   $('#main').innerHTML = `<div class="top"><h1>Suche</h1></div>
-  <input type="search" id="sq" placeholder="Film oder Serie" aria-label="Bei TMDB suchen" value="${esc(search.q)}" autocomplete="off" autocorrect="off" enterkeyhint="search">
+  <div class="sbox"><input type="search" id="sq" placeholder="Film oder Serie" aria-label="Bei TMDB suchen" value="${esc(search.q)}" autocomplete="off" autocorrect="off" enterkeyhint="search"><button type="button" data-act="clearq" aria-label="Suchtext löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="chips">${[['multi', 'Alles'], ['movie', 'Filme'], ['tv', 'Serien']].map(([k, l]) => `<button class="chip" data-act="kind" data-v="${k}" aria-pressed="${search.kind === k}">${l}</button>`).join('')}</div><div id="results" aria-live="polite"></div>`;
   renderResults();
 }
@@ -625,7 +631,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.10</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.11</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -1359,7 +1365,7 @@ function renderAssign() {
     const e = queue.items[assignAt];
     if (e) body = `<section id="ask" class="sec"><p class="muted">Noch ${countQ(['ask'])} zu klären</p><h2>${esc(e.title)}</h2>
       ${e.check ? `<p>${esc(e.check)}</p>` : `<p>${e.year ? `Vermutlich von ${e.year}. ` : ''}Welcher Film ist es?</p>`}${e.barcode ? `<p class="muted">Barcode ${esc(e.barcode)}</p>` : ''}
-      <div id="hits">${hitsHtml()}</div><label for="aq" class="sr">Selbst suchen</label><input type="search" id="aq" placeholder="Anderen Titel suchen" enterkeyhint="search" autocomplete="off">
+      <div id="hits">${hitsHtml()}</div><label for="aq" class="sr">Selbst suchen</label><div class="sbox"><input type="search" id="aq" placeholder="Anderen Titel suchen" enterkeyhint="search" autocomplete="off"><button type="button" data-act="clearq" aria-label="Suchtext löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="row" style="margin-top:12px"><button class="btn" data-act="asearch">Suchen</button><button class="btn" data-act="askip">Überspringen</button></div></section>`;
     else {
       const sk = queue.items.filter(x => x.st === 'skip');
@@ -1436,6 +1442,7 @@ const actions = {
   fask(b) { askField = b.dataset.k + ':' + b.dataset.o; redrawFields('[data-act=fkeep]'); }, fkeep() { askField = ''; redrawFields(); },
   fdel(b) { return deleteField(b.dataset.k, b.dataset.o); },
   bclose: closeBulk, bapply: applyBulk, undo: undoBulk,
+  clearq(b) { const i = b.previousElementSibling; i.value = ''; i.dispatchEvent(new Event('input', {bubbles:true})); i.focus({preventScroll:true}); },
   retry() { runSearch(search.page > 0); }, more() { runSearch(true); },
   async quick(b) {
     const k = b.dataset.k, it = items.get(k) || search.list.find(r => key(r) === k), f = b.dataset.v, fresh = !items.has(k);
