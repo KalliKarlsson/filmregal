@@ -116,7 +116,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .dhead{display:grid;grid-template-columns:126px 1fr;gap:16px;align-items:end;margin-bottom:20px}
 .dhead h1{font-size:30px;margin-bottom:8px;overflow-wrap:anywhere;hyphens:auto}
 .sec{border-top:1px solid var(--line);padding:18px 0}
-.sec>h2{margin-bottom:12px;font-size:20px}
+.sec>h2{margin-bottom:12px} .sec>h2,.sec .ihead h2,.sec .fhead h2{font-size:20px}
 .three{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .three .btn{padding:10px 4px;font-size:15px}
 .ico{display:grid;place-items:center} .ico svg{width:26px;height:26px} .ico svg[viewBox="0 0 30 12"]{width:38px;height:15.2px} .ico.on .heart{fill:currentColor}
@@ -139,8 +139,8 @@ dt{color:var(--soft)} dd{margin:0}
 .ibtn{flex:none;width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .ibtn span{width:22px;height:22px;border:1.5px solid var(--soft);border-radius:50%;color:var(--soft);display:grid;place-items:center;font-size:14px;line-height:1;font-weight:700}
 .ibtn[aria-expanded=true] span{background:var(--action);border-color:var(--action);color:var(--on-action)}
-.settings .info{margin:0 0 12px}
-@media (hover:hover){.settings section{position:relative} .ihead:has(.ibtn:hover)+.info[hidden]{display:block!important;position:absolute;z-index:5;left:0;right:0;margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px}}
+.settings .info,.sec .info{margin:0 0 12px} .sec .ihead{margin-bottom:4px}
+@media (hover:hover){.settings section,.sec{position:relative} .ihead:has(.ibtn:hover)+.info[hidden]{display:block!important;position:absolute;z-index:5;left:0;right:0;margin:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px}}
 .settings label{display:block;font-weight:600;margin:12px 0 6px}
 .settings .row{margin-top:12px}
 ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
@@ -755,7 +755,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.24</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.25</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -975,8 +975,7 @@ const shopQuery = (it, medium) => `${it.title.replace(/[^\p{L}\p{N}'’&.-]+/gu,
 const shopLinks = (it, medium) => `<div class="shops" role="group" aria-label="${medium} suchen bei">${SHOPS.map(([n, url]) => `<a class="btn" href="${esc(url(shopQuery(it, medium)))}" target="_blank" rel="noopener noreferrer" aria-label="${medium} bei ${n} suchen">${n}</a>`).join('')}</div>`;
 function priceSection(it) {
   const p = it.price;
-  return `<div class="sec"><h2>Geschätzter Preis</h2><div class="prices">${MEDIA.map(([k, l]) => `<label>${l}<select data-price="${k}">${options([['', 'Ohne Angabe'], ...BANDS.map((b, i) => [String(i), b])], p && p[k] !== null ? String(p[k]) : '')}</select></label>${shopLinks(it, l)}`).join('')}</div>
-    <p class="muted" style="margin:10px 0 0">Die Knöpfe suchen den Titel in diesem Format beim jeweiligen Marktplatz. ${!p ? 'Noch keine Schätzung. Du kannst selbst eine Stufe wählen.' : p.own ? 'Von dir festgelegt.' : `Grobe Schätzung für neue oder gebrauchte Exemplare${p.date ? `, Stand ${new Date(p.date + 'T12:00').toLocaleDateString('de-DE')}` : ''}.`}</p></div>`;
+  return `<div class="sec">${infoHead('preis', 'Geschätzter Preis', `Die Knöpfe suchen den Titel in diesem Format beim jeweiligen Marktplatz. ${!p ? 'Noch keine Schätzung. Du kannst selbst eine Stufe wählen.' : p.own ? 'Von dir festgelegt.' : `Grobe Schätzung für neue oder gebrauchte Exemplare${p.date ? `, Stand ${new Date(p.date + 'T12:00').toLocaleDateString('de-DE')}` : ''}.`}`)}<div class="prices">${MEDIA.map(([k, l]) => `<label>${l}<select data-price="${k}">${options([['', 'Ohne Angabe'], ...BANDS.map((b, i) => [String(i), b])], p && p[k] !== null ? String(p[k]) : '')}</select></label>${shopLinks(it, l)}`).join('')}</div></div>`;
 }
 async function applyPrices(raw, date) {
   const text = v => typeof v === 'string' ? v : '', list = raw.filter(e => e && text(e.title) && cleanPrice(e)), wish = pool('wish'), pairs = [];
