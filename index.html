@@ -42,7 +42,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 main{max-width:900px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
-.top .btn{margin-left:auto;align-self:center}
+.headline h1{font-size:min(34px,8.8vw)} .headline{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px} .tools{flex:none;display:flex;gap:6px;align-self:center} .tools .btn{padding:10px 12px} .tools .ico{width:46px;padding:0} .tools .ico svg{width:22px;height:22px}
 .count{color:var(--soft);font-size:16px}
 
 input[type=search],input[type=password],input[type=email],input[type=text],textarea,select{
@@ -86,6 +86,15 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .prices{display:grid;gap:10px} .prices label{display:grid;grid-template-columns:5rem 1fr;align-items:center;font-weight:600} .prices select{margin:0}
 .sub{font-size:13px;color:var(--soft);line-height:1.35}
 
+/* Listenansicht: gleicher Inhalt, kleines Poster links, Augen rechts */
+.tile .info{display:block;min-width:0} .list .info{line-height:1.25}
+:root .grid.list .tile[aria-checked] .case::after{top:50%;left:17px;margin-top:-13px} :root[data-theme="16bit"] .grid.list .tile[aria-checked] .case::after{left:21px}
+:root .grid.list{display:block;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list .tile{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;padding:10px 52px 10px 4px}
+:root .grid.list .case{position:static} .list .cover{font-size:9px;padding:3px}
+:root .grid.list .name{margin:0 0 2px;font-size:16px} .list .sub{display:block} .list .tile .price{display:inline-block;margin-right:12px}
+:root .grid.list .badges{right:4px;bottom:auto;top:50%;transform:translateY(-50%)}
 .empty{padding:34px 0;max-width:44ch}
 .empty h2{margin-bottom:8px}
 .note{border-left:5px solid var(--mark);background:var(--surface);padding:12px 14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
@@ -202,8 +211,8 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="16bit"] .btn:active,:root[data-theme="16bit"] .chip:active{transform:translate(1px,1px);box-shadow:var(--frame),inset 3px 3px 0 #0a0822}
 :root[data-theme="16bit"] input[type=search],:root[data-theme="16bit"] input[type=password],:root[data-theme="16bit"] input[type=email],:root[data-theme="16bit"] input[type=text],:root[data-theme="16bit"] textarea,:root[data-theme="16bit"] select{border:0;background-color:var(--deep);box-shadow:inset 0 0 0 3px var(--line);color:var(--ink)}
 :root[data-theme="16bit"] ::placeholder{color:#a5aee6;opacity:1}
+:root[data-theme="16bit"] .list li{border-bottom:2px solid var(--line)} :root[data-theme="16bit"] .list .tile{padding-top:14px;padding-bottom:14px;padding-left:8px} :root[data-theme="16bit"] .tools{gap:3px}
 :root[data-theme="16bit"] .chips{padding:3px 16px} :root[data-theme="16bit"] .chips .chip{margin:3px 1px}
-:root[data-theme="16bit"] .top .btn{margin-left:auto}
 :root[data-theme="16bit"] .case,:root[data-theme="16bit"] .results .thumb{box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--deep);background:var(--surface)}
 :root[data-theme="16bit"] .grid{gap:24px 18px;padding:0 5px} :root[data-theme="16bit"] .name{margin-top:12px}
 :root[data-theme="16bit"] .cover img,:root[data-theme="16bit"] .thumb img{image-rendering:pixelated}
@@ -240,7 +249,8 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="brutal"] body,:root[data-theme="brutal"] #detail{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='192'%3E%3Ccircle cx='8' cy='48' r='4' fill='%234a4843'/%3E%3Cpath d='M4 50a4 4 0 0 0 8 0' fill='none' stroke='%23fff' stroke-opacity='.45'/%3E%3C/svg%3E") 0 0/16px 192px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='192'%3E%3Ccircle cx='8' cy='48' r='4' fill='%234a4843'/%3E%3Cpath d='M4 50a4 4 0 0 0 8 0' fill='none' stroke='%23fff' stroke-opacity='.45'/%3E%3C/svg%3E") 100% 0/16px 192px repeat-y,var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='288'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .5' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='360' height='288' filter='url(%23g)' opacity='.5'/%3E%3Cpath d='M0 .5h360M0 96.5h360M0 192.5h360' stroke='%23000' stroke-opacity='.22'/%3E%3Cpath d='M0 1.5h360M0 97.5h360M0 193.5h360' stroke='%23fff' stroke-opacity='.25'/%3E%3C/svg%3E") 0 0/360px 288px}:root[data-theme="brutal"] body{min-height:100vh}:root[data-theme="brutal"] #bulk{background:rgba(0,0,0,.62)}
 :root[data-theme="brutal"] *,:root[data-theme="brutal"] *::before,:root[data-theme="brutal"] *::after{border-radius:0!important}
 :root[data-theme="brutal"] h1,:root[data-theme="brutal"] h2,:root[data-theme="brutal"] h3{font-weight:400;line-height:1.02}:root[data-theme="brutal"] h2{font-size:27px}:root[data-theme="brutal"] .sec>h2,:root[data-theme="brutal"] .sec .ihead h2,:root[data-theme="brutal"] .sec .fhead h2{font-size:24px}
-:root[data-theme="brutal"] .top{flex-wrap:wrap;gap:4px 12px}:root[data-theme="brutal"] .top h1{width:100%;font-size:clamp(46px,17.5vw,120px);line-height:.95;margin-left:-2px}:root[data-theme="brutal"] .top .count{font:400 22px var(--head);color:var(--ink)}
+:root[data-theme="brutal"] .top{flex-wrap:wrap;gap:4px 12px}:root[data-theme="brutal"] .top h1{width:100%;font-size:clamp(46px,17.5vw,120px);line-height:.95;margin-left:-2px}:root[data-theme="brutal"] .headline{display:contents} :root[data-theme="brutal"] .top .count{flex:1} :root[data-theme="brutal"] .list li{border-bottom:3px solid #000}
+:root[data-theme="brutal"] .top .count{font:400 22px var(--head);color:var(--ink)}
 :root[data-theme="brutal"] .dhead h1{font-size:36px}:root[data-theme="brutal"] .dhead{align-items:start}
 :root[data-theme="brutal"] .btn,:root[data-theme="brutal"] .chip{border:3px solid #000;background:var(--surface);font-weight:700}:root[data-theme="brutal"] .btn.main,:root[data-theme="brutal"] .chip[aria-pressed=true]{background:#000;color:#fff}
 :root[data-theme="brutal"] .btn:active,:root[data-theme="brutal"] .chip:active{background:var(--mark);color:#000}
@@ -620,6 +630,12 @@ function caseHtml(it, w = 342) {
   const n = seenState(it), b = isOn('seen', listOf(it)) && inShelf(it) ? `<span class="eyes s${n}">${EYES[n]}<span class="sr">${SEEN[n]}</span></span>` : '';
   return `<span class="case"><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
 }
+// Raster oder Liste, gilt für alle drei Bereiche auf diesem Gerät
+let layout = ''; try { if (localStorage.getItem('ansicht') === 'liste') layout = 'liste'; } catch {}
+const LAYOUT_ICONS = {
+  liste:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h4v4h-4zM3.5 10h4v4h-4zM3.5 15.5h4v4h-4zM11 6.5h9.5M11 12h9.5M11 17.5h9.5"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1h3v1h-3zM4 1h8v1h-8zM0 2h3v1h-3zM4 2h8v1h-8zM0 5h3v1h-3zM4 5h8v1h-8zM0 6h3v1h-3zM4 6h8v1h-8zM0 9h3v1h-3zM4 9h8v1h-8zM0 10h3v1h-3zM4 10h8v1h-8z"/></svg>',
+  raster:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h4v1h-4zM7 1h4v1h-4zM1 2h4v1h-4zM7 2h4v1h-4zM1 3h4v1h-4zM7 3h4v1h-4zM1 4h4v1h-4zM7 4h4v1h-4zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h4v1h-4zM7 9h4v1h-4zM1 10h4v1h-4zM7 10h4v1h-4z"/></svg>'};
+const layoutButton = () => { const l = layout ? ['raster', 'Als Raster anzeigen'] : ['liste', 'Als Liste anzeigen']; return `<button class="btn ico" data-act="layout" title="${l[1]}" aria-label="${l[1]}">${LAYOUT_ICONS[l[0]]}</button>`; };
 function tile(it) {
   let info = year(it);
   if (!it.own) info = [it.type === 'tv' ? 'Serie' : 'Film', info].filter(Boolean).join(', ');
@@ -632,7 +648,7 @@ function tile(it) {
     info = [info, ...formatList(it.type).filter(f => it.formats.includes(f.id)).map(f => f.name)].map(esc).filter(Boolean).join(', ');
   }
   const pick = selecting ? ` role="checkbox" aria-checked="${selecting.has(key(it))}"` : '';
-  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}${extLine(it)}</a></li>`;
+  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it, layout ? 154 : 342)}<span class="info"><span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}${extLine(it)}</span></a></li>`;
 }
 // Alle gesetzten Filter müssen zutreffen
 const filterGroups = m => [...(m === 'wish' && pool('wish').some(i => i.price) ? priceGroups() : []), ...rowsFor(fields.filter(f => showsOn(f, m) && f.filter))];
@@ -668,7 +684,7 @@ function renderShelf() {
     $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>Hier steht noch nichts</h2><p>Suche einen Titel und tippe auf „${type === 'wish' ? 'Wunschliste' : 'Sammlung'}“.</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:'Film', tv:'Serie', wish:'Titel'}[type]} suchen</button></a></div>` : setupHtml()}`;
     return;
   }
-  $('#main').innerHTML = `<div class="top"><h1>${label}</h1><span class="count" id="count"></span><button class="btn" data-act="pdf" aria-label="Diese Ansicht als PDF exportieren">PDF</button></div>
+  $('#main').innerHTML = `<div class="top"><div class="headline"><h1>${label}</h1><span class="count" id="count"></span></div><div class="tools">${layoutButton()}<button class="btn" data-act="pdf" aria-label="Diese Ansicht als PDF exportieren">PDF</button></div></div>
   ${Sync.on && Sync.info.owner && !Sync.session && !Sync.info.out ? '<div class="note"><p>Der Abgleich pausiert. Melde dich wieder an.</p><a href="#mehr"><button class="btn" tabindex="-1">Anmelden</button></a></div>' : ''}
   ${changes >= (Sync.session ? 100 : 10) ? `<div class="note"><p>${changes} Änderungen seit dem letzten Backup.</p><button class="btn" data-act="export">Sichern</button></div>` : ''}
   <div class="sbox"><input type="search" id="fq" placeholder="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" aria-label="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" value="${esc(f.q)}" autocomplete="off"><button type="button" data-act="clearq" aria-label="Suchtext löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
@@ -739,7 +755,7 @@ function renderList() {
   list.sort((a, b) => rank.get(a) - rank.get(b) || SORT[f.sort][1](a, b) || byTitle(a, b));
   shown = list.map(key); if (selecting) drawSelection();
   $('#count').textContent = list.length === all.length ? all.length : `${list.length} von ${all.length}`;
-  $('#list').innerHTML = list.length ? `${similarOnly ? '<p class="muted">Kein genauer Treffer. Meintest du vielleicht:</p>' : ''}<ul class="grid">${list.map(tile).join('')}</ul>`
+  $('#list').innerHTML = list.length ? `${similarOnly ? '<p class="muted">Kein genauer Treffer. Meintest du vielleicht:</p>' : ''}<ul class="grid${layout ? ' list' : ''}">${list.map(tile).join('')}</ul>`
     : `<div class="empty"><h2>Kein Titel passt</h2><p>Mit dieser Suche und diesen Filtern gibt es hier keinen Treffer.</p><button class="btn" data-act="reset">Suche und Filter zurücksetzen</button></div>`;
   if (words.length && filling) $('#list').insertAdjacentHTML('afterbegin', `<div class="fillinfo">${fillHtml()}</div>`);
 }
@@ -818,7 +834,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.27</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.28</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -1779,6 +1795,10 @@ const actions = {
   ftype(b) { const o = filters[mode()].on, k = b.dataset.k, v = o[k]; delete o['type:movie']; delete o['type:tv']; if (!v) o[k] = 'ja'; renderList(); $(`#fchips [data-k="${k}"]`).focus({preventScroll:true}); },
   reset() { const t = mode(); filters[t] = {q:'', on:{}, sort:filters[t].sort}; renderShelf(); },
   kind(b) { search.kind = b.dataset.v; document.querySelectorAll('.chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); runSearch(); },
+  layout() {
+    layout = layout ? '' : 'liste'; try { localStorage.setItem('ansicht', layout); } catch {}
+    renderShelf(); $('[data-act=layout]').focus({preventScroll:true});
+  },
   pdf() { pdf.state = 'choose'; openSheet(renderPdf); },
   pdffields() { pdf.state = 'fields'; renderPdf(); $('#bulk h2').focus(); },
   pdfmake(b) { makePdf(b.dataset.v); }, pdfsave: savePdf,
