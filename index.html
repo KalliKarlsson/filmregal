@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org data:; font-src data:; connect-src https://api.themoviedb.org https://image.tmdb.org https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org data:; font-src data:; connect-src https://api.themoviedb.org https://www.omdbapi.com https://image.tmdb.org https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Filmregal</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M7 6h5v20H7z' fill='%23f2b705'/%3E%3Cpath d='M14 6h5v20h-5z' fill='%23fff'/%3E%3Cpath d='M21 6h4v20h-4z' fill='%234a90e2'/%3E%3C/svg%3E">
 <script>
@@ -82,6 +82,7 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .name{margin-top:7px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .price{display:block}
 .shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px} .shops .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .scores>*{display:block;padding:10px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center;text-decoration:none} .scores strong{display:block;font-size:22px;line-height:1.2} .scores span{font-size:12px;color:var(--soft)} .scores a span{text-decoration:underline}
 .prices{display:grid;gap:10px} .prices label{display:grid;grid-template-columns:5rem 1fr;align-items:center;font-weight:600} .prices select{margin:0}
 .sub{font-size:13px;color:var(--soft);line-height:1.35}
 
@@ -171,6 +172,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .sw span,.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
 .opt{padding:5px 0} .opt input[type=text]{flex:1;min-width:0;width:auto} .opt .btn{flex:none}
 .settings input[type=checkbox],.sheet input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:var(--mark)}
+:root[data-theme="16bit"] .scores>*{border:3px solid var(--line);border-radius:0} :root[data-theme="16bit"] .scores strong{color:var(--mark)}
 :root[data-theme="16bit"] .ibtn span{border-radius:0;border-width:3px;width:26px;height:26px;font-size:18px}
 .fhead{display:flex;align-items:center;gap:10px;margin-bottom:8px} .fhead h2{flex:1;min-width:0;margin:0}
 .btn.small{min-height:44px;padding:6px 14px;font-size:15px}
@@ -468,7 +470,7 @@ function fromResult(r, type) {
   const date = r.release_date || r.first_air_date || '';
   return {type, id:r.id, title:r.title || r.name || 'Ohne Titel', date, poster:r.poster_path || '',
     overview:r.overview || '', genres:[], cast:[], by:[], runtime:0, seasons:null, meta:0,
-    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', price:null, barcodes:[], series:'', alt:[], metaV:0, added:0, updated:0};
+    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', price:null, ext:null, barcodes:[], series:'', alt:[], metaV:0, added:0, updated:0};
 }
 // Stand der geladenen Angaben. Ältere Einträge werden im Hintergrund ergänzt.
 const META = 2;
@@ -540,6 +542,7 @@ const inShelf = it => items.has(key(it));
 async function touch(it) {
   if (!inShelf(it)) it.added = Date.now();
   await save(it);
+  if (extDue(it)) extSoon();
 }
 
 /* ---------- Ansichten ---------- */
@@ -560,7 +563,7 @@ function tile(it) {
     info = [info, ...formatList(it.type).filter(f => it.formats.includes(f.id)).map(f => f.name)].map(esc).filter(Boolean).join(', ');
   }
   const pick = selecting ? ` role="checkbox" aria-checked="${selecting.has(key(it))}"` : '';
-  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}</a></li>`;
+  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}${extLine(it)}</a></li>`;
 }
 // Alle gesetzten Filter müssen zutreffen
 const filterGroups = m => [...(m === 'wish' && pool('wish').some(i => i.price) ? priceGroups() : []), ...rowsFor(fields.filter(f => showsOn(f, m) && f.filter))];
@@ -580,9 +583,9 @@ function activeFilters(m) {
   if (m === 'wish') names.set('type:movie', 'Filme').set('type:tv', 'Serien');
   return Object.entries(filters[m].on).filter(([k, v]) => v && names.has(k)).map(([k, v]) => ({k, yes:v === 'ja', label:(v === 'ja' ? '' : 'Nicht: ') + names.get(k)}));
 }
-const sorts = () => Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating', mode()) : k === 'price' ? mode() === 'wish' : true);
+const sorts = () => Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating', mode()) : k === 'price' ? mode() === 'wish' : ['imdb', 'rt', 'mc'].includes(k) ? pool(mode()).some(i => (i.ext?.[k] ?? null) !== null) : true);
 const yearSort = dir => (a, b) => !year(a) - !year(b) || dir * year(a).localeCompare(year(b));
-const SORT = {title:['Titel A–Z', () => 0], yearNew:['Jahr, neueste zuerst', yearSort(-1)], yearOld:['Jahr, älteste zuerst', yearSort(1)], added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], rating:['Beste Bewertung', (a, b) => b.rating - a.rating], price:['Preis, günstigste zuerst', (a, b) => cheapest(a) - cheapest(b)]};
+const SORT = {title:['Titel A–Z', () => 0], yearNew:['Jahr, neueste zuerst', yearSort(-1)], yearOld:['Jahr, älteste zuerst', yearSort(1)], added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], rating:['Beste Bewertung', (a, b) => b.rating - a.rating], price:['Preis, günstigste zuerst', (a, b) => cheapest(a) - cheapest(b)], ...Object.fromEntries(['imdb', 'rt', 'mc'].map((k, i) => [k, [['Beste bei IMDb', 'Beste bei Rotten Tomatoes', 'Beste bei Metacritic'][i], (a, b) => (b.ext?.[k] ?? -1) - (a.ext?.[k] ?? -1)]]))};
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'de', {numeric:true});
 const mode = () => ({serien:'tv', wunschliste:'wish'})[view] || 'movie';
 const pool = m => [...items.values()].filter(i => m === 'wish' ? i.wish : i.own && i.type === m);
@@ -590,7 +593,7 @@ const loose = () => [...items.values()].filter(i => !i.own && !i.wish).sort(byTi
 const options = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
 
 function renderShelf() {
-  if (filters[mode()].sort === 'rating' && !isOn('rating', mode())) filters[mode()].sort = 'title';
+  if (!sorts().some(([k]) => k === filters[mode()].sort)) filters[mode()].sort = 'title';
   const type = mode(), f = filters[type], all = pool(type), label = {movie:'Filme', tv:'Serien', wish:'Wunschliste'}[type];
   if (!all.length) {
     $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>Hier steht noch nichts</h2><p>Suche einen Titel und tippe auf „${type === 'wish' ? 'Wunschliste' : 'Sammlung'}“.</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:'Film', tv:'Serie', wish:'Titel'}[type]} suchen</button></a></div>` : setupHtml()}`;
@@ -744,8 +747,9 @@ function renderMore() {
   ${queue ? listStatus() : ''}
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
+  ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.21</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.22</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -917,7 +921,7 @@ function pdfFields() {
   const m = mode(), own = m !== 'wish';
   return [['year', 'Jahr', true], !own && ['kind', 'Film oder Serie', true], !own && ['price', 'Geschätzter Preis', true], m === 'tv' && ['seasons', 'Staffeln', true],
     ...fields.filter(f => showsOn(f, m) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note']),
-    ['genres', 'Genre', false], ['by', m === 'tv' ? 'Idee' : m === 'wish' ? 'Regie oder Idee' : 'Regie', false], m !== 'tv' && ['runtime', 'Laufzeit', false], ['barcodes', 'Barcode', false]].filter(Boolean);
+    pool(m).some(i => i.ext) && ['ext', 'Bewertungen im Netz', false], ['genres', 'Genre', false], ['by', m === 'tv' ? 'Idee' : m === 'wish' ? 'Regie oder Idee' : 'Regie', false], m !== 'tv' && ['runtime', 'Laufzeit', false], ['barcodes', 'Barcode', false]].filter(Boolean);
 }
 let pdfPick = {};
 const pdfHas = k => { const f = pdfFields().find(x => x[0] === k); return !!f && (pdfPick[k] ?? f[2]); };
@@ -935,6 +939,7 @@ function pdfDetails(it) {
     else if (f.type === 'bool') { if (hasValue(it, f.id)) out.push(f.name); }
     else if (f.type === 'list') { const l = active(f).filter(o => hasValue(it, f.id + ':' + o.id)).map(o => o.name); if (l.length) out.push(`${f.name}: ${l.join(', ')}`); }
   });
+  if (pdfHas('ext') && it.ext) EXT.forEach(([k, l, , f]) => { if (it.ext[k] !== null) out.push(`${l} ${f(it.ext[k])}`); });
   if (pdfHas('genres') && it.genres.length) out.push(it.genres.join(', '));
   if (pdfHas('by') && it.by.length) out.push(`${it.type === 'tv' ? 'Idee' : 'Regie'}: ${it.by.join(', ')}`);
   if (pdfHas('runtime') && it.runtime) out.push(`${it.runtime} Minuten`);
@@ -992,6 +997,83 @@ async function applyPrices(raw, date) {
   $('#imp').innerHTML = `<p><strong>${changed.length} Titel auf der Wunschliste haben jetzt eine Preisschätzung.</strong>${kept ? ` ${kept === 1 ? 'Eine eigene Angabe bleibt' : `${kept} eigene Angaben bleiben`} unverändert.` : ''}</p>${none.length ? `<p>${none.length === 1 ? 'Für diesen Titel' : `Für diese ${none.length} Titel`} fehlt noch eine Angabe. Du kannst sie auf der Titelseite selbst wählen:</p><ul>${none.map(i => `<li><a href="#t/${key(i)}">${esc(i.title)}</a></li>`).join('')}</ul>` : ''}<div class="row"><a href="#wunschliste"><button class="btn main" tabindex="-1">Zur Wunschliste</button></a></div>`;
   return true;
 }
+/* ---------- Bewertungen anderer Seiten ----------
+   OMDb liefert IMDb, Rotten Tomatoes und Metacritic. Die IMDb-Nummer kommt von TMDB.
+   Kostenlos sind 1000 Abfragen am Tag, deshalb werden Werte gespeichert und nur selten erneuert. */
+const EXT = [['imdb', 'IMDb', 'IMDb', v => v.toFixed(1).replace('.', ',')], ['rt', 'Rotten Tomatoes', 'Tomatoes', v => `${v}\u00a0%`], ['mc', 'Metacritic', 'Metacritic', v => String(v)]];
+let omdb = {key:'', show:'', pause:0}, extRun = false, extError = '', extTimer = 0;
+const saveOmdb = () => persist(() => Storage.set('omdb', omdb));
+const extAt = it => it.ext?.at || 0;
+function cleanExt(x) {
+  if (!x || typeof x !== 'object') return null;
+  const n = (v, max) => Number.isFinite(v) && v >= 0 && v <= max ? v : null;
+  return {id:/^tt\d{5,12}$/.test(x.id) ? x.id : '', imdb:n(x.imdb, 10), votes:n(x.votes, 1e9), rt:n(x.rt, 100), mc:n(x.mc, 100), at:n(x.at, 1e14) || 0};
+}
+function extDue(it) {
+  if (!it.own && !it.wish) return false;
+  const fresh = it.date && Date.now() - new Date(it.date) < 180 * 864e5;
+  return Date.now() - extAt(it) > (fresh ? 7 : 30) * 864e5;
+}
+const extList = () => [...items.values()].filter(extDue).sort((a, b) => extAt(a) - extAt(b));
+async function askOmdb(id, k = omdb.key) {
+  let r, d;
+  try { r = await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(k)}&i=${id}`); }
+  catch { throw new Error(navigator.onLine ? 'OMDb ist gerade nicht erreichbar.' : 'Das Gerät meldet keine Internetverbindung.'); }
+  try { d = await r.json(); } catch { throw new Error(`OMDb meldet einen Fehler (${r.status}).`); }
+  if (d.Response === 'True') return d;
+  const m = String(d.Error || '');
+  if (/limit/i.test(m)) throw Object.assign(new Error('Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.'), {limit:true});
+  if (/key/i.test(m) || r.status === 401) throw Object.assign(new Error('OMDb lehnt den Schlüssel ab. Hast du den Link in der E-Mail von OMDb schon angetippt?'), {key:true});
+  if (/not found|incorrect/i.test(m)) return {};
+  throw new Error(`OMDb meldet einen Fehler${m ? `: ${m}` : ''}.`);
+}
+async function loadExt(it) {
+  let id = it.ext?.id || '';
+  if (!id) try { id = (await api(`/${it.type}/${it.id}/external_ids`)).imdb_id || ''; } catch (e) { if (!e.gone) throw e; }
+  const d = /^tt\d+$/.test(id) ? await askOmdb(id) : {}, num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
+  const now = items.get(key(it)); if (!now) return null;
+  now.ext = cleanExt({id, imdb:num(d.imdbRating), votes:num(d.imdbVotes), rt:num(d.Ratings?.find(x => x.Source === 'Rotten Tomatoes')?.Value), mc:num(d.Metascore), at:Date.now()});
+  return now;
+}
+function extSoon() { if (omdb.key) { clearTimeout(extTimer); extTimer = setTimeout(fillExt, 1200); } }
+async function fillExt() {
+  if (extRun || !omdb.key || !token || Date.now() < omdb.pause) return;
+  const todo = extList(); if (!todo.length) return;
+  extRun = true; extError = ''; drawExt();
+  let batch = [], bad = 0, stop = false, n = 0; const k = omdb.key;
+  const flush = async () => { const b = batch; batch = []; if (b.length && !await persist(() => Storage.putMany(b))) stop = true; drawExt(); };
+  await pool4(todo, async it => {
+    if (stop || bad > 5 || omdb.key !== k || !items.has(key(it))) return;
+    try {
+      const x = await loadExt(it); if (!x) return;
+      batch.push(x); n++; if (openKey === key(x)) redrawExtDetail(); if (batch.length >= 20) await flush();
+    } catch (e) { extError = e.message; bad++; if (e.limit) { omdb.pause = Date.now() + 6 * 36e5; saveOmdb(); } if (e.limit || e.key) stop = true; }
+  });
+  await flush(); if (!stop && bad <= 5 && n && !extList().length) extError = '';
+  extRun = false; drawExt();
+  if (n && (omdb.show || filters[mode()].sort in {imdb:1, rt:1, mc:1}) && ['filme', 'serien', 'wunschliste'].includes(view) && !selecting && !openKey) renderList();
+  if (n && !bad && extList().length) extSoon();
+}
+function redrawExtDetail() { const el = $('#extbox'); if (el) el.innerHTML = extHtml(current()); }
+function extHtml(it) {
+  const x = it.ext, have = x ? EXT.filter(([k]) => x[k] !== null) : [];
+  if (!x) return omdb.key ? '<h2>Bewertungen im Netz</h2><p class="muted" style="margin:0">Werden noch geladen.</p>' : '';
+  return `<h2>Bewertungen im Netz</h2>${have.length ? `<div class="scores">${have.map(([k, l, , f]) => { const t = `<strong>${f(x[k])}</strong><span>${l}</span>`; return k === 'imdb' && x.id ? `<a href="https://www.imdb.com/title/${x.id}/" target="_blank" rel="noopener noreferrer" aria-label="IMDb ${f(x[k])}, bei IMDb öffnen">${t}</a>` : `<div>${t}</div>`; }).join('')}</div>` : ''}
+    <p class="muted" style="margin:10px 0 0">${have.length ? `${x.votes && x.imdb !== null ? `${x.votes.toLocaleString('de-DE')} Stimmen bei IMDb. ` : ''}Stand ${new Date(x.at).toLocaleDateString('de-DE')}, über OMDb.` : 'Zu diesem Titel gibt es noch keine Bewertungen.'}</p>`;
+}
+const extLine = it => { const e = EXT.find(([k]) => k === omdb.show), v = e && it.ext?.[e[0]]; return e && v !== null && v !== undefined ? `<span class="sub price">${e[2]} ${e[3](v)}</span>` : ''; };
+function omdbHtml() {
+  const head = infoHead('omdb', 'Bewertungen im Netz', 'OMDb liefert die Bewertungen von IMDb, Rotten Tomatoes und Metacritic. Neue Titel werden gleich abgefragt, danach alle 30 Tage, Neuerscheinungen jede Woche. Der Schlüssel bleibt in diesem Browser und geht nur an OMDb.');
+  if (!omdb.key) return `${head}<p>Trage deinen kostenlosen Schlüssel von <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">OMDb</a> ein.</p>
+    <label for="ok">OMDb-Schlüssel</label><input type="password" id="ok" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="row"><button class="btn main" data-act="omdbkey">Verbinden</button></div><p class="err" id="okerr" role="alert" hidden></p>`;
+  return `${head}<div id="extstate">${extState()}</div><label for="oshow">Unter den Postern zeigen</label><select id="oshow">${options([['', 'Keine Bewertung'], ...EXT.map(e => [e[0], e[1]])], omdb.show)}</select>
+    <div class="row"><button class="btn danger" data-act="omdboff">Schlüssel entfernen</button></div>`;
+}
+function extState() {
+  const all = [...items.values()].filter(i => i.own || i.wish), rest = all.filter(extDue).length, wait = Date.now() < omdb.pause;
+  return `<p class="muted">${rest ? `${all.length - rest} von ${all.length} Titeln sind aktuell.${extRun ? ' Weitere werden geladen.' : ''}` : 'Alle Titel sind aktuell.'}</p>${!extRun && rest && (extError || wait) ? `<p class="err">${esc(wait ? 'Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.' : extError)}</p><div class="row"><button class="btn" data-act="extgo">Erneut versuchen</button></div>` : ''}`;
+}
+function drawExt() { const el = $('#extstate'); if (el) el.innerHTML = extState(); }
 function pdfScope() {
   const m = mode(), f = filters[m], on = activeFilters(m).map(x => x.label);
   if (f.q.trim()) on.push(`Suche „${f.q.trim()}“`);
@@ -1182,6 +1264,7 @@ function renderDetail() {
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
     return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen', listOf(it)) ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
+  ${saved && (it.own || it.wish) && (it.ext || omdb.key) ? `<div class="sec" id="extbox">${extHtml(it)}</div>` : ''}
   ${saved && it.wish ? priceSection(it) : ''}
   ${fields.map(f => fieldSection(f, it, saved)).join('')}
   <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
@@ -1241,7 +1324,7 @@ function cleanItem(r) {
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
     genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), series:str(r.series).slice(0, 150), alt:arr(r.alt).slice(0, 20).map(t => t.slice(0, 150)), metaV:num(r.metaV), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
-    rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), price:cleanPrice(r.price), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
+    rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), price:cleanPrice(r.price), ext:cleanExt(r.ext), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
 function readImport(text) {
@@ -1367,7 +1450,8 @@ const Sync = {
         if (at > row.updated) continue;
         if (row.deleted) { if (mine) dels.push(row.key); continue; }
         const it = cleanItem(row.data);
-        if (!it || key(it) !== row.key || (mine && at === row.updated && mine.meta >= it.meta)) continue;
+        if (!it || key(it) !== row.key || (mine && at === row.updated && mine.meta >= it.meta && extAt(mine) >= extAt(it))) continue;
+        if (mine && extAt(mine) > extAt(it)) it.ext = mine.ext;
         puts.push(it);
       }
       if (puts.length || dels.length) {
@@ -1525,7 +1609,7 @@ async function fillMeta() {
     catch (e) { if (e.gone && items.get(key(it)) === it) { it.metaV = META; await save(it, false); } else bad++; }
     if (++n % 10 === 0) { drawList(); drawFill(); }
   });
-  filling = false; drawList(); drawFill();
+  filling = false; drawList(); drawFill(); fillExt();
   // Laufende Suche mit den neuen Namen auffrischen
   if (n && ['filme', 'serien', 'wunschliste'].includes(view) && filters[mode()].q && !selecting && !openKey) renderList();
 }
@@ -1724,6 +1808,16 @@ const actions = {
   async linkreplace() { const c = Sync.choice; await Sync.link(c.uid, c.col, false); renderView(); },
   async logout() { await Sync.logout(); toast('Abgemeldet. Die Titel bleiben auf diesem Gerät.'); renderView(); },
   syncnow() { Sync.run(); },
+  async omdbkey(b) {
+    // Auch der ganze Link aus der E-Mail von OMDb ist recht
+    const v = $('#ok').value.trim(), k = (v.match(/apikey=([\w-]+)/i) || [0, v])[1], err = $('#okerr'), fail = m => { err.textContent = m; err.hidden = false; b.disabled = false; b.textContent = 'Verbinden'; };
+    if (!/^[\w-]{4,64}$/.test(k)) return fail('Das sieht nicht nach einem OMDb-Schlüssel aus.');
+    b.disabled = true; b.textContent = 'Wird geprüft …';
+    try { await askOmdb('tt0111161', k); } catch (e) { return fail(e.message); }
+    omdb = {...omdb, key:k, pause:0}; await saveOmdb(); toast('OMDb verbunden.'); if (view === 'mehr') { const y = scrollY; $('#ok')?.blur(); renderMore(); scrollTo(0, y); } fillExt();
+  },
+  async omdboff() { omdb = {...omdb, key:'', pause:0}; await saveOmdb(); toast('Schlüssel entfernt. Geladene Bewertungen bleiben.'); const y = scrollY; renderMore(); scrollTo(0, y); },
+  extgo() { omdb.pause = 0; extError = ''; saveOmdb(); fillExt(); },
   async untoken() { token = ''; await persist(() => Storage.set('token', '')); toast('Token entfernt.'); renderView(); },
   async lstart() { queue.target = $('#lt').value; queue.format = $('#lf').value; queue.ready = true; await saveQueue(); runList(); renderAssign(); },
   lrun() { runList(); renderAssign(); },
@@ -1776,6 +1870,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'oshow') { omdb.show = t.value; return void saveOmdb(); }
   if (t.dataset.price) {
     const it = current(), p = {dvd:null, blu:null, ...it.price, own:true, date:today()}; p[t.dataset.price] = t.value === '' ? null : +t.value;
     it.price = cleanPrice(p); await touch(it); renderDetail(); $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true}); return;
@@ -1811,7 +1906,7 @@ addEventListener('hashchange', route);
     await Storage.open();
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => items.set(key(i), i));
-    token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null;
+    token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await Sync.load();
   } catch {
     $('#main').innerHTML = '<div class="empty"><h2>Speicher nicht verfügbar</h2><p>Dieser Browser erlaubt der Seite nicht, Daten zu speichern. Öffne sie in einem normalen Tab statt in einem privaten oder Fire Tab.</p></div>';
@@ -1823,7 +1918,7 @@ addEventListener('hashchange', route);
   await Sync.run().catch(() => {});
   if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
 })();
-document.addEventListener('visibilitychange', () => Sync.run());
+document.addEventListener('visibilitychange', () => { Sync.run(); if (!document.hidden) extSoon(); });
 addEventListener('online', () => Sync.run());
 setInterval(() => { if (!document.hidden) Sync.run(); if (Sync.stale) Sync.refreshView(); }, 60000);
 // iOS hält die Seite im Hintergrund an, danach weitermachen
