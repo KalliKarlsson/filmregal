@@ -165,7 +165,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 <script>
 'use strict';
 // Zugang zur Datenbank. Beide Angaben sind öffentlich, geschützt wird über die Anmeldung.
-const CLOUD = {url:'', key:''};
+const CLOUD = {url:'https://nomqqvgddoyvogjbfsrk.supabase.co', key:'sb_publishable_x5m2zNI1rm946zWoXfSZyw_ImOHnBaw'};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
