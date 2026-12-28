@@ -352,7 +352,7 @@ async function api(path, params = {}, tk = token, tries = 0) {
     return api(path, params, tk, tries + 1);
   }
   if (r.status === 401) throw new Error('TMDB lehnt den Token ab. Kopiere den „API Read Access Token“ erneut und trage ihn unter „Mehr“ ein.');
-  if (r.status === 404) throw new Error('TMDB kennt diesen Titel nicht mehr.');
+  if (r.status === 404) throw Object.assign(new Error('TMDB kennt diesen Titel nicht mehr.'), {gone:true});
   if (r.status === 429) throw new Error('Zu viele Anfragen an TMDB. Warte kurz und versuche es erneut.');
   if (!r.ok) throw new Error(`TMDB meldet einen Fehler (${r.status}). Versuche es später erneut.`);
   return r.json();
@@ -363,21 +363,26 @@ function fromResult(r, type) {
   const date = r.release_date || r.first_air_date || '';
   return {type, id:r.id, title:r.title || r.name || 'Ohne Titel', date, poster:r.poster_path || '',
     overview:r.overview || '', genres:[], cast:[], by:[], runtime:0, seasons:null, meta:0,
-    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', barcodes:[], added:0, updated:0};
+    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', barcodes:[], series:'', alt:[], metaV:0, added:0, updated:0};
 }
+// Stand der geladenen Angaben. Ältere Einträge werden im Hintergrund ergänzt.
+const META = 2;
+const needsMeta = i => i.metaV !== META;
 async function fetchMeta(type, id) {
-  const p = {append_to_response:'credits', language:'de-DE'};
-  const d = await api(`/${type}/${id}`, p);
-  if (!d.overview) {
-    try { d.overview = (await api(`/${type}/${id}`, {language:'en-US'})).overview; } catch {}
-  }
+  const [d, en] = await Promise.all([api(`/${type}/${id}`, {append_to_response:'credits', language:'de-DE'}), api(`/${type}/${id}`, {append_to_response:'alternative_titles', language:'en-US'})]);
+  if (!d.overview) d.overview = en.overview;
   const m = fromResult(d, type);
+  // Weitere Namen, unter denen der Titel gefunden werden soll: Original, Englisch, Reihe, Zweittitel
+  const series = d.belongs_to_collection?.name || '', other = en.alternative_titles?.titles || en.alternative_titles?.results || [];
+  const lands = ['DE', 'AT', 'CH', 'US', 'GB'], names = [d.original_title || d.original_name, en.title || en.name, series, en.belongs_to_collection?.name,
+    ...other.filter(t => lands.includes(t.iso_3166_1)).sort((a, b) => lands.indexOf(a.iso_3166_1) - lands.indexOf(b.iso_3166_1)).map(t => t.title)];
+  const known = new Set([norm(m.title)]), alt = names.filter(t => { const n = norm(t); if (!n || known.has(n)) return false; known.add(n); return true; }).slice(0, 20).map(t => t.slice(0, 150));
   const crew = d.credits?.crew || [];
   return {title:m.title, date:m.date, poster:m.poster, overview:m.overview,
     genres:(d.genres || []).map(g => g.name),
     cast:(d.credits?.cast || []).slice(0, 8).map(c => c.name),
     by:type === 'movie' ? crew.filter(c => c.job === 'Director').map(c => c.name) : (d.created_by || []).map(c => c.name),
-    runtime:d.runtime || 0,
+    runtime:d.runtime || 0, series, alt, metaV:META,
     seasons:type === 'tv' ? (d.seasons || []).map(s => ({n:s.season_number, name:s.name || `Staffel ${s.season_number}`, eps:s.episode_count || 0, date:s.air_date || '', own:false, seen:false})) : null,
     meta:Date.now()};
 }
@@ -484,7 +489,51 @@ function renderShelf() {
   <div id="list"></div>`;
   renderList();
 }
-let shown = [];
+/* Suche in der Sammlung: Alle Wörter müssen vorkommen, die Reihenfolge ist egal.
+   Titel zählt mehr als andere Namen, die mehr als Personen, Jahr, Notiz und Barcode. */
+const ROMAN = {ii:'2', iii:'3', iv:'4', vi:'6', vii:'7', viii:'8', ix:'9'};
+const forSearch = v => { const n = norm(v); return n && ` ${n} ${n.split(' ').filter(w => ROMAN[w]).map(w => ROMAN[w]).join(' ')} `; };
+const indexed = new WeakMap();
+function searchText(it) {
+  const sig = [it.updated, it.meta, it.metaV, it.title].join('|'); let x = indexed.get(it);
+  if (!x || x.sig !== sig) {
+    const own = Object.entries(it.custom || {}).flatMap(([k, v]) => Array.isArray(v) ? v.map(o => field(k)?.options?.find(y => y.id === o)?.name) : []);
+    x = {sig, parts:[forSearch(it.title), forSearch([it.series, ...(it.alt || [])].join(' / ')), forSearch([year(it), it.note, ...own, ...(it.barcodes || []), ...it.cast, ...it.by].join(' / '))]};
+    x.words = [...new Set((x.parts[0] + x.parts[1] + forSearch([...it.cast, ...it.by].join(' '))).split(' ').filter(w => w.length > 3))]; indexed.set(it, x);
+  }
+  return x;
+}
+function searchWords(q) {
+  const all = norm(q).split(' ').filter(Boolean).map(w => ROMAN[w] || w), rest = all.filter(w => !['und', 'and'].includes(w));
+  return rest.length ? rest : all;
+}
+// Kurze Wörter und Zahlen nur am Wortanfang, längere auch mitten im Wort („schiff“ in „Raumschiff“)
+const hasWord = (text, w) => text.includes(w.length < 4 || /^\d+$/.test(w) ? ' ' + w : w);
+function searchRank(it, words) {
+  const [a, b, c] = searchText(it).parts;
+  if (words.every(w => hasWord(a, w))) return 0;
+  if (words.every(w => hasWord(a + b, w))) return 1;
+  return words.every(w => hasWord(a + b + c, w)) ? 2 : -1;
+}
+function nearWord(a, b, max) {
+  // Abstand mit Buchstabendrehern. b darf länger sein, weil oft nur der Wortanfang getippt ist.
+  let p2 = null, p = Array.from({length:b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const n = [i];
+    for (let j = 1; j <= b.length; j++) {
+      n[j] = Math.min(p[j] + 1, n[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]));
+      if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) n[j] = Math.min(n[j], p2[j - 2] + 1);
+    }
+    if (Math.min(...n) > max) return false;
+    p2 = p; p = n;
+  }
+  return Math.min(...p.slice(Math.max(0, a.length - max))) <= max;
+}
+function searchFuzzy(it, words) {
+  const x = searchText(it), text = x.parts.join('');
+  return words.every(w => hasWord(text, w) || (w.length > 3 && !/^\d+$/.test(w) && x.words.some(o => o[0] === w[0] && nearWord(w, o, w.length > 7 ? 2 : 1))));
+}
+let shown = [], similarOnly = false;
 function drawChips(on) {
   const m = mode(), el = $('#fchips'), typ = m === 'wish' ? [['type:movie', 'Filme'], ['type:tv', 'Serien']] : [];
   const rest = on.filter(x => !x.k.startsWith('type:'));
@@ -493,14 +542,18 @@ function drawChips(on) {
 }
 function renderList() {
   const on = activeFilters(mode()); drawChips(on);
-  const type = mode(), f = filters[type], all = pool(type), q = f.q.trim().toLocaleLowerCase('de');
-  const list = all.filter(i => on.every(x => hasValue(i, x.k) === x.yes)
-    && (!q || [i.title, i.note, ...(i.barcodes || []), ...i.cast, ...i.by].join(' ').toLocaleLowerCase('de').includes(q)))
-    .sort((a, b) => SORT[f.sort][1](a, b) || byTitle(a, b));
+  const type = mode(), f = filters[type], all = pool(type), words = searchWords(f.q);
+  const some = all.filter(i => on.every(x => hasValue(i, x.k) === x.yes)), rank = new Map(some.map(i => [i, words.length ? searchRank(i, words) : 0]));
+  let list = some.filter(i => rank.get(i) >= 0);
+  // Erst wenn nichts genau passt, auch ähnlich geschriebene Wörter gelten lassen
+  similarOnly = !list.length && words.length > 0;
+  if (similarOnly) list = some.filter(i => searchFuzzy(i, words));
+  list.sort((a, b) => rank.get(a) - rank.get(b) || SORT[f.sort][1](a, b) || byTitle(a, b));
   shown = list.map(key); if (selecting) drawSelection();
   $('#count').textContent = list.length === all.length ? all.length : `${list.length} von ${all.length}`;
-  $('#list').innerHTML = list.length ? `<ul class="grid">${list.map(tile).join('')}</ul>`
-    : '<div class="empty"><h2>Kein Titel passt</h2><p>Mit diesen Filtern gibt es hier keinen Treffer.</p><button class="btn" data-act="reset">Filter zurücksetzen</button></div>';
+  $('#list').innerHTML = list.length ? `${similarOnly ? '<p class="muted">Kein genauer Treffer. Meintest du vielleicht:</p>' : ''}<ul class="grid">${list.map(tile).join('')}</ul>`
+    : `<div class="empty"><h2>Kein Titel passt</h2><p>Mit dieser Suche und diesen Filtern gibt es hier keinen Treffer.</p><button class="btn" data-act="reset">Suche und Filter zurücksetzen</button></div>`;
+  if (words.length && filling) $('#list').insertAdjacentHTML('afterbegin', `<div class="fillinfo">${fillHtml()}</div>`);
 }
 
 function setupHtml() {
@@ -562,7 +615,7 @@ async function runSearch(more) {
 
 function renderMore() {
   const last = lastBackup ? new Date(lastBackup).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'}) : 'noch keins';
-  $('#main').innerHTML = `<div class="top"><h1>Mehr</h1></div><div class="settings">
+  $('#main').innerHTML = `<div class="top"><h1>Mehr</h1></div><div class="fillinfo">${fillHtml()}</div><div class="settings">
   ${Sync.on ? `<section id="sync">${syncHtml()}</section>` : ''}
   <section><h2>Backup</h2><p>${Sync.on && Sync.info.owner ? 'Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.' : 'Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.'}</p>
   <p class="muted">Letztes Backup: ${esc(last)}. Änderungen seitdem: ${changes}.</p>
@@ -572,7 +625,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.9</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.10</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -906,7 +959,7 @@ async function openDetail(k) {
   const it = current();
   $('#detail').hidden = false; document.documentElement.classList.add('locked');
   renderDetail(); $('#detail').scrollTop = 0; $('.dbar button').focus({preventScroll:true});
-  if (Date.now() - (it.meta || 0) > 7 * 864e5) {
+  if (needsMeta(it) || Date.now() - (it.meta || 0) > 7 * 864e5) {
     try { await refresh(it); } catch (e) { if (!it.meta) detailError = e.message; }
     if (openKey === k && document.activeElement?.id !== 'note') renderDetail();
   }
@@ -922,7 +975,7 @@ const stars = v => `${String(v).replace('.', ',')} von 5 Sternen`;
 function renderDetail() {
   const it = current(), el = $('#detail'); if (!it || !openKey) return;
   const top = el.scrollTop, saved = inShelf(it);
-  const facts = [['Erschienen', it.date ? new Date(it.date + 'T12:00').toLocaleDateString('de-DE', {dateStyle:'long'}) : ''], ['Laufzeit', it.runtime ? `${it.runtime} Minuten` : ''], ['Genre', it.genres.join(', ')], [it.type === 'tv' ? 'Idee' : 'Regie', it.by.join(', ')], ['Besetzung', it.cast.join(', ')], ['Barcode', (it.barcodes || []).join(', ')]].filter(f => f[1]);
+  const facts = [['Erschienen', it.date ? new Date(it.date + 'T12:00').toLocaleDateString('de-DE', {dateStyle:'long'}) : ''], ['Laufzeit', it.runtime ? `${it.runtime} Minuten` : ''], ['Genre', it.genres.join(', ')], ['Reihe', it.series], [it.type === 'tv' ? 'Idee' : 'Regie', it.by.join(', ')], ['Besetzung', it.cast.join(', ')], ['Barcode', (it.barcodes || []).join(', ')]].filter(f => f[1]);
   const b = (f, l) => `<button class="btn${it[f] ? ' on' : ''}" aria-pressed="${it[f]}" data-act="set" data-v="${f}">${l}</button>`;
   el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Zurück</button></div><div class="dbody">
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
@@ -992,7 +1045,7 @@ function cleanItem(r) {
   const str = v => typeof v === 'string' ? v : '', num = v => Number.isFinite(v) ? v : 0, arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
-    genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
+    genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), series:str(r.series).slice(0, 150), alt:arr(r.alt).slice(0, 20).map(t => t.slice(0, 150)), metaV:num(r.metaV), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
     rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
@@ -1023,7 +1076,7 @@ const Sync = {
   async start() {
     if (!this.on) return;
     this.session = await Storage.get('session') || null; this.info = await Storage.get('sync') || {};
-    Storage.track = !!this.info.owner; this.run();
+    Storage.track = !!this.info.owner; return this.run();
   },
   keep() { return Storage.set('sync', this.info); },
   async http(path, body, auth, method = 'POST') {
@@ -1265,21 +1318,27 @@ let filling = false;
 async function fillMeta() {
   if (filling || listRun || !token) return;
   filling = true;
-  const todo = [...items.values()].filter(i => !i.meta && (i.own || i.wish)); let n = 0, bad = 0;
+  const todo = [...items.values()].filter(i => needsMeta(i) && (i.own || i.wish)); let n = 0, bad = 0;
   await pool4(todo, async it => {
-    if (bad > 5 || !items.has(key(it)) || it.meta) return;
-    try { await refresh(it); } catch { bad++; }
-    if (++n % 10 === 0) drawList();
+    if (bad > 5 || !items.has(key(it)) || !needsMeta(it)) return;
+    try { await refresh(it); }
+    catch (e) { if (e.gone && items.get(key(it)) === it) { it.metaV = META; await save(it, false); } else bad++; }
+    if (++n % 10 === 0) { drawList(); drawFill(); }
   });
-  filling = false; drawList();
+  filling = false; drawList(); drawFill();
+  // Laufende Suche mit den neuen Namen auffrischen
+  if (n && ['filme', 'serien', 'wunschliste'].includes(view) && filters[mode()].q && !selecting && !openKey) renderList();
 }
+const fillRest = () => [...items.values()].filter(i => needsMeta(i) && (i.own || i.wish)).length;
+function fillHtml() { const n = filling ? fillRest() : 0; return n ? `<p class="muted">Suchbegriffe wie Originaltitel und Filmreihen werden geladen, noch ${n} Titel.</p>` : ''; }
+function drawFill() { document.querySelectorAll('.fillinfo').forEach(el => el.innerHTML = fillHtml()); }
 function listStatus() {
   const all = queue.items.length, open = countQ(['open']), ask = countQ(['ask']);
   return `<section><h2>Listen-Import</h2><p>${all - open} von ${all} Titeln gesucht.${ask ? ` ${ask} warten auf deine Auswahl.` : ''}</p><div class="row"><a href="#zuordnen"><button class="btn main" tabindex="-1">Import öffnen</button></a></div></section>`;
 }
 function drawList() { if (view === 'zuordnen' && !openKey) { const el = $('#prog'); el && !($('#prog').dataset.done) ? el.innerHTML = progHtml() : 0; if (queue && !countQ(['open']) && !$('#ask')) renderAssign(); } }
 function progHtml() {
-  const all = queue.items.length, open = countQ(['open']), rest = [...items.values()].filter(i => !i.meta && (i.own || i.wish)).length;
+  const all = queue.items.length, open = countQ(['open']), rest = fillRest();
   return `<div class="bar"><i style="width:${Math.round(100 * (all - open) / all)}%"></i></div><p>${all - open} von ${all} gesucht: ${countQ(['done'])} übernommen, ${countQ(['dup'])} doppelt, ${countQ(['ask'])} unklar, ${countQ(['skip'])} übersprungen.</p>
   ${open && listRun ? '<p class="muted">Lass die App geöffnet und den Bildschirm an. Nach einer Unterbrechung geht es an derselben Stelle weiter.</p>' : ''}
   ${!open && filling && rest ? `<p class="muted">Genres und Besetzung werden geladen, noch ${rest} Titel. Du kannst schon weitermachen.</p>` : ''}
@@ -1513,8 +1572,9 @@ addEventListener('hashchange', route);
   }
   navigator.storage?.persist?.().catch(() => {});
   route();
+  // Erst abgleichen: Was ein anderes Gerät schon geladen hat, muss nicht noch einmal von TMDB kommen
+  await Sync.start().catch(() => {});
   if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
-  Sync.start().catch(() => {});
 })();
 document.addEventListener('visibilitychange', () => Sync.run());
 addEventListener('online', () => Sync.run());
