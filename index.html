@@ -76,8 +76,9 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .cover{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font:600 14px/1.2 var(--head);padding:6px;overflow:hidden;overflow-wrap:anywhere}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;color:transparent}
 .badges{position:absolute;right:5px;bottom:5px;display:flex;gap:4px}
-.tick{width:24px;height:24px;border-radius:50%;background:var(--mark);color:#14213d;display:grid;place-items:center}
-.tick svg{width:14px;height:14px}
+.eyes{height:20px;padding:0 6px;border-radius:10px;background:var(--mark);color:#14213d;display:grid;place-items:center}
+.eyes.s0{background:var(--surface);color:var(--soft)}
+.eyes svg{width:28px;height:11.2px;stroke-width:1.7}
 .name{margin-top:7px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .price{display:block}
 .shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px} .shops .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
@@ -202,7 +203,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="16bit"] .case,:root[data-theme="16bit"] .results .thumb{box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--deep);background:var(--surface)}
 :root[data-theme="16bit"] .grid{gap:24px 18px;padding:0 5px} :root[data-theme="16bit"] .name{margin-top:12px}
 :root[data-theme="16bit"] .cover img,:root[data-theme="16bit"] .thumb img{image-rendering:pixelated}
-:root[data-theme="16bit"] .tick{border:0;box-shadow:0 0 0 2px var(--deep)} :root[data-theme="16bit"] .tick .px{width:16px;height:16px}
+:root[data-theme="16bit"] .eyes{height:20px;padding:0 4px;border-radius:0;box-shadow:0 0 0 2px var(--deep)} :root[data-theme="16bit"] .eyes .px{width:34px;height:12px;stroke:none}
 :root[data-theme="16bit"] .tile[aria-checked] .case::after{border:3px solid var(--edge);background-color:var(--deep);box-shadow:none}
 :root[data-theme="16bit"] .tile[aria-checked=true] .case{outline-offset:3px} :root[data-theme="16bit"] .tile[aria-checked=true] .case::after{background-color:var(--mark)}
 :root[data-theme="16bit"] nav,:root[data-theme="16bit"] #selbar{background:var(--panel);border-top:3px solid var(--edge);box-shadow:0 -3px 0 var(--deep)}
@@ -234,7 +235,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 <nav aria-label="Bereiche"><div>
 <a href="#filme"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 0h12v1h-12zM0 1h1v1h-1zM2 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM0 2h3v1h-3zM9 2h3v1h-3zM0 3h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM0 4h3v1h-3zM9 4h3v1h-3zM0 5h1v1h-1zM2 5h8v1h-8zM11 5h1v1h-1zM0 6h3v1h-3zM9 6h3v1h-3zM0 7h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM0 8h3v1h-3zM9 8h3v1h-3zM0 9h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/></svg>Filme</a>
 <a href="#serien"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 2 4 5 4-5"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h1v1h-1zM9 0h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h12v1h-12zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h6v1h-6zM9 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h6v1h-6zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h6v1h-6zM9 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h6v1h-6zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/></svg>Serien</a>
-<a href="#wunschliste"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h8v1h-8zM2 1h8v1h-8zM2 2h8v1h-8zM2 3h8v1h-8zM2 4h8v1h-8zM2 5h8v1h-8zM2 6h8v1h-8zM2 7h8v1h-8zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2zM2 10h1v1h-1zM9 10h1v1h-1z"/></svg>Wunschliste</a>
+<a href="#wunschliste"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h8v1h-8zM2 1h8v1h-8zM2 2h8v1h-8zM2 3h8v1h-8zM2 4h8v1h-8zM2 5h8v1h-8zM2 6h8v1h-8zM2 7h8v1h-8zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2zM2 10h1v1h-1zM9 10h1v1h-1z"/></svg>Wunschliste</a>
 <a href="#suche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 0h4v1h-4zM2 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM4 2h2v1h-2zM8 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM3 7h6v1h-6zM8 8h3v1h-3zM9 9h3v1h-3zM10 10h2v1h-2z"/></svg>Suche</a>
 <a href="#mehr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1h2v1h-2zM3 1h9v1h-9zM0 2h2v1h-2zM3 2h9v1h-9zM0 5h2v1h-2zM3 5h9v1h-9zM0 6h2v1h-2zM3 6h9v1h-9zM0 9h2v1h-2zM3 9h9v1h-9zM0 10h2v1h-2zM3 10h9v1h-9z"/></svg>Mehr</a>
 </div></nav>
@@ -328,7 +329,14 @@ function setValue(it, k, yes) {
 }
 const hasCustom = it => Object.keys(it.custom || {}).length > 0;
 async function saveFields() { if (await persist(() => Storage.putFields(fields))) countChange(); }
-const CHECK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:4"><path d="m5 12 5 5 9-10"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M10 1h2v1h-2zM9 2h3v1h-3zM8 3h3v1h-3zM0 4h2v1h-2zM7 4h3v1h-3zM0 5h3v1h-3zM6 5h3v1h-3zM1 6h3v1h-3zM5 6h3v1h-3zM2 7h5v1h-5zM3 8h3v1h-3zM4 9h1v1h-1z"/></svg>';
+// Zwei Augen: offen = gesehen, geschlossen = nicht gesehen, eins offen = teilweise gesehen
+const EYES = (() => {
+  const open = x => `<g transform="translate(${x})"><path d="M1 6Q7-.8 13 6 7 12.8 1 6z"/><circle cx="7" cy="6" r="2.2" fill="currentColor" stroke="none"/></g>`, shut = x => `<g transform="translate(${x})"><path d="M1 4.5Q7 11 13 4.5M3.2 6.8 1.9 9M7 7.8v2.7M10.8 6.8l1.3 2.2"/></g>`;
+  const px = ['M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM7 2h1v1h-1zM0 3h1v1h-1zM3 3h2v1h-2zM7 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM2 5h4v1h-4z', 'M11 0h4v1h-4zM10 1h1v1h-1zM15 1h1v1h-1zM9 2h1v1h-1zM12 2h2v1h-2zM16 2h1v1h-1zM9 3h1v1h-1zM12 3h2v1h-2zM16 3h1v1h-1zM10 4h1v1h-1zM15 4h1v1h-1zM11 5h4v1h-4z', 'M0 2h1v1h-1zM7 2h1v1h-1zM1 3h6v1h-6zM1 4h1v1h-1zM3 4h2v1h-2zM6 4h1v1h-1z', 'M9 2h1v1h-1zM16 2h1v1h-1zM10 3h6v1h-6zM10 4h1v1h-1zM12 4h2v1h-2zM15 4h1v1h-1z'];
+  return [[0, 0], [1, 0], [1, 1]].map(([a, b]) => `<svg class="i" viewBox="0 0 30 12" aria-hidden="true">${a ? open(0) : shut(0)}${b ? open(16) : shut(16)}</svg><svg class="px" viewBox="0 0 17 6" aria-hidden="true"><path d="${px[a ? 0 : 2]}${px[b ? 1 : 3]}"/></svg>`);
+})();
+const SEEN = ['Nicht gesehen', 'Teilweise gesehen', 'Gesehen'];
+const seenState = it => it.seen ? 2 : it.type === 'tv' && (it.seasons || []).some(x => x.seen) ? 1 : 0;
 
 /* ---------- Speicher ----------
    Alle Zugriffe laufen über dieses Objekt. Für eine Online-Datenbank
@@ -537,7 +545,7 @@ async function touch(it) {
 /* ---------- Ansichten ---------- */
 const year = it => (it.date || '').slice(0, 4);
 function caseHtml(it, w = 342) {
-  const b = (isOn('seen', listOf(it)) && it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
+  const n = seenState(it), b = isOn('seen', listOf(it)) && inShelf(it) ? `<span class="eyes s${n}">${EYES[n]}<span class="sr">${SEEN[n]}</span></span>` : '';
   return `<span class="case"><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
 }
 function tile(it) {
@@ -737,7 +745,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.20</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.21</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
