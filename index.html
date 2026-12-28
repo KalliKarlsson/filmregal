@@ -80,6 +80,7 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .tick svg{width:14px;height:14px}
 .name{margin-top:7px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .price{display:block}
+.shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px} .shops .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
 .prices{display:grid;gap:10px} .prices label{display:grid;grid-template-columns:5rem 1fr;align-items:center;font-weight:600} .prices select{margin:0}
 .sub{font-size:13px;color:var(--soft);line-height:1.35}
 
@@ -726,7 +727,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.18</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.19</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -934,10 +935,19 @@ function cleanPrice(p) {
 }
 const priceText = (it, short) => it.price ? MEDIA.filter(([k]) => it.price[k] !== null && (!short || it.price[k] > 0)).map(([k, l]) => `${l} ${it.price[k] ? BANDS[it.price[k]] : 'keine Ausgabe bekannt'}`) : [];
 const cheapest = it => Math.min(99, ...MEDIA.map(([k]) => it.price?.[k] || 99));
+// Suche bei Marktplätzen. Nur Links, die App fragt dort selbst nichts ab.
+const SHOPS = [
+  ['medimops', q => 'https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchparam=' + encodeURIComponent(q)],
+  ['eBay', q => 'https://www.ebay.de/sch/i.html?_sacat=617&_nkw=' + encodeURIComponent(q)],
+  ['Kleinanzeigen', q => `https://www.kleinanzeigen.de/s-film-dvd/${encodeURIComponent(q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, ''))}/k0c79`],
+  ['Amazon', q => 'https://www.amazon.de/s?i=dvd&k=' + encodeURIComponent(q)]];
+// Satzzeichen stören die Suche, ein einzelnes Minus würde bei eBay sogar Wörter ausschließen
+const shopQuery = (it, medium) => `${it.title.replace(/[^\p{L}\p{N}'’&.-]+/gu, ' ').replace(/(^| )[-.&]+(?= |$)/g, ' ').replace(/\s+/g, ' ').trim()} ${medium}`;
+const shopLinks = (it, medium) => `<div class="shops" role="group" aria-label="${medium} suchen bei">${SHOPS.map(([n, url]) => `<a class="btn" href="${esc(url(shopQuery(it, medium)))}" target="_blank" rel="noopener noreferrer" aria-label="${medium} bei ${n} suchen">${n}</a>`).join('')}</div>`;
 function priceSection(it) {
   const p = it.price;
-  return `<div class="sec"><h2>Geschätzter Preis</h2><div class="prices">${MEDIA.map(([k, l]) => `<label>${l}<select data-price="${k}">${options([['', 'Ohne Angabe'], ...BANDS.map((b, i) => [String(i), b])], p && p[k] !== null ? String(p[k]) : '')}</select></label>`).join('')}</div>
-    <p class="muted" style="margin:10px 0 0">${!p ? 'Noch keine Schätzung. Du kannst selbst eine Stufe wählen.' : p.own ? 'Von dir festgelegt.' : `Grobe Schätzung für neue oder gebrauchte Exemplare${p.date ? `, Stand ${new Date(p.date + 'T12:00').toLocaleDateString('de-DE')}` : ''}.`}</p></div>`;
+  return `<div class="sec"><h2>Geschätzter Preis</h2><div class="prices">${MEDIA.map(([k, l]) => `<label>${l}<select data-price="${k}">${options([['', 'Ohne Angabe'], ...BANDS.map((b, i) => [String(i), b])], p && p[k] !== null ? String(p[k]) : '')}</select></label>${shopLinks(it, l)}`).join('')}</div>
+    <p class="muted" style="margin:10px 0 0">Die Knöpfe suchen den Titel in diesem Format beim jeweiligen Marktplatz. ${!p ? 'Noch keine Schätzung. Du kannst selbst eine Stufe wählen.' : p.own ? 'Von dir festgelegt.' : `Grobe Schätzung für neue oder gebrauchte Exemplare${p.date ? `, Stand ${new Date(p.date + 'T12:00').toLocaleDateString('de-DE')}` : ''}.`}</p></div>`;
 }
 async function applyPrices(raw, date) {
   const text = v => typeof v === 'string' ? v : '', list = raw.filter(e => e && text(e.title) && cleanPrice(e)), wish = pool('wish'), pairs = [];
