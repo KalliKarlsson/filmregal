@@ -82,7 +82,7 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .name{margin-top:7px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .price{display:block}
 .shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px} .shops .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
-.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .scores>*{display:block;padding:10px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center;text-decoration:none} .scores strong{display:block;font-size:22px;line-height:1.2} .scores span{font-size:12px;color:var(--soft)} .scores a span{text-decoration:underline}
+.scores{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:4px;font-size:13px;color:var(--soft)} .scores:empty{display:none} .scores>*{white-space:nowrap;padding:5px 0;color:inherit;text-decoration:none} .scores strong{color:var(--ink)} .scores a strong{text-decoration:underline;text-underline-offset:2px}
 .prices{display:grid;gap:10px} .prices label{display:grid;grid-template-columns:5rem 1fr;align-items:center;font-weight:600} .prices select{margin:0}
 .sub{font-size:13px;color:var(--soft);line-height:1.35}
 
@@ -172,7 +172,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .sw span,.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
 .opt{padding:5px 0} .opt input[type=text]{flex:1;min-width:0;width:auto} .opt .btn{flex:none}
 .settings input[type=checkbox],.sheet input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:var(--mark)}
-:root[data-theme="16bit"] .scores>*{border:3px solid var(--line);border-radius:0} :root[data-theme="16bit"] .scores strong{color:var(--mark)}
+:root[data-theme="16bit"] .scores{font-size:15px} :root[data-theme="16bit"] .scores strong{color:var(--mark)}
 :root[data-theme="16bit"] .ibtn span{border-radius:0;border-width:3px;width:26px;height:26px;font-size:18px}
 .fhead{display:flex;align-items:center;gap:10px;margin-bottom:8px} .fhead h2{flex:1;min-width:0;margin:0}
 .btn.small{min-height:44px;padding:6px 14px;font-size:15px}
@@ -749,7 +749,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.22</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.23</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -1055,12 +1055,16 @@ async function fillExt() {
   if (n && !bad && extList().length) extSoon();
 }
 function redrawExtDetail() { const el = $('#extbox'); if (el) el.innerHTML = extHtml(current()); }
+// Kurze Kürzel statt Logos: Die Logos sind geschützte Marken der Seiten
+const EXT_SHORT = {imdb:'IMDb', rt:'RT', mc:'MC'};
 function extHtml(it) {
-  const x = it.ext, have = x ? EXT.filter(([k]) => x[k] !== null) : [];
-  if (!x) return omdb.key ? '<h2>Bewertungen im Netz</h2><p class="muted" style="margin:0">Werden noch geladen.</p>' : '';
-  return `<h2>Bewertungen im Netz</h2>${have.length ? `<div class="scores">${have.map(([k, l, , f]) => { const t = `<strong>${f(x[k])}</strong><span>${l}</span>`; return k === 'imdb' && x.id ? `<a href="https://www.imdb.com/title/${x.id}/" target="_blank" rel="noopener noreferrer" aria-label="IMDb ${f(x[k])}, bei IMDb öffnen">${t}</a>` : `<div>${t}</div>`; }).join('')}</div>` : ''}
-    <p class="muted" style="margin:10px 0 0">${have.length ? `${x.votes && x.imdb !== null ? `${x.votes.toLocaleString('de-DE')} Stimmen bei IMDb. ` : ''}Stand ${new Date(x.at).toLocaleDateString('de-DE')}, über OMDb.` : 'Zu diesem Titel gibt es noch keine Bewertungen.'}</p>`;
+  const x = it.ext;
+  return x ? EXT.filter(([k]) => x[k] !== null).map(([k, l, , f]) => {
+    const t = `<span aria-hidden="true">${EXT_SHORT[k]}</span><span class="sr">${l}</span> <strong>${f(x[k])}</strong>`;
+    return k === 'imdb' && x.id ? `<a href="https://www.imdb.com/title/${x.id}/" target="_blank" rel="noopener noreferrer">${t}</a>` : `<span title="${l}">${t}</span>`;
+  }).join('') : '';
 }
+const extFact = it => it.ext && EXT.some(([k]) => it.ext[k] !== null) ? `${it.ext.votes && it.ext.imdb !== null ? `${it.ext.votes.toLocaleString('de-DE')} Stimmen bei IMDb, ` : ''}Stand ${new Date(it.ext.at).toLocaleDateString('de-DE')}, über OMDb. RT ist Rotten Tomatoes, MC ist Metacritic.` : '';
 const extLine = it => { const e = EXT.find(([k]) => k === omdb.show), v = e && it.ext?.[e[0]]; return e && v !== null && v !== undefined ? `<span class="sub price">${e[2]} ${e[3](v)}</span>` : ''; };
 function omdbHtml() {
   const head = infoHead('omdb', 'Bewertungen im Netz', 'OMDb liefert die Bewertungen von IMDb, Rotten Tomatoes und Metacritic. Neue Titel werden gleich abgefragt, danach alle 30 Tage, Neuerscheinungen jede Woche. Der Schlüssel bleibt in diesem Browser und geht nur an OMDb.');
@@ -1253,10 +1257,10 @@ function fieldSection(f, it, saved) {
 function renderDetail() {
   const it = current(), el = $('#detail'); if (!it || !openKey) return;
   const top = el.scrollTop, saved = inShelf(it);
-  const facts = [['Erschienen', it.date ? new Date(it.date + 'T12:00').toLocaleDateString('de-DE', {dateStyle:'long'}) : ''], ['Laufzeit', it.runtime ? `${it.runtime} Minuten` : ''], ['Genre', it.genres.join(', ')], ['Reihe', it.series], [it.type === 'tv' ? 'Idee' : 'Regie', it.by.join(', ')], ['Besetzung', it.cast.join(', ')], ['Barcode', (it.barcodes || []).join(', ')]].filter(f => f[1]);
+  const facts = [['Erschienen', it.date ? new Date(it.date + 'T12:00').toLocaleDateString('de-DE', {dateStyle:'long'}) : ''], ['Laufzeit', it.runtime ? `${it.runtime} Minuten` : ''], ['Genre', it.genres.join(', ')], ['Reihe', it.series], [it.type === 'tv' ? 'Idee' : 'Regie', it.by.join(', ')], ['Besetzung', it.cast.join(', ')], ['Barcode', (it.barcodes || []).join(', ')], ['Bewertungen', extFact(it)]].filter(f => f[1]);
   const b = (f, l) => `<button class="btn${it[f] ? ' on' : ''}" aria-pressed="${it[f]}" data-act="set" data-v="${f}">${l}</button>`;
   el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM4 2h3v1h-3zM3 3h4v1h-4zM2 4h9v1h-9zM1 5h10v1h-10zM1 6h10v1h-10zM2 7h9v1h-9zM3 8h4v1h-4zM4 9h3v1h-3zM5 10h2v1h-2z"/></svg>Zurück</button></div><div class="dbody">
-  <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
+  <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span><div class="scores" id="extbox">${extHtml(it)}</div></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
   ${it.title ? `<div class="sec"><div class="three">${b('own', 'Sammlung')}${isOn('seen', listOf(it)) ? b('seen', 'Gesehen') : ''}${b('wish', 'Wunschliste')}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
   ${it.seasons && it.seasons.length ? `<div class="sec"><h2>Staffeln</h2>${it.seasons.map(s => {
@@ -1264,7 +1268,6 @@ function renderDetail() {
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
     return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen', listOf(it)) ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
-  ${saved && (it.own || it.wish) && (it.ext || omdb.key) ? `<div class="sec" id="extbox">${extHtml(it)}</div>` : ''}
   ${saved && it.wish ? priceSection(it) : ''}
   ${fields.map(f => fieldSection(f, it, saved)).join('')}
   <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
