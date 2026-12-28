@@ -79,6 +79,8 @@ select{padding-right:30px;text-overflow:ellipsis;background-image:linear-gradien
 .tick{width:24px;height:24px;border-radius:50%;background:var(--mark);color:#14213d;display:grid;place-items:center}
 .tick svg{width:14px;height:14px}
 .name{margin-top:7px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .price{display:block}
+.prices{display:grid;gap:10px} .prices label{display:grid;grid-template-columns:5rem 1fr;align-items:center;font-weight:600} .prices select{margin:0}
 .sub{font-size:13px;color:var(--soft);line-height:1.35}
 
 .empty{padding:34px 0;max-width:44ch}
@@ -442,7 +444,7 @@ function fromResult(r, type) {
   const date = r.release_date || r.first_air_date || '';
   return {type, id:r.id, title:r.title || r.name || 'Ohne Titel', date, poster:r.poster_path || '',
     overview:r.overview || '', genres:[], cast:[], by:[], runtime:0, seasons:null, meta:0,
-    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', barcodes:[], series:'', alt:[], metaV:0, added:0, updated:0};
+    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', price:null, barcodes:[], series:'', alt:[], metaV:0, added:0, updated:0};
 }
 // Stand der geladenen Angaben. Ältere Einträge werden im Hintergrund ergänzt.
 const META = 2;
@@ -534,7 +536,7 @@ function tile(it) {
     info = [info, ...formatList().filter(f => it.formats.includes(f.id)).map(f => f.name)].map(esc).filter(Boolean).join(', ');
   }
   const pick = selecting ? ` role="checkbox" aria-checked="${selecting.has(key(it))}"` : '';
-  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span></a></li>`;
+  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}</a></li>`;
 }
 // Alle gesetzten Filter müssen zutreffen
 const filterGroups = m => rowsFor(fields.filter(f => f.on && f.filter && (m !== 'wish' || !['format', 'ripped'].includes(f.id))));
@@ -543,9 +545,9 @@ function activeFilters(m) {
   if (m === 'wish') names.set('type:movie', 'Filme').set('type:tv', 'Serien');
   return Object.entries(filters[m].on).filter(([k, v]) => v && names.has(k)).map(([k, v]) => ({k, yes:v === 'ja', label:(v === 'ja' ? '' : 'Nicht: ') + names.get(k)}));
 }
-const sorts = () => Object.entries(SORT).filter(([k]) => k !== 'rating' || isOn('rating'));
+const sorts = () => Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating') : k === 'price' ? mode() === 'wish' : true);
 const yearSort = dir => (a, b) => !year(a) - !year(b) || dir * year(a).localeCompare(year(b));
-const SORT = {title:['Titel A–Z', () => 0], yearNew:['Jahr, neueste zuerst', yearSort(-1)], yearOld:['Jahr, älteste zuerst', yearSort(1)], added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], rating:['Beste Bewertung', (a, b) => b.rating - a.rating]};
+const SORT = {title:['Titel A–Z', () => 0], yearNew:['Jahr, neueste zuerst', yearSort(-1)], yearOld:['Jahr, älteste zuerst', yearSort(1)], added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], rating:['Beste Bewertung', (a, b) => b.rating - a.rating], price:['Preis, günstigste zuerst', (a, b) => cheapest(a) - cheapest(b)]};
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'de', {numeric:true});
 const mode = () => ({serien:'tv', wunschliste:'wish'})[view] || 'movie';
 const pool = m => [...items.values()].filter(i => m === 'wish' ? i.wish : i.own && i.type === m);
@@ -705,7 +707,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.16</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.17</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -873,7 +875,7 @@ class PdfFile {
 // Auswählbare Angaben der Liste: [Schlüssel, Name, Vorgabe]. Ausgeblendete Metadaten fehlen hier.
 function pdfFields() {
   const m = mode(), own = m !== 'wish';
-  return [['year', 'Jahr', true], !own && ['kind', 'Film oder Serie', true], m === 'tv' && ['seasons', 'Staffeln', true],
+  return [['year', 'Jahr', true], !own && ['kind', 'Film oder Serie', true], !own && ['price', 'Geschätzter Preis', true], m === 'tv' && ['seasons', 'Staffeln', true],
     ...fields.filter(f => f.on && (own || !['format', 'ripped'].includes(f.id)) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note']),
     ['genres', 'Genre', false], ['by', m === 'tv' ? 'Idee' : m === 'wish' ? 'Regie oder Idee' : 'Regie', false], m !== 'tv' && ['runtime', 'Laufzeit', false], ['barcodes', 'Barcode', false]].filter(Boolean);
 }
@@ -885,6 +887,7 @@ function pdfDetails(it) {
     const all = regular(it).length, n = regular(it).filter(s => s.own).length;
     if (all) out.push(n === all ? (all === 1 ? '1 Staffel' : `${all} Staffeln`) : `${n} von ${all} Staffeln`);
   }
+  if (pdfHas('price') && it.wish) out.push(...priceText(it));
   fields.filter(f => f.on && pdfHas(f.id)).forEach(f => {
     if (f.id === 'format') { if (it.own) active(f).forEach(o => { if (it.formats.includes(o.id)) out.push(o.name); }); }
     else if (f.id === 'ripped') { if (it.own && it.ripped) out.push(f.name); }
@@ -897,6 +900,48 @@ function pdfDetails(it) {
   if (pdfHas('runtime') && it.runtime) out.push(`${it.runtime} Minuten`);
   if (pdfHas('barcodes') && it.barcodes?.length) out.push(`Barcode ${it.barcodes.join(', ')}`);
   return out.join(', ');
+}
+/* ---------- Geschätzte Preise ----------
+   Nur für die Wunschliste, je Medium eine Stufe. own: von Hand festgelegt, bleibt beim Einlesen erhalten. */
+const BANDS = ['Keine Ausgabe', '1–5 €', '6–10 €', '11–15 €', '16–20 €', '21–30 €', 'mehr als 30 €'];
+const MEDIA = [['dvd', 'DVD'], ['blu', 'Blu-ray']];
+const band = v => Number.isInteger(v) && v >= 0 && v < BANDS.length ? v : null;
+function cleanPrice(p) {
+  if (!p || typeof p !== 'object') return null;
+  const dvd = band(p.dvd), blu = band(p.blu);
+  return dvd === null && blu === null ? null : {dvd, blu, date:/^\d{4}-\d\d-\d\d$/.test(p.date) ? p.date : '', own:p.own === true};
+}
+const priceText = (it, short) => it.price ? MEDIA.filter(([k]) => it.price[k] !== null && (!short || it.price[k] > 0)).map(([k, l]) => `${l} ${it.price[k] ? BANDS[it.price[k]] : 'keine Ausgabe bekannt'}`) : [];
+const cheapest = it => Math.min(99, ...MEDIA.map(([k]) => it.price?.[k] || 99));
+function priceSection(it) {
+  const p = it.price;
+  return `<div class="sec"><h2>Geschätzter Preis</h2><div class="prices">${MEDIA.map(([k, l]) => `<label>${l}<select data-price="${k}">${options([['', 'Ohne Angabe'], ...BANDS.map((b, i) => [String(i), b])], p && p[k] !== null ? String(p[k]) : '')}</select></label>`).join('')}</div>
+    <p class="muted" style="margin:10px 0 0">${!p ? 'Noch keine Schätzung. Du kannst selbst eine Stufe wählen.' : p.own ? 'Von dir festgelegt.' : `Grobe Schätzung für neue oder gebrauchte Exemplare${p.date ? `, Stand ${new Date(p.date + 'T12:00').toLocaleDateString('de-DE')}` : ''}.`}</p></div>`;
+}
+async function applyPrices(raw, date) {
+  const text = v => typeof v === 'string' ? v : '', list = raw.filter(e => e && text(e.title) && cleanPrice(e)), wish = pool('wish'), pairs = [];
+  if (!list.length) return false;
+  list.forEach((e, i) => wish.forEach(it => {
+    if ((e.type === 'tv' ? 'tv' : 'movie') !== it.type) return;
+    const y = +year(it), off = e.year && y ? Math.abs(y - e.year) : null;
+    if (off > 1) return;
+    const names = [it.title, ...(it.alt || [])].filter(n => n !== it.series), sim = Math.max(...[e.title, text(e.search)].flatMap(t => names.map(n => similar(t, n))));
+    // Mit Jahr reicht ein ähnlicher Titel, ohne Jahr muss er genau stimmen
+    if (off === null ? sim === 1 : sim >= .6) pairs.push([sim - (off || 0) * .1, i, it]);
+  }));
+  pairs.sort((a, b) => b[0] - a[0]);
+  const used = new Set(), got = new Set(), changed = []; let kept = 0;
+  for (const [, i, it] of pairs) {
+    if (used.has(i) || got.has(it)) continue;
+    used.add(i); got.add(it);
+    if (it.price?.own) { kept++; continue; }
+    changed.push({...it, price:cleanPrice({...list[i], date, own:false}), updated:Date.now()});
+  }
+  if (changed.length && !await persist(() => Storage.putMany(changed))) return true;
+  changed.forEach(it => items.set(key(it), it)); if (changed.length) countChange();
+  const none = pool('wish').filter(i => !i.price).sort(byTitle);
+  $('#imp').innerHTML = `<p><strong>${changed.length} Titel auf der Wunschliste haben jetzt eine Preisschätzung.</strong>${kept ? ` ${kept === 1 ? 'Eine eigene Angabe bleibt' : `${kept} eigene Angaben bleiben`} unverändert.` : ''}</p>${none.length ? `<p>${none.length === 1 ? 'Für diesen Titel' : `Für diese ${none.length} Titel`} fehlt noch eine Angabe. Du kannst sie auf der Titelseite selbst wählen:</p><ul>${none.map(i => `<li><a href="#t/${key(i)}">${esc(i.title)}</a></li>`).join('')}</ul>` : ''}<div class="row"><a href="#wunschliste"><button class="btn main" tabindex="-1">Zur Wunschliste</button></a></div>`;
+  return true;
 }
 function pdfScope() {
   const m = mode(), f = filters[m], on = activeFilters(m).map(x => x.label);
@@ -1087,6 +1132,7 @@ function renderDetail() {
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
     return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen') ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
+  ${saved && it.wish ? priceSection(it) : ''}
   ${fields.map(f => fieldSection(f, it, saved)).join('')}
   <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
   ${saved ? `<div class="sec">${confirmDelete ? '<p><strong>Titel mit Bewertung und Notiz entfernen?</strong></p><div class="row"><button class="btn danger" data-act="delete">Entfernen</button><button class="btn" data-act="keep">Behalten</button></div>' : '<button class="btn danger" data-act="askdelete">Aus der Sammlung entfernen</button>'}</div>` : ''}` : ''}</div>`;
@@ -1145,13 +1191,17 @@ function cleanItem(r) {
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
     genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), series:str(r.series).slice(0, 150), alt:arr(r.alt).slice(0, 20).map(t => t.slice(0, 150)), metaV:num(r.metaV), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
-    rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
+    rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), price:cleanPrice(r.price), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
 function readImport(text) {
   const fail = m => { const e = $('#ierr'); if (e) { e.textContent = m; e.hidden = false; } };
   let d; try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return fail('Das ist kein lesbares Backup. Wähle die Datei „filmregal-backup-….json“ oder füge den ganzen Text ein.'); }
   if (d?.app === 'filmregal-liste' && Array.isArray(d.items)) return startList(d.items, d.target) || fail('In dieser Liste sind keine Titel.');
+  if (d?.app === 'filmregal-preise' && Array.isArray(d.items)) {
+    if (!pool('wish').length) return fail('Deine Wunschliste ist leer. Importiere zuerst die Titel.');
+    return void applyPrices(d.items, d.date).then(ok => ok || fail('In dieser Datei sind keine Preise.'));
+  }
   const list = d?.app === 'filmregal' && Array.isArray(d.items) ? d.items.map(cleanItem).filter(Boolean) : [];
   if (!list.length) return fail('In diesem Backup sind keine Titel.');
   pendingImport = list; pendingFields = Array.isArray(d.fields) ? cleanFields(d.fields) : null; $('#imp').innerHTML = importHtml();
@@ -1665,6 +1715,10 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.dataset.price) {
+    const it = current(), p = {dvd:null, blu:null, ...it.price, own:true, date:today()}; p[t.dataset.price] = t.value === '' ? null : +t.value;
+    it.price = cleanPrice(p); await touch(it); renderDetail(); $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true}); return;
+  }
   if (t.dataset.pdf) { pdfPick[t.dataset.pdf] = t.checked; Storage.set('pdfPick', pdfPick).catch(() => {}); return; }
   if (t.dataset.fset) return setField(t);
   if (t.dataset.f) { filters[mode()][t.dataset.f] = t.value; renderList(); }
