@@ -160,6 +160,11 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .sw span,.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
 .opt{padding:5px 0} .opt input[type=text]{flex:1;min-width:0;width:auto} .opt .btn{flex:none}
 .settings input[type=checkbox],.sheet input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:var(--mark)}
+.fhead{display:flex;align-items:center;gap:10px;margin-bottom:8px} .fhead h2{flex:1;min-width:0;margin:0}
+.mv{display:flex;gap:4px;flex:none!important} .mv .btn,.opt .btn.ib{width:40px;min-height:44px;padding:0;display:grid;place-items:center}
+.mv svg,.ib svg{width:18px;height:18px} .mv .btn:last-child svg{transform:rotate(180deg)} .opt{gap:7px}
+.grp{border-left:4px solid var(--line);padding-left:12px;margin:12px 0} .sheet .grp h3{margin-top:0}
+:root[data-theme="16bit"] .mv{gap:0} :root[data-theme="16bit"] .mv .btn,:root[data-theme="16bit"] .opt .btn.ib{width:34px}
 .fields h3{margin:18px 0 4px} .fields h2 input{font:inherit;font-size:20px}
 .ask{padding:12px 0;border-bottom:1px solid var(--line)}
 @media (min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}
@@ -238,8 +243,8 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
    Jede Klasse ist entweder eine Liste von Einträgen (list) oder Ja/Nein (bool).
    on: sichtbar und auswählbar, filter: im Filter angeboten. Ausblenden löscht nie Werte. */
 const BASE = [
-  {id:'format', name:'Format', type:'list', on:true, filter:false, options:[['dvd', 'DVD'], ['blu', 'Blu-ray'], ['uhd', '4K'], ['dig', 'Digital']].map(([id, name]) => ({id, name, on:true}))},
   {id:'ripped', name:'Digitalisiert', type:'bool', on:true, filter:true},
+  {id:'format', name:'Format', type:'list', on:true, filter:false, options:[['dvd', 'DVD'], ['blu', 'Blu-ray'], ['uhd', '4K'], ['dig', 'Digital']].map(([id, name]) => ({id, name, on:true}))},
   {id:'seen', name:'Gesehen', type:'bool', on:true, filter:true},
   {id:'rating', name:'Bewertung', type:'fixed', on:true}, {id:'note', name:'Notiz', type:'fixed', on:true}];
 const cleanName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
@@ -247,8 +252,12 @@ function cleanFields(raw) {
   const list = Array.isArray(raw) ? raw.filter(f => f && typeof f.id === 'string') : [], seenIds = new Set();
   const opts = (o, base) => {
     const got = (Array.isArray(o) ? o : []).filter(x => x && /^[a-z]\w{1,30}$/.test(x.id) && cleanName(x.name));
-    return [...base.map(b => ({...b, on:got.find(x => x.id === b.id)?.on !== false})),
-      ...got.filter((x, i) => !base.some(b => b.id === x.id) && got.findIndex(y => y.id === x.id) === i).map(x => ({id:x.id, name:cleanName(x.name), on:x.on !== false, own:true}))];
+    // Die gespeicherte Reihenfolge gilt, fehlende feste Einträge kommen ans Ende
+    const list = got.filter((x, i) => got.findIndex(y => y.id === x.id) === i).map(x => {
+      const b = base.find(y => y.id === x.id);
+      return b ? {...b, on:x.on !== false} : {id:x.id, name:cleanName(x.name), on:x.on !== false, own:true};
+    });
+    return [...list, ...base.filter(b => !list.some(x => x.id === b.id)).map(b => ({...b}))];
   };
   const out = BASE.map(b => {
     const f = list.find(x => x.id === b.id) || {};
@@ -259,7 +268,10 @@ function cleanFields(raw) {
     seenIds.add(f.id);
     out.push({id:f.id, name:cleanName(f.name), type:f.type === 'bool' ? 'bool' : 'list', on:f.on !== false, filter:f.filter !== false, own:true, ...(f.type === 'bool' ? {} : {options:opts(f.options, [])})});
   });
-  return out;
+  // pos gibt es erst, wenn jemand selbst sortiert hat. Vorher stehen eigene Klassen vor Bewertung und Notiz.
+  const at = f => { const p = list.find(x => x.id === f.id)?.pos; return Number.isFinite(p) ? p : 1e6; };
+  if (list.some(f => Number.isFinite(f.pos))) return out.map(f => [at(f), f]).sort((a, b) => a[0] - b[0]).map(([, f], i) => ({...f, pos:i}));
+  return [...out.filter(f => !f.own && f.type !== 'fixed'), ...out.filter(f => f.own), ...out.filter(f => f.type === 'fixed')];
 }
 let fields = cleanFields();
 const field = id => fields.find(f => f.id === id);
@@ -270,8 +282,7 @@ const customFields = () => fields.filter(f => f.own && f.on && (f.type === 'bool
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 // Zeilen für Filter und Mehrfachänderung. Schlüssel: „seen“, „format:dvd“, „k…:o…“
 function rowsFor(list) {
-  // Ja/Nein-Angaben zuerst, sonst wirken sie wie ein Teil der Klasse davor
-  return [...list.filter(f => f.type === 'bool'), ...list.filter(f => f.type !== 'bool')].map(f => f.type === 'bool' ? {title:'', rows:[[f.id, f.name]]} : {title:f.name, rows:active(f).map(o => [f.id + ':' + o.id, o.name])}).filter(g => g.rows.length);
+  return list.map(f => f.type === 'bool' ? {title:'', rows:[[f.id, f.name]]} : {title:f.name, rows:active(f).map(o => [f.id + ':' + o.id, o.name])}).filter(g => g.rows.length);
 }
 function hasValue(it, k) {
   const [f, o] = k.split(':');
@@ -692,7 +703,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.14</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.15</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -735,7 +746,7 @@ function redraw(draw, k, v) {
 function sheetRow(act, k, l, cur, none, no = true) {
   return `<div class="brow" role="group" aria-label="${esc(l)}"><span>${esc(l)}</span>${[['', none], ['ja', 'Ja'], ...(no ? [['nein', 'Nein']] : [])].map(([v, t]) => `<button class="chip" data-act="${act}" data-k="${k}" data-v="${v}" aria-pressed="${(cur || '') === v}">${t}</button>`).join('')}</div>`;
 }
-const sheetGroups = (groups, act, vals, none) => groups.map(g => `${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.rows.map(([k, l]) => sheetRow(act, k, l, vals[k], none)).join('')}`).join('');
+const sheetGroups = (groups, act, vals, none) => groups.map(g => `<div${g.title ? ' class="grp"' : ''}>${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.rows.map(([k, l]) => sheetRow(act, k, l, vals[k], none)).join('')}</div>`).join('');
 function renderFilter() {
   const m = mode();
   $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">Filter</h2><p class="muted">Angezeigt wird nur, worauf alles zutrifft.</p><div class="srows">${sheetGroups(filterGroups(m), 'fset', filters[m].on, 'Egal')}</div>
@@ -861,8 +872,7 @@ class PdfFile {
 function pdfFields() {
   const m = mode(), own = m !== 'wish';
   return [['year', 'Jahr', true], !own && ['kind', 'Film oder Serie', true], m === 'tv' && ['seasons', 'Staffeln', true],
-    own && formatList().length && ['format', 'Format', true], own && isOn('ripped') && ['ripped', 'Digitalisiert', true], isOn('seen') && ['seen', 'Gesehen', true],
-    ...customFields().map(f => [f.id, f.name, true]), isOn('rating') && ['rating', 'Bewertung', true], isOn('note') && ['note', 'Notiz', false],
+    ...fields.filter(f => f.on && (own || !['format', 'ripped'].includes(f.id)) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note']),
     ['genres', 'Genre', false], ['by', m === 'tv' ? 'Idee' : m === 'wish' ? 'Regie oder Idee' : 'Regie', false], m !== 'tv' && ['runtime', 'Laufzeit', false], ['barcodes', 'Barcode', false]].filter(Boolean);
 }
 let pdfPick = {};
@@ -873,15 +883,17 @@ function pdfDetails(it) {
     const all = regular(it).length, n = regular(it).filter(s => s.own).length;
     if (all) out.push(n === all ? (all === 1 ? '1 Staffel' : `${all} Staffeln`) : `${n} von ${all} Staffeln`);
   }
-  if (pdfHas('format') && it.own) formatList().forEach(f => { if (it.formats.includes(f.id)) out.push(f.name); });
-  if (pdfHas('ripped') && it.own && it.ripped) out.push('Digitalisiert');
-  if (pdfHas('seen') && it.seen) out.push('Gesehen');
-  customFields().filter(f => pdfHas(f.id)).forEach(f => { if (f.type === 'bool') { if (hasValue(it, f.id)) out.push(f.name); } else { const l = active(f).filter(o => hasValue(it, f.id + ':' + o.id)).map(o => o.name); if (l.length) out.push(`${f.name}: ${l.join(', ')}`); } });
+  fields.filter(f => f.on && pdfHas(f.id)).forEach(f => {
+    if (f.id === 'format') { if (it.own) active(f).forEach(o => { if (it.formats.includes(o.id)) out.push(o.name); }); }
+    else if (f.id === 'ripped') { if (it.own && it.ripped) out.push(f.name); }
+    else if (f.id === 'note') { if (it.note.trim()) out.push(`Notiz: ${it.note.trim().replace(/\s+/g, ' ')}`); }
+    else if (f.type === 'bool') { if (hasValue(it, f.id)) out.push(f.name); }
+    else if (f.type === 'list') { const l = active(f).filter(o => hasValue(it, f.id + ':' + o.id)).map(o => o.name); if (l.length) out.push(`${f.name}: ${l.join(', ')}`); }
+  });
   if (pdfHas('genres') && it.genres.length) out.push(it.genres.join(', '));
   if (pdfHas('by') && it.by.length) out.push(`${it.type === 'tv' ? 'Idee' : 'Regie'}: ${it.by.join(', ')}`);
   if (pdfHas('runtime') && it.runtime) out.push(`${it.runtime} Minuten`);
   if (pdfHas('barcodes') && it.barcodes?.length) out.push(`Barcode ${it.barcodes.join(', ')}`);
-  if (pdfHas('note') && it.note.trim()) out.push(`Notiz: ${it.note.trim().replace(/\s+/g, ' ')}`);
   return out.join(', ');
 }
 function pdfScope() {
@@ -972,16 +984,18 @@ async function savePdf() {
 /* ---------- Metadaten anpassen ---------- */
 let askField = '', fieldError = '';
 const usage = (f, o) => [...items.values()].filter(it => f.id === 'format' ? it.formats.includes(o) : o ? hasValue(it, f.id + ':' + o) : it.custom?.[f.id]).length;
+const ICON_UP = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM4 2h4v1h-4zM3 3h6v1h-6zM2 4h8v1h-8zM1 5h10v1h-10zM4 6h4v1h-4zM4 7h4v1h-4zM4 8h4v1h-4zM4 9h4v1h-4z"/></svg>', ICON_X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg>';
 function renderFields() {
+  const mv = (f, o, name, i, n) => `<span class="mv">${[[-1, 'nach oben', i === 0], [1, 'nach unten', i === n - 1]].map(([d, t, off]) => `<button class="btn" data-act="fmove" data-k="${f.id}" data-o="${o}" data-v="${d}" aria-label="${esc(name)} ${t}"${off ? ' disabled' : ''}>${ICON_UP}</button>`).join('')}</span>`;
   const sw = (label, set, f, val, o = '') => `<label class="sw"><span>${label}</span><input type="checkbox" data-fset="${set}" data-k="${f.id}" data-o="${o}"${val ? ' checked' : ''}></label>`;
   const del = (f, o, name) => {
     const n = usage(f, o);
     return askField === f.id + ':' + (o || '') ? `<div class="ask"><p><strong>„${esc(name)}“ löschen?</strong> ${n ? `Die Angabe verschwindet bei ${n} ${n === 1 ? 'Titel' : 'Titeln'}.` : 'Kein Titel verwendet diese Angabe.'}</p><div class="row"><button class="btn danger" data-act="fdel" data-k="${f.id}" data-o="${o || ''}">Löschen</button><button class="btn" data-act="fkeep">Behalten</button></div></div>` : '';
   };
-  $('#main').innerHTML = `<div class="top"><h1>Metadaten</h1></div><div class="settings fields"><p>Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest.</p>
-  ${fields.map(f => `<section data-field="${f.id}">${f.own ? `<h2><label class="sr" for="n-${f.id}">Name der Klasse</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}
-    ${sw('Anzeigen', 'on', f, f.on)}${f.type === 'fixed' ? '' : sw('Danach filtern können', 'filter', f, f.filter)}
-    ${f.options ? `<h3>Einträge</h3>${f.options.map(o => `<div class="opt">${o.own ? `<input type="text" aria-label="Name des Eintrags" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${esc(o.name)} löschen">Löschen</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${esc(o.name)} anzeigen" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}></div>${del(f, o.id, o.name)}`).join('')}
+  $('#main').innerHTML = `<div class="top"><h1>Metadaten</h1></div><div class="settings fields"><p>Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.</p>
+  ${fields.map((f, i) => `<section data-field="${f.id}"><div class="fhead">${f.own ? `<h2><label class="sr" for="n-${f.id}">Name der Klasse</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}${mv(f, '', f.name, i, fields.length)}</div>
+    ${f.id === 'seen' ? '<p class="muted">Der Knopf steht bei Filmen und Serien immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.</p>' : ''}${sw('Anzeigen', 'on', f, f.on)}${f.type === 'fixed' ? '' : sw('Danach filtern können', 'filter', f, f.filter)}
+    ${f.options ? `<h3>Einträge</h3>${f.options.map((o, j) => `<div class="opt">${o.own ? `<input type="text" aria-label="Name des Eintrags" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger ib" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${esc(o.name)} löschen">${ICON_X}</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${esc(o.name)} anzeigen" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}>${mv(f, o.id, o.name, j, f.options.length)}</div>${del(f, o.id, o.name)}`).join('')}
       <div class="opt"><input type="text" id="a-${f.id}" aria-label="Neuer Eintrag für ${esc(f.name)}" placeholder="Neuer Eintrag" maxlength="40"><button class="btn" data-act="oadd" data-k="${f.id}">Hinzufügen</button></div>` : ''}
     ${fieldError && fieldError[0] === f.id ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
     ${f.own ? del(f, '', f.name) || `<div class="row"><button class="btn danger" data-act="fask" data-k="${f.id}" data-o="">Klasse löschen</button></div>` : ''}</section>`).join('')}
@@ -1039,6 +1053,17 @@ function closeDetail() {
 }
 const STAR = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.5l6.400-.8z"/></svg><svg class="px" viewBox="0 0 13 13" aria-hidden="true"><path d="M6 0h1v1h-1zM5 1h3v1h-3zM5 2h3v1h-3zM4 3h5v1h-5zM0 4h13v1h-13zM1 5h11v1h-11zM2 6h9v1h-9zM3 7h7v1h-7zM3 8h7v1h-7zM2 9h9v1h-9zM2 10h4v1h-4zM7 10h4v1h-4zM1 11h3v1h-3zM9 11h3v1h-3zM1 12h1v1h-1zM11 12h1v1h-1z"/></svg>';
 const stars = v => `${String(v).replace('.', ',')} von 5 Sternen`;
+// Ein Abschnitt je Klasse, in der selbst gewählten Reihenfolge. „Gesehen“ steht oben bei der Sammlung.
+function fieldSection(f, it, saved) {
+  if (!f.on || f.id === 'seen') return '';
+  if (f.id === 'ripped') return it.own ? `<div class="sec"><h2>Digitalisiert</h2><button class="btn${it.ripped ? ' on' : ''}" aria-pressed="${!!it.ripped}" data-act="set" data-v="ripped">${it.ripped ? 'Ja, digitalisiert' : 'Als digitalisiert markieren'}</button></div>` : '';
+  if (f.id === 'format') return it.own && formatList().length ? `<div class="sec"><h2>Format</h2><div class="row">${formatList().map(o => `<button class="chip" aria-pressed="${it.formats.includes(o.id)}" data-act="format" data-v="${o.id}">${esc(o.name)}</button>`).join('')}</div></div>` : '';
+  if (!saved) return '';
+  if (f.id === 'rating') return `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">${it.rating ? `${stars(it.rating)}. Nochmal antippen zum Entfernen.` : 'Linke Hälfte für einen halben, rechte für einen ganzen Stern.'}</p></div>`;
+  if (f.id === 'note') return `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" maxlength="5000" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>`;
+  if (f.type === 'list' && !active(f).length) return '';
+  return `<div class="sec"><h2>${esc(f.name)}</h2><div class="row">${(f.type === 'bool' ? [[f.id, 'Ja']] : active(f).map(o => [f.id + ':' + o.id, o.name])).map(([k, l]) => `<button class="chip" aria-pressed="${hasValue(it, k)}" data-act="custom" data-v="${k}">${esc(l)}</button>`).join('')}</div></div>`;
+}
 function renderDetail() {
   const it = current(), el = $('#detail'); if (!it || !openKey) return;
   const top = el.scrollTop, saved = inShelf(it);
@@ -1048,16 +1073,12 @@ function renderDetail() {
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
   ${it.title ? `<div class="sec"><div class="three">${b('own', 'Sammlung')}${isOn('seen') ? b('seen', 'Gesehen') : ''}${b('wish', 'Wunschliste')}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
-  ${it.own && isOn('ripped') ? `<div class="sec"><h2>Digitalisiert</h2><button class="btn${it.ripped ? ' on' : ''}" aria-pressed="${!!it.ripped}" data-act="set" data-v="ripped">${it.ripped ? 'Ja, digitalisiert' : 'Als digitalisiert markieren'}</button></div>` : ''}
-  ${it.own && formatList().length ? `<div class="sec"><h2>Format</h2><div class="row">${formatList().map(o => `<button class="chip" aria-pressed="${it.formats.includes(o.id)}" data-act="format" data-v="${o.id}">${esc(o.name)}</button>`).join('')}</div></div>` : ''}
-  ${saved ? customFields().map(f => `<div class="sec"><h2>${esc(f.name)}</h2><div class="row">${(f.type === 'bool' ? [[f.id, 'Ja']] : active(f).map(o => [f.id + ':' + o.id, o.name])).map(([k, l]) => `<button class="chip" aria-pressed="${hasValue(it, k)}" data-act="custom" data-v="${k}">${esc(l)}</button>`).join('')}</div></div>`).join('') : ''}
   ${it.seasons && it.seasons.length ? `<div class="sec"><h2>Staffeln</h2>${it.seasons.map(s => {
     const out = isOut(s) || (s.n === 0 && (!s.date || s.date <= today()));
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
     return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen') ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
-  ${saved && isOn('rating') ? `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">${it.rating ? `${stars(it.rating)}. Nochmal antippen zum Entfernen.` : 'Linke Hälfte für einen halben, rechte für einen ganzen Stern.'}</p></div>` : ''}
-  ${saved && isOn('note') ? `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" maxlength="5000" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>` : ''}
+  ${fields.map(f => fieldSection(f, it, saved)).join('')}
   <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
   ${saved ? `<div class="sec">${confirmDelete ? '<p><strong>Titel mit Bewertung und Notiz entfernen?</strong></p><div class="row"><button class="btn danger" data-act="delete">Entfernen</button><button class="btn" data-act="keep">Behalten</button></div>' : '<button class="btn danger" data-act="askdelete">Aus der Sammlung entfernen</button>'}</div>` : ''}` : ''}</div>`;
   el.scrollTop = top;
@@ -1100,10 +1121,12 @@ function cleanCustom(c) {
 }
 // Beim Zusammenführen bleiben eigene Einstellungen, fehlende Klassen und Einträge kommen dazu
 function mergeFields(mine, other) {
-  const out = structuredClone(mine);
+  const out = structuredClone(mine), sorted = l => l.some(f => Number.isFinite(f.pos));
+  if (!sorted(out) && sorted(other)) out.forEach(f => { f.pos = other.find(x => x.id === f.id)?.pos ?? 1e6; });
+  const keep = sorted(mine);
   other.forEach(f => {
     const m = out.find(x => x.id === f.id);
-    if (!m) out.push(f); else if (m.options && f.options) f.options.forEach(o => { if (!m.options.some(x => x.id === o.id)) m.options.push(o); });
+    if (!m) out.push(keep ? {...f, pos:1e6} : f); else if (m.options && f.options) f.options.forEach(o => { if (!m.options.some(x => x.id === o.id)) m.options.push(o); });
   });
   return cleanFields(out);
 }
@@ -1499,7 +1522,7 @@ const actions = {
     if (!name || taken(fields, name)) { fieldError = ['neu', name ? `„${name}“ gibt es schon.` : 'Gib zuerst einen Namen ein.']; redrawFields('#nk'); return; }
     const id = newId('k'); fieldError = '';
     fields.push({id, name, type, on:true, filter:true, own:true, ...(type === 'list' ? {options:[]} : {})});
-    await saveFields(); renderFields(); $(`[data-field="${id}"]`).scrollIntoView({block:'center'});
+    fields = cleanFields(fields); await saveFields(); renderFields(); $(`[data-field="${id}"]`).scrollIntoView({block:'center'});
     if (type === 'list') $('#a-' + id).focus({preventScroll:true}); toast(`„${name}“ angelegt.`);
   },
   async oadd(b) {
@@ -1507,6 +1530,17 @@ const actions = {
     if (!name || taken(f.options, name)) fieldError = [f.id, name ? `„${name}“ gibt es schon.` : 'Gib zuerst einen Namen ein.'];
     else { f.options.push({id:newId('o'), name, on:true, own:true}); await saveFields(); }
     redrawFields('#a-' + f.id);
+  },
+  async fmove(b) {
+    const {k, o, v} = b.dataset, list = o ? field(k).options : fields, i = list.findIndex(x => x.id === (o || k)), j = i + +v;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    if (!o) fields.forEach((f, n) => { f.pos = n; });
+    // Der angetippte Pfeil bleibt an derselben Stelle auf dem Bildschirm
+    const top = b.getBoundingClientRect().top; fieldError = ''; renderFields();
+    const at = d => $(`[data-act=fmove][data-k="${k}"][data-o="${o}"][data-v="${d}"]`), n = at(v);
+    scrollBy(0, n.getBoundingClientRect().top - top); (n.disabled ? at(-v) : n).focus({preventScroll:true});
+    await saveFields();
   },
   fask(b) { askField = b.dataset.k + ':' + b.dataset.o; redrawFields('[data-act=fkeep]'); }, fkeep() { askField = ''; redrawFields(); },
   fdel(b) { return deleteField(b.dataset.k, b.dataset.o); },
