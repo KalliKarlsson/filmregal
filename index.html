@@ -324,6 +324,407 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 
 <script>
 'use strict';
+/* ---------- Sprache ----------
+   Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
+   „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
+const WORDS = {en:{
+  'Filme': 'Films',
+  'Serien': 'Series',
+  'Wunschliste': 'Wishlist',
+  'Digitalisiert': 'Digitised',
+  'Format': 'Format',
+  'Digital': 'Digital',
+  'Gesehen': 'Watched',
+  'Bewertung': 'Rating',
+  'Notiz': 'Note',
+  'Nicht gesehen': 'Not watched',
+  'Teilweise gesehen': 'Partly watched',
+  'Speichern fehlgeschlagen. Erstelle unter „Mehr“ ein Backup und lade die Seite neu.': 'Saving failed. Create a backup under “More” and reload the page.',
+  'Diese Ansicht blockiert Verbindungen zu TMDB. Dein Token ist nicht das Problem. Öffne die App über ihre eigene Webadresse, zum Beispiel bei GitHub Pages.': 'This view blocks connections to TMDB. Your token is not the problem. Open the app at its own web address, for example on GitHub Pages.',
+  'Das Gerät meldet keine Internetverbindung.': 'Your device reports no internet connection.',
+  'TMDB antwortet, aber der Browser gibt die Antwort nicht frei.': 'TMDB answers, but the browser does not release the response.',
+  'Der Browser kommt nicht zu api.themoviedb.org durch. Möglich sind ein Werbeblocker, ein VPN oder ein DNS-Filter.': 'The browser cannot reach api.themoviedb.org. An ad blocker, a VPN or a DNS filter could be the cause.',
+  'Technische Angabe: {0}, {1}, {2}.': 'Technical details: {0}, {1}, {2}.',
+  'Es ist noch kein TMDB-Zugang eingetragen. Das geht unter „Mehr“.': 'There is no TMDB access yet. You can add it under “More”.',
+  'TMDB lehnt den Token ab. Kopiere den „API Read Access Token“ erneut und trage ihn unter „Mehr“ ein.': 'TMDB rejects the token. Copy the “API Read Access Token” again and enter it under “More”.',
+  'TMDB kennt diesen Titel nicht mehr.': 'TMDB no longer lists this title.',
+  'Zu viele Anfragen an TMDB. Warte kurz und versuche es erneut.': 'Too many requests to TMDB. Wait a moment and try again.',
+  'TMDB meldet einen Fehler ({0}). Versuche es später erneut.': 'TMDB reports an error ({0}). Try again later.',
+  'Ohne Titel': 'Untitled',
+  'Staffel {0}': 'Season {0}',
+  'Als Raster anzeigen': 'Show as grid',
+  'Als Liste anzeigen': 'Show as list',
+  'Serie': 'Series',
+  'Film': 'Film',
+  '{0} von {1} gesehen': '{0} of {1} watched',
+  '{0} Staffeln': '{0} seasons',
+  'Preis {0}': '{0} price',
+  'Ohne Angabe': 'Not set',
+  'Nicht: ': 'Not: ',
+  'Titel A–Z': 'Title A–Z',
+  'Jahr, neueste zuerst': 'Year, newest first',
+  'Jahr, älteste zuerst': 'Year, oldest first',
+  'Zuletzt hinzugefügt': 'Recently added',
+  'Beste Bewertung': 'Highest rated',
+  'Preis, günstigste zuerst': 'Price, lowest first',
+  'Beste bei IMDb': 'Best on IMDb',
+  'Beste bei Rotten Tomatoes': 'Best on Rotten Tomatoes',
+  'Beste bei Metacritic': 'Best on Metacritic',
+  'Sammlung': 'Collection',
+  'Titel': 'Title',
+  'Hier steht noch nichts': 'Nothing here yet',
+  'Suche einen Titel und tippe auf „{0}“.': 'Search for a title and tap “{0}”.',
+  'Der Abgleich pausiert. Melde dich wieder an.': 'Sync is paused. Please sign in again.',
+  'Anmelden': 'Sign in',
+  '{0} Änderungen seit dem letzten Backup.': '{0} change since the last backup.|{0} changes since the last backup.',
+  'Sichern': 'Save',
+  'Auf der Wunschliste suchen': 'Search the wishlist',
+  'In der Sammlung suchen': 'Search the collection',
+  'Diese Ansicht als PDF exportieren': 'Export this view as PDF',
+  'Suchtext löschen': 'Clear search',
+  'Sortierung': 'Sort order',
+  'Auswählen': 'Select',
+  'Filter{0}': 'Filter{0}',
+  'Filter {0} entfernen': 'Remove filter {0}',
+  '{0} von {1}': '{0} of {1}',
+  'Kein genauer Treffer. Meintest du vielleicht:': 'No exact match. Did you mean:',
+  'Kein Titel passt': 'No title matches',
+  'Mit dieser Suche und diesen Filtern gibt es hier keinen Treffer.': 'Nothing here matches this search and these filters.',
+  'Suche und Filter zurücksetzen': 'Reset search and filters',
+  'Schon ein Konto?': 'Already have an account?',
+  'Melde dich unter „Mehr“ an, dann lädt die App deine Sammlung.': 'Sign in under “More” and the app will load your collection.',
+  'Zur Anmeldung': 'Go to sign-in',
+  'TMDB verbinden': 'Connect TMDB',
+  'Titel, Poster und Besetzung kommen von TMDB. Dafür brauchst du einen kostenlosen Zugang.': 'Titles, posters and cast come from TMDB. You need a free account for that.',
+  'Schon ein Backup?': 'Already have a backup?',
+  'Lies es unter „Mehr“ ein, dann ist deine Sammlung wieder da.': 'Import it under “More” and your collection is back.',
+  'Zu den Backups': 'Go to backups',
+  'Das ist nur eine Vorschau. Hier ist keine Verbindung zu TMDB möglich. Öffne die App über ihre eigene Webadresse.': 'This is only a preview. It cannot connect to TMDB. Open the app at its own web address.',
+  'Auf': 'On',
+  'anmelden und in den Kontoeinstellungen „API“ öffnen.': 'sign in and open “API” in your account settings.',
+  'Den „API Read Access Token“ kopieren.': 'Copy the “API Read Access Token”.',
+  'Hier einfügen. Er bleibt in diesem Browser und geht nur an TMDB.': 'Paste it here. It stays in this browser and is only sent to TMDB.',
+  'Verbinden': 'Connect',
+  'Suche': 'Search',
+  'Alles': 'All',
+  'Film oder Serie': 'Film or series',
+  'Bei TMDB suchen': 'Search TMDB',
+  'Gib mindestens zwei Buchstaben ein.': 'Type at least two letters.',
+  'Suche läuft …': 'Searching …',
+  'Erneut suchen': 'Search again',
+  'Weitere Treffer laden': 'Load more results',
+  'Keine Treffer': 'No results',
+  'Prüfe die Schreibweise oder versuche den Originaltitel.': 'Check the spelling or try the original title.',
+  'Hinweis zu {0}': 'About {0}',
+  'noch keins': 'none yet',
+  'Backup': 'Backup',
+  'Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.': 'The free database plan has no backups of its own. Save one yourself from time to time.',
+  'Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.': 'Your collection exists only in this browser. DuckDuckGo’s Fire Button can delete it. Mark this page as “Fireproof” in the browser menu and save backups regularly.',
+  'Metadaten': 'Metadata',
+  'Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.': 'Choose which details exist, on which lists they appear and what you can filter by.',
+  'Design': 'Design',
+  'Gilt nur für dieses Gerät.': 'Applies to this device only.',
+  'Weitere Titel': 'Other titles',
+  'Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.': 'You have edited these titles, but they are neither in your collection nor on your wishlist.',
+  'Verbunden.': 'Connected.',
+  'Token entfernen': 'Remove token',
+  'Bewertungen:': 'Ratings:',
+  ', Lizenz': ', licence',
+  'Mehr': 'More',
+  'Letztes Backup: {0}. Änderungen seitdem: {1}.': 'Last backup: {0}. Changes since then: {1}.',
+  'Backup sichern': 'Save backup',
+  'Als Text kopieren': 'Copy as text',
+  'Metadaten anpassen': 'Customise metadata',
+  'Backup oder Liste einlesen': 'Import backup or list',
+  'TMDB-Zugang': 'TMDB access',
+  'Datenquelle': 'Data source',
+  'Filmdaten und Bilder:': 'Film data and images:',
+  '{0} Titel im Backup gefunden.': 'Found {0} title in the backup.|Found {0} titles in the backup.',
+  'Beim Zusammenführen gilt bei doppelten Titeln der neuere Stand. Beim Ersetzen wird deine jetzige Sammlung ({0}) gelöscht.': 'Merging keeps the newer version of duplicate titles. Replacing deletes your current collection ({0}).',
+  'Zusammenführen': 'Merge',
+  'Sammlung ersetzen': 'Replace collection',
+  'Abbrechen': 'Cancel',
+  'Datei': 'File',
+  'Oder Text einfügen': 'Or paste text',
+  'Text prüfen': 'Check text',
+  'Keine': 'None',
+  'Alle': 'All',
+  '{0} ausgewählt': '{0} selected',
+  'Ändern': 'Edit',
+  'Ja': 'Yes',
+  'Nein': 'No',
+  ' Beim Preis kannst du mehrere Stufen wählen.': ' For prices you can choose several ranges.',
+  'Egal': 'Any',
+  'Filter': 'Filter',
+  'Angezeigt wird nur, worauf alles zutrifft.{0}': 'Only titles that match everything are shown.{0}',
+  '{0} Titel anzeigen': 'Show {0} title|Show {0} titles',
+  'Zurücksetzen': 'Reset',
+  'In die Sammlung': 'Move to collection',
+  'Lassen': 'Keep',
+  '{0} Titel ändern': 'Edit {0} title|Edit {0} titles',
+  'Änderungen speichern': 'Save changes',
+  'Zurück': 'Back',
+  '{0} Titel geändert.': '{0} title changed.|{0} titles changed.',
+  'Rückgängig': 'Undo',
+  'Änderung zurückgenommen.': 'Change undone.',
+  'Jahr': 'Year',
+  'Geschätzter Preis': 'Estimated price',
+  'Staffeln': 'Seasons',
+  'Bewertungen im Netz': 'Ratings online',
+  'Genre': 'Genre',
+  'Idee': 'Created by',
+  'Regie oder Idee': 'Director or creator',
+  'Regie': 'Director',
+  'Laufzeit': 'Runtime',
+  'Barcode': 'Barcode',
+  '{0} von {1} Staffeln': '{0} of {1} seasons',
+  'Notiz: {0}': 'Note: {0}',
+  '{0} Minuten': '{0} minutes',
+  'Barcode {0}': 'Barcode {0}',
+  'Keine Ausgabe': 'No release',
+  'mehr als 30 €': 'over €30',
+  'keine Ausgabe bekannt': 'no known release',
+  '{0} bei {1} suchen': 'Search for {0} on {1}',
+  '{0} suchen bei': 'Search for {0} on',
+  'Noch keine Schätzung. Du kannst selbst eine Stufe wählen.': 'No estimate yet. You can choose a range yourself.',
+  'Von dir festgelegt.': 'Set by you.',
+  ', Stand {0}': ', as of {0}',
+  'Grobe Schätzung für neue oder gebrauchte Exemplare{0}.': 'Rough estimate for new or used copies{0}.',
+  'Die Knöpfe suchen den Titel in diesem Format beim jeweiligen Marktplatz. {0}': 'The buttons search each marketplace for this title in this format. {0}',
+  'Eine eigene Angabe bleibt': 'One price you set yourself stays',
+  '{0} eigene Angaben bleiben': '{0} prices you set yourself stay',
+  '{0} unverändert.': '{0} unchanged.',
+  'Für diesen Titel': 'this title',
+  'Für diese {0} Titel': 'these {0} titles',
+  '{0} fehlt noch eine Angabe. Du kannst sie auf der Titelseite selbst wählen:': 'No price yet for {0}. You can choose one on the title page:',
+  '{0} Titel auf der Wunschliste haben jetzt eine Preisschätzung.': '{0} title on the wishlist now has a price estimate.|{0} titles on the wishlist now have a price estimate.',
+  'Zur Wunschliste': 'Go to wishlist',
+  'OMDb ist gerade nicht erreichbar.': 'OMDb cannot be reached right now.',
+  'OMDb meldet einen Fehler ({0}).': 'OMDb reports an error ({0}).',
+  'Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.': 'OMDb’s daily limit has been reached. The app will continue automatically later.',
+  'OMDb lehnt den Schlüssel ab. Hast du den Link in der E-Mail von OMDb schon angetippt?': 'OMDb rejects the key. Have you tapped the link in the email from OMDb yet?',
+  'OMDb meldet einen Fehler{0}.': 'OMDb reports an error{0}.',
+  '{0} Stimmen bei IMDb,': '{0} votes on IMDb,',
+  '{0}Stand {1}, über OMDb. RT ist Rotten Tomatoes, MC ist Metacritic.': '{0}As of {1}, via OMDb. RT is Rotten Tomatoes, MC is Metacritic.',
+  'OMDb liefert die Bewertungen von IMDb, Rotten Tomatoes und Metacritic. Neue Titel werden gleich abgefragt, danach alle 30 Tage, Neuerscheinungen jede Woche. Der Schlüssel bleibt in diesem Browser und geht nur an OMDb.': 'OMDb provides the ratings from IMDb, Rotten Tomatoes and Metacritic. New titles are looked up right away, then every 30 days, recent releases every week. The key stays in this browser and is only sent to OMDb.',
+  'Trage deinen kostenlosen Schlüssel von': 'Enter your free key from',
+  'ein.': 'here.',
+  'OMDb-Schlüssel': 'OMDb key',
+  'Keine Bewertung': 'No rating',
+  'Unter den Postern zeigen': 'Show below posters',
+  'Schlüssel entfernen': 'Remove key',
+  ' Weitere werden geladen.': ' Loading more.',
+  '{0} von {1} Titeln sind aktuell.{2}': '{0} of {1} titles are up to date.{2}',
+  'Alle Titel sind aktuell.': 'All titles are up to date.',
+  'Erneut versuchen': 'Try again',
+  'Suche „{0}“': 'Search “{0}”',
+  '{0} Titel': '{0} title|{0} titles',
+  'Filter: {0}': 'Filter: {0}',
+  'Sortierung: {0}': 'Sorted by: {0}',
+  'Stand: {0}': 'As of: {0}',
+  'Art': 'Type',
+  'Angaben': 'Details',
+  'Wertung': 'Rating',
+  'Filmregal. Filmdaten und Bilder: TMDB': 'Filmregal. Film data and images: TMDB',
+  'Seite {0} von {1}': 'Page {0} of {1}',
+  'Die PDF konnte nicht erstellt werden. Versuche es mit einem engeren Filter oder als Liste.': 'The PDF could not be created. Try a narrower filter or the list version.',
+  'Poster werden geladen: {0} von {1}': 'Loading posters: {0} of {1}',
+  'PDF wird erstellt …': 'Creating PDF …',
+  'Seite': 'page',
+  'Seiten': 'pages',
+  '{0} Poster ließen sich nicht laden. Dort steht der Titel.': '{0} poster could not be loaded. The title is shown instead.|{0} posters could not be loaded. Their titles are shown instead.',
+  'Fertig: {0} {1}, {2} MB.': 'Done: {0} {1}, {2} MB.',
+  'PDF sichern': 'Save PDF',
+  'Schließen': 'Close',
+  'Welche Angaben sollen neben dem Titel stehen?': 'Which details should appear next to the title?',
+  'PDF erstellen': 'Create PDF',
+  ', Filter: {0}': ', filter: {0}',
+  ', ohne Filter': ', no filter',
+  'Exportiert wird, was gerade angezeigt wird: {0} Titel{1}. Sortierung: {2}.': 'This exports what is currently shown: {0} title{1}. Sorted by: {2}.|This exports what is currently shown: {0} titles{1}. Sorted by: {2}.',
+  'Als Liste': 'As list',
+  'Mit Postern': 'With posters',
+  'Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.': 'No titles are shown right now. Change the filter and try again.',
+  'Als PDF exportieren': 'Export as PDF',
+  'PDF wird heruntergeladen.': 'Downloading PDF.',
+  'nach oben': 'move up',
+  'nach unten': 'move down',
+  'Kein Titel verwendet diese Angabe.': 'No title uses this detail.',
+  '„{0}“ löschen?': 'Delete “{0}”?',
+  'Löschen': 'Delete',
+  'Behalten': 'Keep',
+  'Name der Klasse': 'Name of the class',
+  'Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.': 'The symbol is always at the top next to “Collection”. The order here applies to filters, bulk editing and PDF.',
+  'Anzeigen': 'Show',
+  '{0} anzeigen bei': 'Show {0} on',
+  'Anzeigen bei': 'Show on',
+  'Danach filtern können': 'Allow filtering',
+  'Name des Eintrags': 'Name of the entry',
+  '{0} löschen': 'Delete {0}',
+  '{0} anzeigen': 'Show {0}',
+  'Einträge': 'Entries',
+  'Neuer Eintrag für {0}': 'New entry for {0}',
+  'Neuer Eintrag': 'New entry',
+  'Hinzufügen': 'Add',
+  'Klasse löschen': 'Delete class',
+  'Unter „Anzeigen bei“ legst du fest, auf welchen Listen eine Angabe vorkommt. Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.': '“Show on” controls which lists a detail appears on. Hidden details stay saved and return as soon as you show them again. Use the arrows to change the order, which also applies to the film and series pages.',
+  'Eigene Klasse anlegen': 'Create your own class',
+  'Name': 'Name',
+  'Zum Beispiel Regal': 'For example Shelf',
+  'Mehrere Einträge zur Auswahl': 'Several entries to choose from',
+  'Einfach Ja oder Nein': 'Simple yes or no',
+  'Klasse anlegen': 'Create class',
+  '„{0}“ gibt es schon.': '“{0}” already exists.',
+  'Der Name darf nicht leer sein.': 'The name cannot be empty.',
+  '{0} von 5 Sternen': '{0} of 5 stars',
+  'Fertig': 'Done',
+  'Deine Bewertung': 'Your rating',
+  'Zum Beispiel Regalplatz oder verliehen an': 'For example shelf position or who borrowed it',
+  'Erschienen': 'Released',
+  'Reihe': 'Film series',
+  'Besetzung': 'Cast',
+  'Bewertungen': 'Ratings',
+  'Wird geladen …': 'Loading …',
+  'Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.': 'Neither in your collection nor on your wishlist. You can find this title under “More”.',
+  'Folge': 'episode',
+  'Folgen': 'episodes',
+  'in der Sammlung': 'in the collection',
+  'Noch nicht erschienen': 'Not released yet',
+  'die Serie': 'the series',
+  'den Film': 'the film',
+  'Titel mit Bewertung und Notiz entfernen?': 'Remove this title with its rating and note?',
+  'Entfernen': 'Remove',
+  'Aus der Sammlung entfernen': 'Remove from collection',
+  'Über {0}': 'About {0}',
+  'Deine Sammlung ist noch leer.': 'Your collection is still empty.',
+  'Backup gesichert.': 'Backup saved.',
+  'Backup wird heruntergeladen.': 'Downloading backup.',
+  'Backup kopiert. Füge es zum Beispiel in eine Notiz ein.': 'Backup copied. Paste it into a note, for example.',
+  'Kopieren wurde blockiert. Nutze „Backup sichern“.': 'Copying was blocked. Use “Save backup”.',
+  'Das ist kein lesbares Backup. Wähle die Datei „filmregal-backup-….json“ oder füge den ganzen Text ein.': 'This is not a readable backup. Choose the file “filmregal-backup-….json” or paste the full text.',
+  'In dieser Liste sind keine Titel.': 'This list contains no titles.',
+  'Deine Wunschliste ist leer. Importiere zuerst die Titel.': 'Your wishlist is empty. Import the titles first.',
+  'In dieser Datei sind keine Preise.': 'This file contains no prices.',
+  'In diesem Backup sind keine Titel.': 'This backup contains no titles.',
+  'Sammlung ersetzt: {0} Titel.': 'Collection replaced: {0} title.|Collection replaced: {0} titles.',
+  '{0} Titel übernommen.': '{0} title imported.|{0} titles imported.',
+  'Die Datenbank ist gerade nicht erreichbar. Deine Änderungen bleiben auf diesem Gerät und werden später abgeglichen.': 'The database cannot be reached right now. Your changes stay on this device and will sync later.',
+  'Fehler {0}': 'Error {0}',
+  'Nicht angemeldet.': 'Not signed in.',
+  'Deine Anmeldung ist abgelaufen. Melde dich unter „Mehr“ wieder an.': 'Your session has expired. Sign in again under “More”.',
+  'Die Datenbank ist noch nicht eingerichtet. Führe zuerst „datenbank.sql“ im SQL Editor aus.': 'The database is not set up yet. Run “datenbank.sql” in the SQL Editor first.',
+  'E-Mail-Adresse oder Passwort stimmt nicht.': 'Email address or password is incorrect.',
+  'Zu viele Versuche. Warte ein paar Minuten.': 'Too many attempts. Wait a few minutes.',
+  'noch nie': 'never',
+  ', noch {0} Änderungen': ', {0} change left|, {0} changes left',
+  'Abgleich läuft{0} …': 'Syncing{0} …',
+  '{0} Änderungen warten noch.': '{0} change is still waiting.|{0} changes are still waiting.',
+  'Letzter Abgleich: {0}.{1}': 'Last sync: {0}.{1}',
+  'Konto verbinden': 'Connect account',
+  'Auf diesem Gerät sind {0} Titel gespeichert. Was soll mit ihnen passieren?': 'There is {0} title on this device. What should happen to it?|There are {0} titles on this device. What should happen to them?',
+  'Mit dem Konto zusammenführen': 'Merge with the account',
+  'Vom Gerät löschen, Konto laden': 'Delete from device, load account',
+  'Konto': 'Account',
+  'Angemeldet als {0}. Deine Sammlung wird automatisch mit der Datenbank abgeglichen.': 'Signed in as {0}. Your collection syncs with the database automatically.',
+  'Jetzt abgleichen': 'Sync now',
+  'Abmelden': 'Sign out',
+  'Melde dich an, damit deine Sammlung in der Datenbank liegt und auf allen Geräten gleich ist.': 'Sign in to keep your collection in the database and identical on all devices.',
+  'E-Mail-Adresse': 'Email address',
+  'Passwort': 'Password',
+  'Speichern fehlgeschlagen.': 'Saving failed.',
+  '{0} warten auf deine Auswahl.': '{0} is waiting for your choice.|{0} are waiting for your choice.',
+  'Listen-Import': 'List import',
+  '{0} von {1} Titeln gesucht.{2}': 'Looked up {0} of {1} titles.{2}',
+  'Import öffnen': 'Open import',
+  'Lass die App geöffnet und den Bildschirm an. Nach einer Unterbrechung geht es an derselben Stelle weiter.': 'Keep the app open and the screen on. After an interruption it continues where it left off.',
+  'Genres und Besetzung werden geladen, noch {0} Titel. Du kannst schon weitermachen.': 'Loading genres and cast, {0} title left. You can carry on already.|Loading genres and cast, {0} titles left. You can carry on already.',
+  'Weiter importieren': 'Continue import',
+  '{0} von {1} gesucht: {2} übernommen, {3} doppelt, {4} unklar, {5} übersprungen.': 'Looked up {0} of {1}: {2} added, {3} duplicate, {4} unclear, {5} skipped.',
+  'Keine Liste geladen': 'No list loaded',
+  'Lies unter „Mehr“ eine Liste ein.': 'Import a list under “More”.',
+  'Zu „Mehr“': 'Go to “More”',
+  'Verbinde zuerst TMDB unter „Mehr“.': 'Connect TMDB under “More” first.',
+  'Offen lassen': 'Leave open',
+  '{0} Titel gefunden': 'Found {0} title|Found {0} titles',
+  'Die App sucht jeden Titel bei TMDB und übernimmt eindeutige Treffer. Bei unklaren Titeln fragt sie dich danach. Vorhandene Einträge bleiben erhalten, und was du schon besitzt, kommt nicht auf die Wunschliste.': 'The app looks up every title on TMDB and adds clear matches. It asks you about unclear ones afterwards. Existing entries stay, and titles you already own are not added to the wishlist.',
+  'Übernehmen in': 'Add to',
+  'Format für alle Titel': 'Format for all titles',
+  'Import starten': 'Start import',
+  'Vermutlich von {0}.': 'Probably from {0}.',
+  '{0}Welcher Film ist es?': '{0}Which film is it?',
+  'Noch {0} zu klären': '{0} left to clarify',
+  'Selbst suchen': 'Search yourself',
+  'Anderen Titel suchen': 'Search for another title',
+  'Suchen': 'Search',
+  'Überspringen': 'Skip',
+  'auf deiner Wunschliste': 'on your wishlist',
+  'in deiner Sammlung': 'in your collection',
+  'Übersprungen': 'Skipped',
+  'Noch einmal zuordnen': 'Assign again',
+  'Import abgeschlossen': 'Import finished',
+  '{0} Titel sind neu {1}. Sichere jetzt ein Backup.': '{0} title is new {1}. Save a backup now.|{0} titles are new {1}. Save a backup now.',
+  'Liste schließen': 'Close list',
+  'Keine Treffer. Suche mit dem Originaltitel oder überspringe den Eintrag.': 'No results. Search with the original title or skip this entry.',
+  '{0} {1} übernehmen': 'Add {0} {1}',
+  'Übernehmen': 'Add',
+  'Gib zuerst einen Namen ein.': 'Enter a name first.',
+  '„{0}“ angelegt.': '“{0}” created.',
+  '„{0}“ ist jetzt überall ausgeblendet.': '“{0}” is now hidden everywhere.',
+  'Das Design ließ sich nicht dauerhaft speichern.': 'The design could not be saved permanently.',
+  '„{0}“ entfernt.': '“{0}” removed.',
+  '„{0}“ ist in deiner Sammlung.': '“{0}” is in your collection.',
+  '„{0}“ steht auf der Wunschliste.': '“{0}” is on your wishlist.',
+  'Füge zuerst den Token ein.': 'Paste the token first.',
+  'Der Token enthält ungültige Zeichen. Kopiere ihn erneut von TMDB.': 'The token contains invalid characters. Copy it from TMDB again.',
+  'Wird geprüft …': 'Checking …',
+  'Mit TMDB verbunden.': 'Connected to TMDB.',
+  'Gib E-Mail-Adresse und Passwort ein.': 'Enter your email address and password.',
+  'Wird angemeldet …': 'Signing in …',
+  'Abgemeldet. Die Titel bleiben auf diesem Gerät.': 'Signed out. Your titles stay on this device.',
+  'Das sieht nicht nach einem OMDb-Schlüssel aus.': 'This does not look like an OMDb key.',
+  'OMDb verbunden.': 'OMDb connected.',
+  'Schlüssel entfernt. Geladene Bewertungen bleiben.': 'Key removed. Ratings already loaded stay.',
+  'Token entfernt.': 'Token removed.',
+  '„{0}“ hast du schon eingetragen.': 'You have already added “{0}”.',
+  '„{0}“ übernommen.': '“{0}” added.',
+  'Speicher nicht verfügbar': 'Storage not available',
+  'Dieser Browser erlaubt der Seite nicht, Daten zu speichern. Öffne sie in einem normalen Tab statt in einem privaten oder Fire Tab.': 'This browser does not let the page save data. Open it in a normal tab instead of a private or Fire Tab.',
+  '1 Staffel': '1 season',
+  'gesehen': 'watched',
+  'Film suchen': 'Find a film',
+  'Serie suchen': 'Find a series',
+  'Titel suchen': 'Find a title',
+  'Die Angabe verschwindet bei einem Titel.': 'It will be removed from one title.',
+  'Die Angabe verschwindet bei {0} Titeln.': 'It will be removed from {0} titles.',
+  'unter 0,1': 'less than 0.1',
+  'Bereiche': 'Sections',
+  'Titeldetails': 'Title details',
+  'Mehrfachauswahl': 'Bulk selection',
+  'Zum Seitenanfang': 'Back to top',
+  'Mehrere Titel ändern': 'Edit several titles',
+  '1–5 €': '€1–5',
+  '6–10 €': '€6–10',
+  '11–15 €': '€11–15',
+  '16–20 €': '€16–20',
+  '21–30 €': '€21–30',
+  'Angaben von TMDB werden ergänzt, noch {0} Titel.': 'Adding details from TMDB, {0} title left.|Adding details from TMDB, {0} titles left.',
+  'Die Sprache ließ sich nicht dauerhaft speichern.': 'The language could not be saved permanently.'
+}};
+let LANG = 'de'; try { if (WORDS[localStorage.getItem('sprache')]) LANG = localStorage.getItem('sprache'); } catch {}
+const EN = LANG === 'en', LOCALE = {de:'de-DE', en:'en-GB'}[LANG], COMMA = EN ? '.' : ',';
+function T(text, ...args) {
+  let t = WORDS[LANG]?.[text] ?? text;
+  if (LANG !== 'de' && t.includes('|')) t = t.split('|')[+args[0] === 1 ? 0 : 1];
+  return args.length ? t.replace(/\{(\d)\}/g, (_, i) => args[i]) : t;
+}
+// Angaben von TMDB liegen je Titel auf Deutsch und Englisch vor
+const nameOf = it => (EN && it.en?.title) || it.title;
+const tmdbText = (it, k) => EN && it.en?.[k]?.length ? it.en[k] : it[k];
+const seasonName = s => EN ? s.name.replace(/^Staffel (?=\d+$)/, 'Season ').replace(/^Extras$/, 'Specials') : s.name;
+document.documentElement.lang = LANG;
+if (LANG !== 'de') document.querySelectorAll('nav, nav a, body > [aria-label]').forEach(e => {
+  if (e.ariaLabel) e.setAttribute('aria-label', T(e.getAttribute('aria-label')));
+  if (e.matches('a')) e.lastChild.data = T(e.lastChild.data.trim());
+});
 // Zugang zur Datenbank. Beide Angaben sind öffentlich, geschützt wird über die Anmeldung.
 const CLOUD = {url:'https://nomqqvgddoyvogjbfsrk.supabase.co', key:'sb_publishable_x5m2zNI1rm946zWoXfSZyw_ImOHnBaw'};
 const $ = (s, r = document) => r.querySelector(s);
@@ -333,15 +734,15 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 /* ---------- Metadaten ----------
    Jede Klasse ist entweder eine Liste von Einträgen (list) oder Ja/Nein (bool).
    on: sichtbar und auswählbar, filter: im Filter angeboten, lists: auf welchen Listen. Ausblenden löscht nie Werte. */
-const LISTS = [['movie', 'Filme'], ['tv', 'Serien'], ['wish', 'Wunschliste']];
+const LISTS = [['movie', T('Filme')], ['tv', T('Serien')], ['wish', T('Wunschliste')]];
 // Format und Digitalisiert beschreiben die eigene Ausgabe, auf der Wunschliste gibt es sie nicht
 const listsFor = id => LISTS.map(l => l[0]).filter(l => l !== 'wish' || !['format', 'ripped'].includes(id));
 const cleanLists = (id, v) => { const all = listsFor(id), l = Array.isArray(v) ? all.filter(x => v.includes(x)) : all; return l.length ? l : all; };
 const BASE = [
-  {id:'ripped', name:'Digitalisiert', type:'bool', on:true, filter:true},
-  {id:'format', name:'Format', type:'list', on:true, filter:false, options:[['dvd', 'DVD'], ['blu', 'Blu-ray'], ['uhd', '4K'], ['dig', 'Digital']].map(([id, name]) => ({id, name, on:true}))},
-  {id:'seen', name:'Gesehen', type:'bool', on:true, filter:true},
-  {id:'rating', name:'Bewertung', type:'fixed', on:true}, {id:'note', name:'Notiz', type:'fixed', on:true}];
+  {id:'ripped', name:T('Digitalisiert'), type:'bool', on:true, filter:true},
+  {id:'format', name:T('Format'), type:'list', on:true, filter:false, options:[['dvd', 'DVD'], ['blu', 'Blu-ray'], ['uhd', '4K'], ['dig', T('Digital')]].map(([id, name]) => ({id, name, on:true}))},
+  {id:'seen', name:T('Gesehen'), type:'bool', on:true, filter:true},
+  {id:'rating', name:T('Bewertung'), type:'fixed', on:true}, {id:'note', name:T('Notiz'), type:'fixed', on:true}];
 const cleanName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
 function cleanFields(raw) {
   const list = Array.isArray(raw) ? raw.filter(f => f && typeof f.id === 'string') : [], seenIds = new Set();
@@ -416,7 +817,7 @@ const ICONS = {
   own:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h4v13H4zM8 7.5h4v10H8zM13.6 7.8l3.5-1.2 3.5 9.9-3.5 1.2zM2.5 20.5h19"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM1 2h2v1h-2zM4 2h3v1h-3zM1 3h2v1h-2zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h2v1h-2zM1 4h2v1h-2zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h3v1h-3zM1 5h2v1h-2zM4 5h1v1h-1zM6 5h1v1h-1zM9 5h2v1h-2zM1 6h2v1h-2zM4 6h1v1h-1zM6 6h1v1h-1zM9 6h3v1h-3zM1 7h2v1h-2zM4 7h1v1h-1zM6 7h1v1h-1zM10 7h2v1h-2zM1 8h2v1h-2zM4 8h3v1h-3zM10 8h2v1h-2zM0 10h12v1h-12zM0 11h12v1h-12z"/></svg>',
   wish:'<svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.2-8.5 11.2-8.5 11.2z"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h3v1h-3zM8 1h3v1h-3zM0 2h5v1h-5zM7 2h5v1h-5zM0 3h12v1h-12zM0 4h12v1h-12zM0 5h12v1h-12zM1 6h10v1h-10zM2 7h8v1h-8zM3 8h6v1h-6zM4 9h4v1h-4zM5 10h2v1h-2z"/></svg>',
   ripped:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M7 20v-7h10v7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 0h11v1h-11zM0 1h1v1h-1zM3 1h1v1h-1zM7 1h2v1h-2zM10 1h2v1h-2zM0 2h1v1h-1zM3 2h1v1h-1zM7 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM7 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h6v1h-6zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h4v1h-4zM9 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM0 11h12v1h-12z"/></svg>'};
-const SEEN = ['Nicht gesehen', 'Teilweise gesehen', 'Gesehen'];
+const SEEN = [T('Nicht gesehen'), T('Teilweise gesehen'), T('Gesehen')];
 const seenState = it => it.seen ? 2 : it.type === 'tv' && (it.seasons || []).some(x => x.seen) ? 1 : 0;
 
 /* ---------- Speicher ----------
@@ -485,7 +886,7 @@ function toast(msg, undoLabel) {
 }
 async function persist(job) {
   try { await job(); return true; }
-  catch (e) { toast('Speichern fehlgeschlagen. Erstelle unter „Mehr“ ein Backup und lade die Seite neu.'); return false; }
+  catch (e) { toast(T('Speichern fehlgeschlagen. Erstelle unter „Mehr“ ein Backup und lade die Seite neu.')); return false; }
 }
 function countChange() { changes++; Storage.set('changes', changes).catch(() => {}); }
 async function save(it, counts = true) {
@@ -507,15 +908,15 @@ function keyOf(tk) {
 }
 async function diagnose(e) {
   await new Promise(ok => setTimeout(ok, 50));
-  if (isPreview() || cspBlock) return 'Diese Ansicht blockiert Verbindungen zu TMDB. Dein Token ist nicht das Problem. Öffne die App über ihre eigene Webadresse, zum Beispiel bei GitHub Pages.';
-  if (!navigator.onLine) return 'Das Gerät meldet keine Internetverbindung.';
+  if (isPreview() || cspBlock) return T('Diese Ansicht blockiert Verbindungen zu TMDB. Dein Token ist nicht das Problem. Öffne die App über ihre eigene Webadresse, zum Beispiel bei GitHub Pages.');
+  if (!navigator.onLine) return T('Das Gerät meldet keine Internetverbindung.');
   let reach = true;
   try { await fetch('https://api.themoviedb.org/3/configuration', {mode:'no-cors'}); } catch { reach = false; }
-  return (reach ? 'TMDB antwortet, aber der Browser gibt die Antwort nicht frei.' : 'Der Browser kommt nicht zu api.themoviedb.org durch. Möglich sind ein Werbeblocker, ein VPN oder ein DNS-Filter.')
-    + ` Technische Angabe: ${e.name}, ${e.message}, ${location.host}.`;
+  return (reach ? T('TMDB antwortet, aber der Browser gibt die Antwort nicht frei.') : T('Der Browser kommt nicht zu api.themoviedb.org durch. Möglich sind ein Werbeblocker, ein VPN oder ein DNS-Filter.'))
+    + ` ${T('Technische Angabe: {0}, {1}, {2}.', e.name, e.message, location.host)}`;
 }
 async function api(path, params = {}, tk = token, tries = 0) {
-  if (!tk) throw new Error('Es ist noch kein TMDB-Zugang eingetragen. Das geht unter „Mehr“.');
+  if (!tk) throw new Error(T('Es ist noch kein TMDB-Zugang eingetragen. Das geht unter „Mehr“.'));
   const u = new URL('https://api.themoviedb.org/3' + path);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   const simple = keyOf(tk), viaKey = new URL(u);
@@ -534,10 +935,10 @@ async function api(path, params = {}, tk = token, tries = 0) {
     await new Promise(ok => setTimeout(ok, 1000 * Math.min(10, (+r.headers.get('retry-after') || 1) + tries)));
     return api(path, params, tk, tries + 1);
   }
-  if (r.status === 401) throw new Error('TMDB lehnt den Token ab. Kopiere den „API Read Access Token“ erneut und trage ihn unter „Mehr“ ein.');
-  if (r.status === 404) throw Object.assign(new Error('TMDB kennt diesen Titel nicht mehr.'), {gone:true});
-  if (r.status === 429) throw new Error('Zu viele Anfragen an TMDB. Warte kurz und versuche es erneut.');
-  if (!r.ok) throw new Error(`TMDB meldet einen Fehler (${r.status}). Versuche es später erneut.`);
+  if (r.status === 401) throw new Error(T('TMDB lehnt den Token ab. Kopiere den „API Read Access Token“ erneut und trage ihn unter „Mehr“ ein.'));
+  if (r.status === 404) throw Object.assign(new Error(T('TMDB kennt diesen Titel nicht mehr.')), {gone:true});
+  if (r.status === 429) throw new Error(T('Zu viele Anfragen an TMDB. Warte kurz und versuche es erneut.'));
+  if (!r.ok) throw new Error(`${T('TMDB meldet einen Fehler ({0}). Versuche es später erneut.', r.status)}`);
   return r.json();
 }
 const DESIGNS = [['', 'Standard'], ['16bit', '16-Bit'], ['brutal', 'Brutalismus'], ['bauhaus', 'Bauhaus']];
@@ -547,12 +948,12 @@ const poster = (p, w) => p ? `https://image.tmdb.org/t/p/w${design() === '16bit'
 
 function fromResult(r, type) {
   const date = r.release_date || r.first_air_date || '';
-  return {type, id:r.id, title:r.title || r.name || 'Ohne Titel', date, poster:r.poster_path || '',
+  return {type, id:r.id, title:r.title || r.name || T('Ohne Titel'), date, poster:r.poster_path || '',
     overview:r.overview || '', genres:[], cast:[], by:[], runtime:0, seasons:null, meta:0,
-    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', price:null, ext:null, barcodes:[], series:'', alt:[], metaV:0, added:0, updated:0};
+    own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', price:null, ext:null, barcodes:[], series:'', alt:[], en:null, metaV:0, added:0, updated:0};
 }
 // Stand der geladenen Angaben. Ältere Einträge werden im Hintergrund ergänzt.
-const META = 2;
+const META = 3;
 const needsMeta = i => i.metaV !== META;
 async function fetchMeta(type, id) {
   const [d, en] = await Promise.all([api(`/${type}/${id}`, {append_to_response:'credits', language:'de-DE'}), api(`/${type}/${id}`, {append_to_response:'alternative_titles', language:'en-US'})]);
@@ -568,7 +969,8 @@ async function fetchMeta(type, id) {
     genres:(d.genres || []).map(g => g.name),
     cast:(d.credits?.cast || []).slice(0, 8).map(c => c.name),
     by:type === 'movie' ? crew.filter(c => c.job === 'Director').map(c => c.name) : (d.created_by || []).map(c => c.name),
-    runtime:d.runtime || 0, series, alt, metaV:META,
+    runtime:d.runtime || 0, series, alt,
+    en:{title:en.title || en.name || '', overview:en.overview || '', genres:(en.genres || []).map(g => g.name), series:en.belongs_to_collection?.name || ''}, metaV:META,
     seasons:type === 'tv' ? (d.seasons || []).map(s => ({n:s.season_number, name:s.name || `Staffel ${s.season_number}`, eps:s.episode_count || 0, date:s.air_date || '', own:false, seen:false})) : null,
     meta:Date.now()};
 }
@@ -628,31 +1030,31 @@ async function touch(it) {
 const year = it => (it.date || '').slice(0, 4);
 function caseHtml(it, w = 342) {
   const n = seenState(it), b = isOn('seen', listOf(it)) && inShelf(it) ? `<span class="eyes s${n}">${EYES[n]}<span class="sr">${SEEN[n]}</span></span>` : '';
-  return `<span class="case"><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
+  return `<span class="case"><span class="cover">${esc(nameOf(it))}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
 }
 // Raster oder Liste, gilt für alle drei Bereiche auf diesem Gerät
 let layout = ''; try { if (localStorage.getItem('ansicht') === 'liste') layout = 'liste'; } catch {}
 const LAYOUT_ICONS = {
   liste:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h4v4h-4zM3.5 10h4v4h-4zM3.5 15.5h4v4h-4zM11 6.5h9.5M11 12h9.5M11 17.5h9.5"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1h3v1h-3zM4 1h8v1h-8zM0 2h3v1h-3zM4 2h8v1h-8zM0 5h3v1h-3zM4 5h8v1h-8zM0 6h3v1h-3zM4 6h8v1h-8zM0 9h3v1h-3zM4 9h8v1h-8zM0 10h3v1h-3zM4 10h8v1h-8z"/></svg>',
   raster:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h4v1h-4zM7 1h4v1h-4zM1 2h4v1h-4zM7 2h4v1h-4zM1 3h4v1h-4zM7 3h4v1h-4zM1 4h4v1h-4zM7 4h4v1h-4zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h4v1h-4zM7 9h4v1h-4zM1 10h4v1h-4zM7 10h4v1h-4z"/></svg>'};
-const layoutButton = () => { const l = layout ? ['raster', 'Als Raster anzeigen'] : ['liste', 'Als Liste anzeigen']; return `<button class="btn ico" data-act="layout" title="${l[1]}" aria-label="${l[1]}">${LAYOUT_ICONS[l[0]]}</button>`; };
+const layoutButton = () => { const l = layout ? ['raster', T('Als Raster anzeigen')] : ['liste', T('Als Liste anzeigen')]; return `<button class="btn ico" data-act="layout" title="${l[1]}" aria-label="${l[1]}">${LAYOUT_ICONS[l[0]]}</button>`; };
 function tile(it) {
   let info = year(it);
-  if (!it.own) info = [it.type === 'tv' ? 'Serie' : 'Film', info].filter(Boolean).join(', ');
+  if (!it.own) info = [it.type === 'tv' ? T('Serie') : T('Film'), info].filter(Boolean).join(', ');
   else {
     if (it.type === 'tv' && it.seasons) {
       const r = regular(it), n = r.filter(s => s.seen).length;
-      if (isOn('seen', it.type) && n && n < r.length) info = `${n} von ${r.length} gesehen`;
-      else if (r.length) info = r.length === 1 ? '1 Staffel' : `${r.length} Staffeln`;
+      if (isOn('seen', it.type) && n && n < r.length) info = `${T('{0} von {1} gesehen', n, r.length)}`;
+      else if (r.length) info = r.length === 1 ? T('1 Staffel') : `${T('{0} Staffeln', r.length)}`;
     }
     info = [info, ...formatList(it.type).filter(f => it.formats.includes(f.id)).map(f => f.name)].map(esc).filter(Boolean).join(', ');
   }
   const pick = selecting ? ` role="checkbox" aria-checked="${selecting.has(key(it))}"` : '';
-  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it, layout ? 154 : 342)}<span class="info"><span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}${extLine(it)}</span></a></li>`;
+  return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it, layout ? 154 : 342)}<span class="info"><span class="name">${esc(nameOf(it))}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}${extLine(it)}</span></a></li>`;
 }
 // Alle gesetzten Filter müssen zutreffen
 const filterGroups = m => [...(m === 'wish' && pool('wish').some(i => i.price) ? priceGroups() : []), ...rowsFor(fields.filter(f => showsOn(f, m) && f.filter))];
-const priceGroups = () => MEDIA.map(([k, l]) => ({title:`Preis ${l}`, any:true, rows:[...[1, 2, 3, 4, 5, 6, 0].map(b => [`price:${k}${b}`, BANDS[b]]), [`price:${k}x`, 'Ohne Angabe']], pre:l + ' '}));
+const priceGroups = () => MEDIA.map(([k, l]) => ({title:`${T('Preis {0}', l)}`, any:true, rows:[...[1, 2, 3, 4, 5, 6, 0].map(b => [`price:${k}${b}`, BANDS[b]]), [`price:${k}x`, T('Ohne Angabe')]], pre:l + ' '}));
 // Je Medium genügt eine der gewählten Preisstufen, sonst muss alles zutreffen
 function passes(it, on) {
   const any = {};
@@ -665,13 +1067,13 @@ function passes(it, on) {
 }
 function activeFilters(m) {
   const names = new Map(filterGroups(m).flatMap(g => g.rows.map(([k, l]) => [k, (g.pre || '') + l])));
-  if (m === 'wish') names.set('type:movie', 'Filme').set('type:tv', 'Serien');
-  return Object.entries(filters[m].on).filter(([k, v]) => v && names.has(k)).map(([k, v]) => ({k, yes:v === 'ja', label:(v === 'ja' ? '' : 'Nicht: ') + names.get(k)}));
+  if (m === 'wish') names.set('type:movie', T('Filme')).set('type:tv', T('Serien'));
+  return Object.entries(filters[m].on).filter(([k, v]) => v && names.has(k)).map(([k, v]) => ({k, yes:v === 'ja', label:(v === 'ja' ? '' : T('Nicht: ')) + names.get(k)}));
 }
 const sorts = () => Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating', mode()) : k === 'price' ? mode() === 'wish' : ['imdb', 'rt', 'mc'].includes(k) ? pool(mode()).some(i => (i.ext?.[k] ?? null) !== null) : true);
 const yearSort = dir => (a, b) => !year(a) - !year(b) || dir * year(a).localeCompare(year(b));
-const SORT = {title:['Titel A–Z', () => 0], yearNew:['Jahr, neueste zuerst', yearSort(-1)], yearOld:['Jahr, älteste zuerst', yearSort(1)], added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], rating:['Beste Bewertung', (a, b) => b.rating - a.rating], price:['Preis, günstigste zuerst', (a, b) => cheapest(a) - cheapest(b)], ...Object.fromEntries(['imdb', 'rt', 'mc'].map((k, i) => [k, [['Beste bei IMDb', 'Beste bei Rotten Tomatoes', 'Beste bei Metacritic'][i], (a, b) => (b.ext?.[k] ?? -1) - (a.ext?.[k] ?? -1)]]))};
-const byTitle = (a, b) => a.title.localeCompare(b.title, 'de', {numeric:true});
+const SORT = {title:[T('Titel A–Z'), () => 0], yearNew:[T('Jahr, neueste zuerst'), yearSort(-1)], yearOld:[T('Jahr, älteste zuerst'), yearSort(1)], added:[T('Zuletzt hinzugefügt'), (a, b) => b.added - a.added], rating:[T('Beste Bewertung'), (a, b) => b.rating - a.rating], price:[T('Preis, günstigste zuerst'), (a, b) => cheapest(a) - cheapest(b)], ...Object.fromEntries(['imdb', 'rt', 'mc'].map((k, i) => [k, [[T('Beste bei IMDb'), T('Beste bei Rotten Tomatoes'), T('Beste bei Metacritic')][i], (a, b) => (b.ext?.[k] ?? -1) - (a.ext?.[k] ?? -1)]]))};
+const byTitle = (a, b) => nameOf(a).localeCompare(nameOf(b), LANG, {numeric:true});
 const mode = () => ({serien:'tv', wunschliste:'wish'})[view] || 'movie';
 const pool = m => [...items.values()].filter(i => m === 'wish' ? i.wish : i.own && i.type === m);
 const loose = () => [...items.values()].filter(i => !i.own && !i.wish).sort(byTitle);
@@ -679,17 +1081,17 @@ const options = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${
 
 function renderShelf() {
   if (!sorts().some(([k]) => k === filters[mode()].sort)) filters[mode()].sort = 'title';
-  const type = mode(), f = filters[type], all = pool(type), label = {movie:'Filme', tv:'Serien', wish:'Wunschliste'}[type];
+  const type = mode(), f = filters[type], all = pool(type), label = {movie:T('Filme'), tv:T('Serien'), wish:T('Wunschliste')}[type];
   if (!all.length) {
-    $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>Hier steht noch nichts</h2><p>Suche einen Titel und tippe auf „${type === 'wish' ? 'Wunschliste' : 'Sammlung'}“.</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:'Film', tv:'Serie', wish:'Titel'}[type]} suchen</button></a></div>` : setupHtml()}`;
+    $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>${T('Hier steht noch nichts')}</h2><p>${T('Suche einen Titel und tippe auf „{0}“.', type === 'wish' ? T('Wunschliste') : T('Sammlung'))}</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:T('Film suchen'), tv:T('Serie suchen'), wish:T('Titel suchen')}[type]}</button></a></div>` : setupHtml()}`;
     return;
   }
-  $('#main').innerHTML = `<div class="top"><div class="headline"><h1>${label}</h1><span class="count" id="count"></span></div><div class="tools">${layoutButton()}<button class="btn" data-act="pdf" aria-label="Diese Ansicht als PDF exportieren">PDF</button></div></div>
-  ${Sync.on && Sync.info.owner && !Sync.session && !Sync.info.out ? '<div class="note"><p>Der Abgleich pausiert. Melde dich wieder an.</p><a href="#mehr"><button class="btn" tabindex="-1">Anmelden</button></a></div>' : ''}
-  ${changes >= (Sync.session ? 100 : 10) ? `<div class="note"><p>${changes} Änderungen seit dem letzten Backup.</p><button class="btn" data-act="export">Sichern</button></div>` : ''}
-  <div class="sbox"><input type="search" id="fq" placeholder="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" aria-label="${type === 'wish' ? 'Auf der Wunschliste suchen' : 'In der Sammlung suchen'}" value="${esc(f.q)}" autocomplete="off"><button type="button" data-act="clearq" aria-label="Suchtext löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
+  $('#main').innerHTML = `<div class="top"><div class="headline"><h1>${label}</h1><span class="count" id="count"></span></div><div class="tools">${layoutButton()}<button class="btn" data-act="pdf" aria-label="${T('Diese Ansicht als PDF exportieren')}">PDF</button></div></div>
+  ${Sync.on && Sync.info.owner && !Sync.session && !Sync.info.out ? `<div class="note"><p>${T('Der Abgleich pausiert. Melde dich wieder an.')}</p><a href="#mehr"><button class="btn" tabindex="-1">${T('Anmelden')}</button></a></div>` : ''}
+  ${changes >= (Sync.session ? 100 : 10) ? `<div class="note"><p>${T('{0} Änderungen seit dem letzten Backup.', changes)}</p><button class="btn" data-act="export">${T('Sichern')}</button></div>` : ''}
+  <div class="sbox"><input type="search" id="fq" placeholder="${type === 'wish' ? T('Auf der Wunschliste suchen') : T('In der Sammlung suchen')}" aria-label="${type === 'wish' ? T('Auf der Wunschliste suchen') : T('In der Sammlung suchen')}" value="${esc(f.q)}" autocomplete="off"><button type="button" data-act="clearq" aria-label="${T('Suchtext löschen')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
   <div class="chips" id="fchips"></div>
-  <div class="selects"><select data-f="sort" aria-label="Sortierung">${options(sorts().map(([k, v]) => [k, v[0]]), f.sort)}</select><button class="btn" data-act="select">Auswählen</button></div>
+  <div class="selects"><select data-f="sort" aria-label="${T('Sortierung')}">${options(sorts().map(([k, v]) => [k, v[0]]), f.sort)}</select><button class="btn" data-act="select">${T('Auswählen')}</button></div>
   <div id="list"></div>`;
   renderList();
 }
@@ -702,7 +1104,7 @@ function searchText(it) {
   const sig = [it.updated, it.meta, it.metaV, it.title].join('|'); let x = indexed.get(it);
   if (!x || x.sig !== sig) {
     const own = Object.entries(it.custom || {}).flatMap(([k, v]) => Array.isArray(v) ? v.map(o => field(k)?.options?.find(y => y.id === o)?.name) : []);
-    x = {sig, parts:[forSearch(it.title), forSearch([it.series, ...(it.alt || [])].join(' / ')), forSearch([year(it), it.note, ...own, ...(it.barcodes || []), ...it.cast, ...it.by].join(' / '))]};
+    x = {sig, parts:[forSearch(nameOf(it)), forSearch([it.title, it.series, ...(it.alt || [])].join(' / ')), forSearch([year(it), it.note, ...own, ...(it.barcodes || []), ...it.cast, ...it.by].join(' / '))]};
     x.words = [...new Set((x.parts[0] + x.parts[1] + forSearch([...it.cast, ...it.by].join(' '))).split(' ').filter(w => w.length > 3))]; indexed.set(it, x);
   }
   return x;
@@ -739,10 +1141,10 @@ function searchFuzzy(it, words) {
 }
 let shown = [], similarOnly = false;
 function drawChips(on) {
-  const m = mode(), el = $('#fchips'), typ = m === 'wish' ? [['type:movie', 'Filme'], ['type:tv', 'Serien']] : [];
+  const m = mode(), el = $('#fchips'), typ = m === 'wish' ? [['type:movie', T('Filme')], ['type:tv', T('Serien')]] : [];
   const rest = on.filter(x => !x.k.startsWith('type:'));
   el.hidden = !typ.length && !filterGroups(m).length;
-  el.innerHTML = `${filterGroups(m).length ? `<button class="chip" data-act="filter" aria-haspopup="dialog">Filter${rest.length ? ` (${rest.length})` : ''}</button>` : ''}${typ.map(([k, l]) => `<button class="chip" data-act="ftype" data-k="${k}" aria-pressed="${filters[m].on[k] === 'ja'}">${l}</button>`).join('')}${rest.map(x => `<button class="chip" data-act="fdrop" data-k="${x.k}" aria-pressed="true" aria-label="Filter ${esc(x.label)} entfernen">${esc(x.label)} <span aria-hidden="true">✕</span></button>`).join('')}`;
+  el.innerHTML = `${filterGroups(m).length ? `<button class="chip" data-act="filter" aria-haspopup="dialog">${T('Filter{0}', rest.length ? ` (${rest.length})` : '')}</button>` : ''}${typ.map(([k, l]) => `<button class="chip" data-act="ftype" data-k="${k}" aria-pressed="${filters[m].on[k] === 'ja'}">${l}</button>`).join('')}${rest.map(x => `<button class="chip" data-act="fdrop" data-k="${x.k}" aria-pressed="true" aria-label="${T('Filter {0} entfernen', esc(x.label))}">${esc(x.label)} <span aria-hidden="true">✕</span></button>`).join('')}`;
 }
 function renderList() {
   const on = activeFilters(mode()); drawChips(on);
@@ -754,44 +1156,44 @@ function renderList() {
   if (similarOnly) list = some.filter(i => searchFuzzy(i, words));
   list.sort((a, b) => rank.get(a) - rank.get(b) || SORT[f.sort][1](a, b) || byTitle(a, b));
   shown = list.map(key); if (selecting) drawSelection();
-  $('#count').textContent = list.length === all.length ? all.length : `${list.length} von ${all.length}`;
-  $('#list').innerHTML = list.length ? `${similarOnly ? '<p class="muted">Kein genauer Treffer. Meintest du vielleicht:</p>' : ''}<ul class="grid${layout ? ' list' : ''}">${list.map(tile).join('')}</ul>`
-    : `<div class="empty"><h2>Kein Titel passt</h2><p>Mit dieser Suche und diesen Filtern gibt es hier keinen Treffer.</p><button class="btn" data-act="reset">Suche und Filter zurücksetzen</button></div>`;
+  $('#count').textContent = list.length === all.length ? all.length : `${T('{0} von {1}', list.length, all.length)}`;
+  $('#list').innerHTML = list.length ? `${similarOnly ? `<p class="muted">${T('Kein genauer Treffer. Meintest du vielleicht:')}</p>` : ''}<ul class="grid${layout ? ' list' : ''}">${list.map(tile).join('')}</ul>`
+    : `<div class="empty"><h2>${T('Kein Titel passt')}</h2><p>${T('Mit dieser Suche und diesen Filtern gibt es hier keinen Treffer.')}</p><button class="btn" data-act="reset">${T('Suche und Filter zurücksetzen')}</button></div>`;
   if (words.length && filling) $('#list').insertAdjacentHTML('afterbegin', `<div class="fillinfo">${fillHtml()}</div>`);
 }
 
 function setupHtml() {
-  return `<div class="settings"><section><h2>TMDB verbinden</h2>
-  <p>Titel, Poster und Besetzung kommen von TMDB. Dafür brauchst du einen kostenlosen Zugang.</p>
-  ${tokenForm()}</section>${Sync.on && !Sync.session ? '<section><h2>Schon ein Konto?</h2><p>Melde dich unter „Mehr“ an, dann lädt die App deine Sammlung.</p><a href="#mehr"><button class="btn" tabindex="-1">Zur Anmeldung</button></a></section>' : ''}<section><h2>Schon ein Backup?</h2><p>Lies es unter „Mehr“ ein, dann ist deine Sammlung wieder da.</p><a href="#mehr"><button class="btn" tabindex="-1">Zu den Backups</button></a></section></div>`;
+  return `<div class="settings"><section><h2>${T('TMDB verbinden')}</h2>
+  <p>${T('Titel, Poster und Besetzung kommen von TMDB. Dafür brauchst du einen kostenlosen Zugang.')}</p>
+  ${tokenForm()}</section>${Sync.on && !Sync.session ? `<section><h2>${T('Schon ein Konto?')}</h2><p>${T('Melde dich unter „Mehr“ an, dann lädt die App deine Sammlung.')}</p><a href="#mehr"><button class="btn" tabindex="-1">${T('Zur Anmeldung')}</button></a></section>` : ''}<section><h2>${T('Schon ein Backup?')}</h2><p>${T('Lies es unter „Mehr“ ein, dann ist deine Sammlung wieder da.')}</p><a href="#mehr"><button class="btn" tabindex="-1">${T('Zu den Backups')}</button></a></section></div>`;
 }
 function tokenForm() {
-  return `${isPreview() ? '<div class="note"><p>Das ist nur eine Vorschau. Hier ist keine Verbindung zu TMDB möglich. Öffne die App über ihre eigene Webadresse.</p></div>' : ''}<ol class="steps"><li>Auf <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> anmelden und in den Kontoeinstellungen „API“ öffnen.</li><li>Den „API Read Access Token“ kopieren.</li><li>Hier einfügen. Er bleibt in diesem Browser und geht nur an TMDB.</li></ol>
+  return `${isPreview() ? `<div class="note"><p>${T('Das ist nur eine Vorschau. Hier ist keine Verbindung zu TMDB möglich. Öffne die App über ihre eigene Webadresse.')}</p></div>` : ''}<ol class="steps"><li>${T('Auf')} <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> ${T('anmelden und in den Kontoeinstellungen „API“ öffnen.')}</li><li>${T('Den „API Read Access Token“ kopieren.')}</li><li>${T('Hier einfügen. Er bleibt in diesem Browser und geht nur an TMDB.')}</li></ol>
   <label for="tk">API Read Access Token</label><input type="password" id="tk" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <div class="row"><button class="btn main" data-act="token">Verbinden</button></div><p class="err" id="tkerr" role="alert" hidden></p>`;
+  <div class="row"><button class="btn main" data-act="token">${T('Verbinden')}</button></div><p class="err" id="tkerr" role="alert" hidden></p>`;
 }
 
 function renderSearch() {
-  if (!token) { $('#main').innerHTML = `<div class="top"><h1>Suche</h1></div>${setupHtml()}`; return; }
-  $('#main').innerHTML = `<div class="top"><h1>Suche</h1></div>
-  <div class="sbox"><input type="search" id="sq" placeholder="Film oder Serie" aria-label="Bei TMDB suchen" value="${esc(search.q)}" autocomplete="off" autocorrect="off" enterkeyhint="search"><button type="button" data-act="clearq" aria-label="Suchtext löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
-  <div class="chips">${[['multi', 'Alles'], ['movie', 'Filme'], ['tv', 'Serien']].map(([k, l]) => `<button class="chip" data-act="kind" data-v="${k}" aria-pressed="${search.kind === k}">${l}</button>`).join('')}</div><div id="results" aria-live="polite"></div>`;
+  if (!token) { $('#main').innerHTML = `<div class="top"><h1>${T('Suche')}</h1></div>${setupHtml()}`; return; }
+  $('#main').innerHTML = `<div class="top"><h1>${T('Suche')}</h1></div>
+  <div class="sbox"><input type="search" id="sq" placeholder="${T('Film oder Serie')}" aria-label="${T('Bei TMDB suchen')}" value="${esc(search.q)}" autocomplete="off" autocorrect="off" enterkeyhint="search"><button type="button" data-act="clearq" aria-label="${T('Suchtext löschen')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
+  <div class="chips">${[['multi', T('Alles')], ['movie', T('Filme')], ['tv', T('Serien')]].map(([k, l]) => `<button class="chip" data-act="kind" data-v="${k}" aria-pressed="${search.kind === k}">${l}</button>`).join('')}</div><div id="results" aria-live="polite"></div>`;
   renderResults();
 }
 function renderResults() {
   const el = $('#results'); if (!el) return;
   const s = search;
-  if (s.state === 'idle') return void (el.innerHTML = '<p class="muted">Gib mindestens zwei Buchstaben ein.</p>');
+  if (s.state === 'idle') return void (el.innerHTML = `<p class="muted">${T('Gib mindestens zwei Buchstaben ein.')}</p>`);
   let h = '';
   if (s.list.length) h = `<ul class="results">${s.list.map(r => {
     const it = items.get(key(r)) || r;
-    return `<li><a class="thumb" href="#t/${key(it)}" tabindex="-1" aria-hidden="true">${it.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="" loading="lazy">` : ''}</a><div><a class="t" href="#t/${key(it)}">${esc(it.title)}</a><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span>
-    <div class="row"><button class="btn${it.own ? ' on' : ''}" aria-pressed="${it.own}" data-act="quick" data-k="${key(it)}" data-v="own">Sammlung</button><button class="btn${it.wish ? ' on' : ''}" aria-pressed="${it.wish}" data-act="quick" data-k="${key(it)}" data-v="wish">Wunschliste</button></div></div></li>`;
+    return `<li><a class="thumb" href="#t/${key(it)}" tabindex="-1" aria-hidden="true">${it.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="" loading="lazy">` : ''}</a><div><a class="t" href="#t/${key(it)}">${esc(nameOf(it))}</a><span class="sub">${it.type === 'tv' ? T('Serie') : T('Film')}${year(it) ? ', ' + esc(year(it)) : ''}</span>
+    <div class="row"><button class="btn${it.own ? ' on' : ''}" aria-pressed="${it.own}" data-act="quick" data-k="${key(it)}" data-v="own">${T('Sammlung')}</button><button class="btn${it.wish ? ' on' : ''}" aria-pressed="${it.wish}" data-act="quick" data-k="${key(it)}" data-v="wish">${T('Wunschliste')}</button></div></div></li>`;
   }).join('')}</ul>`;
-  if (s.state === 'loading') h += '<p class="muted">Suche läuft …</p>';
-  else if (s.state === 'error') h += `<p class="err">${esc(s.error)}</p><button class="btn" data-act="retry">Erneut suchen</button>`;
-  else if (s.page < s.pages) h += '<button class="btn" data-act="more">Weitere Treffer laden</button>';
-  else if (!s.list.length) h = '<div class="empty"><h2>Keine Treffer</h2><p>Prüfe die Schreibweise oder versuche den Originaltitel.</p></div>';
+  if (s.state === 'loading') h += `<p class="muted">${T('Suche läuft …')}</p>`;
+  else if (s.state === 'error') h += `<p class="err">${esc(s.error)}</p><button class="btn" data-act="retry">${T('Erneut suchen')}</button>`;
+  else if (s.page < s.pages) h += `<button class="btn" data-act="more">${T('Weitere Treffer laden')}</button>`;
+  else if (!s.list.length) h = `<div class="empty"><h2>${T('Keine Treffer')}</h2><p>${T('Prüfe die Schreibweise oder versuche den Originaltitel.')}</p></div>`;
   el.innerHTML = h;
 }
 async function runSearch(more) {
@@ -800,7 +1202,7 @@ async function runSearch(more) {
   if (q.length < 2) { search.state = 'idle'; return renderResults(); }
   search.state = 'loading'; renderResults();
   try {
-    const d = await api('/search/' + search.kind, {query:q, language:'de-DE', include_adult:'false', page:search.page + 1});
+    const d = await api('/search/' + search.kind, {query:q, language:EN ? 'en-US' : 'de-DE', include_adult:'false', page:search.page + 1});
     if (run !== search.run) return;
     const have = new Set(search.list.map(key));
     (d.results || []).forEach(r => {
@@ -819,31 +1221,32 @@ async function runSearch(more) {
 
 // Überschrift mit „i“. Der Text erscheint beim Antippen, mit der Maus schon beim Zeigen.
 const openInfo = new Set();
-const infoHead = (id, title, text) => `<div class="ihead"><h2>${title}</h2><button class="ibtn" data-act="info" data-v="${id}" aria-expanded="${openInfo.has(id)}" aria-controls="info-${id}" aria-label="Hinweis zu ${title}"><span aria-hidden="true">i</span></button></div><p class="info" id="info-${id}"${openInfo.has(id) ? '' : ' hidden'}>${text}</p>`;
+const infoHead = (id, title, text) => `<div class="ihead"><h2>${title}</h2><button class="ibtn" data-act="info" data-v="${id}" aria-expanded="${openInfo.has(id)}" aria-controls="info-${id}" aria-label="${T('Hinweis zu {0}', title)}"><span aria-hidden="true">i</span></button></div><p class="info" id="info-${id}"${openInfo.has(id) ? '' : ' hidden'}>${text}</p>`;
 function renderMore() {
-  const last = lastBackup ? new Date(lastBackup).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'}) : 'noch keins';
-  $('#main').innerHTML = `<div class="top"><h1>Mehr</h1></div><div class="fillinfo">${fillHtml()}</div><div class="settings">
+  const last = lastBackup ? new Date(lastBackup).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}) : T('noch keins');
+  $('#main').innerHTML = `<div class="top"><h1>${T('Mehr')}</h1></div><div class="fillinfo">${fillHtml()}</div><div class="settings">
   ${Sync.on ? `<section id="sync">${syncHtml()}</section>` : ''}
-  <section>${Sync.on && Sync.info.owner ? infoHead('backup', 'Backup', 'Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.') : '<h2>Backup</h2><p>Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.</p>'}
-  <p class="muted">Letztes Backup: ${esc(last)}. Änderungen seitdem: ${changes}.</p>
-  <div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="copy">Als Text kopieren</button></div></section>
-  <section>${infoHead('metadaten', 'Metadaten', 'Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.')}<div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">Metadaten anpassen</button></a></div></section>
-  <section>${infoHead('design', 'Design', 'Gilt nur für dieses Gerät.')}<div class="designs" role="group" aria-label="Design">${DESIGNS.map(([k, l]) => `<button class="btn${design() === k ? ' main' : ''}" data-act="design" data-v="${k}" aria-pressed="${design() === k}">${l}</button>`).join('')}</div></section>
+  <section>${Sync.on && Sync.info.owner ? infoHead('backup', T('Backup'), T('Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.')) : `<h2>${T('Backup')}</h2><p>${T('Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.')}</p>`}
+  <p class="muted">${T('Letztes Backup: {0}. Änderungen seitdem: {1}.', esc(last), changes)}</p>
+  <div class="row"><button class="btn main" data-act="export">${T('Backup sichern')}</button><button class="btn" data-act="copy">${T('Als Text kopieren')}</button></div></section>
+  <section>${infoHead('metadaten', T('Metadaten'), T('Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.'))}<div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">${T('Metadaten anpassen')}</button></a></div></section>
+  <section><h2>Sprache / Language</h2><div class="designs" role="group" aria-label="Sprache / Language">${[['de', 'Deutsch'], ['en', 'English']].map(([k, l]) => `<button class="btn${LANG === k ? ' main' : ''}" data-act="language" data-v="${k}" lang="${k}" aria-pressed="${LANG === k}">${l}</button>`).join('')}</div></section>
+  <section>${infoHead('design', T('Design'), T('Gilt nur für dieses Gerät.'))}<div class="designs" role="group" aria-label="${T('Design')}">${DESIGNS.map(([k, l]) => `<button class="btn${design() === k ? ' main' : ''}" data-act="design" data-v="${k}" aria-pressed="${design() === k}">${l}</button>`).join('')}</div></section>
   ${queue ? listStatus() : ''}
-  <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
-  ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
+  <section><h2>${T('Backup oder Liste einlesen')}</h2><div id="imp">${importHtml()}</div></section>
+  ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
-  <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? '<p>Bewertungen: <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>, Lizenz <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>' : ''}<p class="muted">Filmregal, Version 1.28</p></section></div>`;
+  <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.29</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
     const n = pendingImport.length;
-    return `<p><strong>${n} Titel im Backup gefunden.</strong></p><p>Beim Zusammenführen gilt bei doppelten Titeln der neuere Stand. Beim Ersetzen wird deine jetzige Sammlung (${items.size}) gelöscht.</p>
-    <div class="row"><button class="btn main" data-act="imerge">Zusammenführen</button><button class="btn danger" data-act="ireplace">Sammlung ersetzen</button><button class="btn" data-act="icancel">Abbrechen</button></div>`;
+    return `<p><strong>${T('{0} Titel im Backup gefunden.', n)}</strong></p><p>${T('Beim Zusammenführen gilt bei doppelten Titeln der neuere Stand. Beim Ersetzen wird deine jetzige Sammlung ({0}) gelöscht.', items.size)}</p>
+    <div class="row"><button class="btn main" data-act="imerge">${T('Zusammenführen')}</button><button class="btn danger" data-act="ireplace">${T('Sammlung ersetzen')}</button><button class="btn" data-act="icancel">${T('Abbrechen')}</button></div>`;
   }
-  return `<label for="file">Datei</label><input type="file" id="file" accept=".json,.txt,application/json,text/plain">
-  <label for="paste">Oder Text einfügen</label><textarea id="paste" spellcheck="false" autocapitalize="off"></textarea><div class="row"><button class="btn" data-act="paste">Text prüfen</button></div><p class="err" id="ierr" role="alert" hidden></p>`;
+  return `<label for="file">${T('Datei')}</label><input type="file" id="file" accept=".json,.txt,application/json,text/plain">
+  <label for="paste">${T('Oder Text einfügen')}</label><textarea id="paste" spellcheck="false" autocapitalize="off"></textarea><div class="row"><button class="btn" data-act="paste">${T('Text prüfen')}</button></div><p class="err" id="ierr" role="alert" hidden></p>`;
 }
 
 /* ---------- Mehrfachauswahl ---------- */
@@ -857,7 +1260,7 @@ function endSelect() {
 }
 function drawSelection() {
   const n = selecting.size, all = shown.length && shown.every(k => selecting.has(k));
-  $('#selbar').innerHTML = `<div><strong aria-live="polite">${n} ausgewählt</strong><div class="row"><button class="btn" data-act="selall">${all ? 'Keine' : 'Alle'}</button><button class="btn" data-act="selend">Abbrechen</button><button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>Ändern</button></div></div>`;
+  $('#selbar').innerHTML = `<div><strong aria-live="polite">${T('{0} ausgewählt', n)}</strong><div class="row"><button class="btn" data-act="selall">${all ? T('Keine') : T('Alle')}</button><button class="btn" data-act="selend">${T('Abbrechen')}</button><button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>${T('Ändern')}</button></div></div>`;
 }
 function toggleTile(a) {
   const k = a.hash.slice(3);
@@ -875,14 +1278,14 @@ function redraw(draw, k, v) {
   $(`#bulk [data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true});
 }
 function sheetRow(act, k, l, cur, none, no = true) {
-  return `<div class="brow" role="group" aria-label="${esc(l)}"><span>${esc(l)}</span>${[['', none], ['ja', 'Ja'], ...(no ? [['nein', 'Nein']] : [])].map(([v, t]) => `<button class="chip" data-act="${act}" data-k="${k}" data-v="${v}" aria-pressed="${(cur || '') === v}">${t}</button>`).join('')}</div>`;
+  return `<div class="brow" role="group" aria-label="${esc(l)}"><span>${esc(l)}</span>${[['', none], ['ja', T('Ja')], ...(no ? [['nein', T('Nein')]] : [])].map(([v, t]) => `<button class="chip" data-act="${act}" data-k="${k}" data-v="${v}" aria-pressed="${(cur || '') === v}">${t}</button>`).join('')}</div>`;
 }
 const anyGroup = (g, vals) => `<div class="grp"><h3>${esc(g.title)}</h3><div class="row" role="group" aria-label="${esc(g.title)}">${g.rows.map(([k, l]) => `<button class="chip" data-act="fany" data-k="${k}" data-v="ja" aria-pressed="${vals[k] === 'ja'}">${esc(l)}</button>`).join('')}</div></div>`;
 const sheetGroups = (groups, act, vals, none) => groups.map(g => g.any ? anyGroup(g, vals) : `<div${g.title ? ' class="grp"' : ''}>${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.rows.map(([k, l]) => sheetRow(act, k, l, vals[k], none)).join('')}</div>`).join('');
 function renderFilter() {
   const m = mode(), groups = filterGroups(m);
-  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">Filter</h2><p class="muted">Angezeigt wird nur, worauf alles zutrifft.${groups.some(g => g.any) ? ' Beim Preis kannst du mehrere Stufen wählen.' : ''}</p><div class="srows">${sheetGroups(groups, 'fset', filters[m].on, 'Egal')}</div>
-    <div class="row"><button class="btn main" data-act="bclose">${shown.length} Titel anzeigen</button><button class="btn" data-act="fclear">Zurücksetzen</button></div></div>`;
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('Filter')}</h2><p class="muted">${T('Angezeigt wird nur, worauf alles zutrifft.{0}', groups.some(g => g.any) ? T(' Beim Preis kannst du mehrere Stufen wählen.') : '')}</p><div class="srows">${sheetGroups(groups, 'fset', filters[m].on, T('Egal'))}</div>
+    <div class="row"><button class="btn main" data-act="bclose">${T('{0} Titel anzeigen', shown.length)}</button><button class="btn" data-act="fclear">${T('Zurücksetzen')}</button></div></div>`;
 }
 function bulkGroups() {
   // Wandern Titel in die Sammlung, gelten die Angaben ihrer neuen Liste
@@ -891,9 +1294,9 @@ function bulkGroups() {
 }
 function renderBulk() {
   const wish = mode() === 'wish', n = selecting.size, some = Object.values(bulk).some(Boolean);
-  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${n} Titel ändern</h2>
-    <div class="srows">${wish ? sheetRow('bset', 'own', 'In die Sammlung', bulk.own, 'Lassen', false) : ''}${sheetGroups(bulkGroups(), 'bset', bulk, 'Lassen')}</div>
-    <div class="row"><button class="btn main" data-act="bapply"${some ? '' : ' disabled'}>Änderungen speichern</button><button class="btn" data-act="bclose">Zurück</button></div></div>`;
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('{0} Titel ändern', n)}</h2>
+    <div class="srows">${wish ? sheetRow('bset', 'own', T('In die Sammlung'), bulk.own, T('Lassen'), false) : ''}${sheetGroups(bulkGroups(), 'bset', bulk, T('Lassen'))}</div>
+    <div class="row"><button class="btn main" data-act="bapply"${some ? '' : ' disabled'}>${T('Änderungen speichern')}</button><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
 }
 async function applyBulk() {
   const list = [...selecting].map(k => items.get(k)).filter(Boolean), old = structuredClone(list), rows = bulkGroups().flatMap(g => g.rows.map(x => x[0])).filter(k => bulk[k]);
@@ -908,7 +1311,7 @@ async function applyBulk() {
   changes += next.length; Storage.set('changes', changes).catch(() => {});
   undo = old; endSelect();
   const y = scrollY; renderView(); scrollTo(0, y);
-  toast(`${next.length} Titel geändert.`, 'Rückgängig');
+  toast(`${T('{0} Titel geändert.', next.length)}`, T('Rückgängig'));
 }
 async function undoBulk() {
   const list = undo; undo = null; $('#toast').hidden = true;
@@ -917,7 +1320,7 @@ async function undoBulk() {
   const back = list.filter(it => items.has(key(it))).map(it => ({...it, updated:Date.now()}));
   if (!await persist(() => Storage.putMany(back))) return;
   back.forEach(it => items.set(key(it), it)); countChange();
-  const y = scrollY; renderView(); scrollTo(0, y); toast('Änderung zurückgenommen.');
+  const y = scrollY; renderView(); scrollTo(0, y); toast(T('Änderung zurückgenommen.'));
 }
 
 /* ---------- PDF-Export ----------
@@ -985,7 +1388,7 @@ class PdfFile {
     const obj = (n, head, body) => { offs[n] = pos; put(`${n} 0 obj\n${head}\n`); if (body) { put('stream\n'); put(body); put('\nendstream\n'); } put('endobj\n'); };
     const nImg = this.images.length, img = i => 6 + i, pg = i => 6 + nImg + i * 2, total = 6 + nImg + this.pages.length * 2;
     put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
-    obj(1, '<< /Type /Catalog /Pages 2 0 R /Lang (de-DE) >>');
+    obj(1, `<< /Type /Catalog /Pages 2 0 R /Lang (${LOCALE}) >>`);
     obj(2, `<< /Type /Pages /Count ${this.pages.length} /Kids [${this.pages.map((_, i) => pg(i) + ' 0 R').join(' ')}] >>`);
     obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
     obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
@@ -1004,9 +1407,9 @@ class PdfFile {
 // Auswählbare Angaben der Liste: [Schlüssel, Name, Vorgabe]. Ausgeblendete Metadaten fehlen hier.
 function pdfFields() {
   const m = mode(), own = m !== 'wish';
-  return [['year', 'Jahr', true], !own && ['kind', 'Film oder Serie', true], !own && ['price', 'Geschätzter Preis', true], m === 'tv' && ['seasons', 'Staffeln', true],
+  return [['year', T('Jahr'), true], !own && ['kind', T('Film oder Serie'), true], !own && ['price', T('Geschätzter Preis'), true], m === 'tv' && ['seasons', T('Staffeln'), true],
     ...fields.filter(f => showsOn(f, m) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note']),
-    pool(m).some(i => i.ext) && ['ext', 'Bewertungen im Netz', false], ['genres', 'Genre', false], ['by', m === 'tv' ? 'Idee' : m === 'wish' ? 'Regie oder Idee' : 'Regie', false], m !== 'tv' && ['runtime', 'Laufzeit', false], ['barcodes', 'Barcode', false]].filter(Boolean);
+    pool(m).some(i => i.ext) && ['ext', T('Bewertungen im Netz'), false], ['genres', T('Genre'), false], ['by', m === 'tv' ? T('Idee') : m === 'wish' ? T('Regie oder Idee') : T('Regie'), false], m !== 'tv' && ['runtime', T('Laufzeit'), false], ['barcodes', T('Barcode'), false]].filter(Boolean);
 }
 let pdfPick = {};
 const pdfHas = k => { const f = pdfFields().find(x => x[0] === k); return !!f && (pdfPick[k] ?? f[2]); };
@@ -1014,26 +1417,26 @@ function pdfDetails(it) {
   const out = [];
   if (pdfHas('seasons') && it.own && it.seasons) {
     const all = regular(it).length, n = regular(it).filter(s => s.own).length;
-    if (all) out.push(n === all ? (all === 1 ? '1 Staffel' : `${all} Staffeln`) : `${n} von ${all} Staffeln`);
+    if (all) out.push(n === all ? (all === 1 ? T('1 Staffel') : `${T('{0} Staffeln', all)}`) : `${T('{0} von {1} Staffeln', n, all)}`);
   }
   if (pdfHas('price') && it.wish) out.push(...priceText(it));
   fields.filter(f => f.on && pdfHas(f.id)).forEach(f => {
     if (f.id === 'format') { if (it.own) active(f).forEach(o => { if (it.formats.includes(o.id)) out.push(o.name); }); }
     else if (f.id === 'ripped') { if (it.own && it.ripped) out.push(f.name); }
-    else if (f.id === 'note') { if (it.note.trim()) out.push(`Notiz: ${it.note.trim().replace(/\s+/g, ' ')}`); }
+    else if (f.id === 'note') { if (it.note.trim()) out.push(`${T('Notiz: {0}', it.note.trim().replace(/\s+/g, ' '))}`); }
     else if (f.type === 'bool') { if (hasValue(it, f.id)) out.push(f.name); }
     else if (f.type === 'list') { const l = active(f).filter(o => hasValue(it, f.id + ':' + o.id)).map(o => o.name); if (l.length) out.push(`${f.name}: ${l.join(', ')}`); }
   });
   if (pdfHas('ext') && it.ext) EXT.forEach(([k, l, , f]) => { if (it.ext[k] !== null) out.push(`${l} ${f(it.ext[k])}`); });
-  if (pdfHas('genres') && it.genres.length) out.push(it.genres.join(', '));
-  if (pdfHas('by') && it.by.length) out.push(`${it.type === 'tv' ? 'Idee' : 'Regie'}: ${it.by.join(', ')}`);
-  if (pdfHas('runtime') && it.runtime) out.push(`${it.runtime} Minuten`);
-  if (pdfHas('barcodes') && it.barcodes?.length) out.push(`Barcode ${it.barcodes.join(', ')}`);
+  if (pdfHas('genres') && it.genres.length) out.push(tmdbText(it, 'genres').join(', '));
+  if (pdfHas('by') && it.by.length) out.push(`${it.type === 'tv' ? T('Idee') : T('Regie')}: ${it.by.join(', ')}`);
+  if (pdfHas('runtime') && it.runtime) out.push(`${T('{0} Minuten', it.runtime)}`);
+  if (pdfHas('barcodes') && it.barcodes?.length) out.push(`${T('Barcode {0}', it.barcodes.join(', '))}`);
   return out.join(', ');
 }
 /* ---------- Geschätzte Preise ----------
    Nur für die Wunschliste, je Medium eine Stufe. own: von Hand festgelegt, bleibt beim Einlesen erhalten. */
-const BANDS = ['Keine Ausgabe', '1–5 €', '6–10 €', '11–15 €', '16–20 €', '21–30 €', 'mehr als 30 €'];
+const BANDS = [T('Keine Ausgabe'), T('1–5 €'), T('6–10 €'), T('11–15 €'), T('16–20 €'), T('21–30 €'), T('mehr als 30 €')];
 const MEDIA = [['dvd', 'DVD'], ['blu', 'Blu-ray']];
 const band = v => Number.isInteger(v) && v >= 0 && v < BANDS.length ? v : null;
 function cleanPrice(p) {
@@ -1041,7 +1444,7 @@ function cleanPrice(p) {
   const dvd = band(p.dvd), blu = band(p.blu);
   return dvd === null && blu === null ? null : {dvd, blu, date:/^\d{4}-\d\d-\d\d$/.test(p.date) ? p.date : '', own:p.own === true};
 }
-const priceText = (it, short) => it.price ? MEDIA.filter(([k]) => it.price[k] !== null && (!short || it.price[k] > 0)).map(([k, l]) => `${l} ${it.price[k] ? BANDS[it.price[k]] : 'keine Ausgabe bekannt'}`) : [];
+const priceText = (it, short) => it.price ? MEDIA.filter(([k]) => it.price[k] !== null && (!short || it.price[k] > 0)).map(([k, l]) => `${l} ${it.price[k] ? BANDS[it.price[k]] : T('keine Ausgabe bekannt')}`) : [];
 const cheapest = it => Math.min(99, ...MEDIA.map(([k]) => it.price?.[k] || 99));
 // Suche bei Marktplätzen. Nur Links, die App fragt dort selbst nichts ab.
 const SHOPS = [
@@ -1051,10 +1454,10 @@ const SHOPS = [
   ['Amazon', q => 'https://www.amazon.de/s?i=dvd&k=' + encodeURIComponent(q)]];
 // Satzzeichen stören die Suche, ein einzelnes Minus würde bei eBay sogar Wörter ausschließen
 const shopQuery = (it, medium) => `${it.title.replace(/[^\p{L}\p{N}'’&.-]+/gu, ' ').replace(/(^| )[-.&]+(?= |$)/g, ' ').replace(/\s+/g, ' ').trim()} ${medium}`;
-const shopLinks = (it, medium) => `<div class="shops" role="group" aria-label="${medium} suchen bei">${SHOPS.map(([n, url]) => `<a class="btn" href="${esc(url(shopQuery(it, medium)))}" target="_blank" rel="noopener noreferrer" aria-label="${medium} bei ${n} suchen">${n}</a>`).join('')}</div>`;
+const shopLinks = (it, medium) => `<div class="shops" role="group" aria-label="${T('{0} suchen bei', medium)}">${SHOPS.map(([n, url]) => `<a class="btn" href="${esc(url(shopQuery(it, medium)))}" target="_blank" rel="noopener noreferrer" aria-label="${T('{0} bei {1} suchen', medium, n)}">${n}</a>`).join('')}</div>`;
 function priceSection(it) {
   const p = it.price;
-  return `<div class="sec">${infoHead('preis', 'Geschätzter Preis', `Die Knöpfe suchen den Titel in diesem Format beim jeweiligen Marktplatz. ${!p ? 'Noch keine Schätzung. Du kannst selbst eine Stufe wählen.' : p.own ? 'Von dir festgelegt.' : `Grobe Schätzung für neue oder gebrauchte Exemplare${p.date ? `, Stand ${new Date(p.date + 'T12:00').toLocaleDateString('de-DE')}` : ''}.`}`)}<div class="prices">${MEDIA.map(([k, l]) => `<label>${l}<select data-price="${k}">${options([['', 'Ohne Angabe'], ...BANDS.map((b, i) => [String(i), b])], p && p[k] !== null ? String(p[k]) : '')}</select></label>${shopLinks(it, l)}`).join('')}</div></div>`;
+  return `<div class="sec">${infoHead('preis', T('Geschätzter Preis'), `${T('Die Knöpfe suchen den Titel in diesem Format beim jeweiligen Marktplatz. {0}', !p ? T('Noch keine Schätzung. Du kannst selbst eine Stufe wählen.') : p.own ? T('Von dir festgelegt.') : `${T('Grobe Schätzung für neue oder gebrauchte Exemplare{0}.', p.date ? `${T(', Stand {0}', new Date(p.date + 'T12:00').toLocaleDateString(LOCALE))}` : '')}`)}`)}<div class="prices">${MEDIA.map(([k, l]) => `<label>${l}<select data-price="${k}">${options([['', T('Ohne Angabe')], ...BANDS.map((b, i) => [String(i), b])], p && p[k] !== null ? String(p[k]) : '')}</select></label>${shopLinks(it, l)}`).join('')}</div></div>`;
 }
 async function applyPrices(raw, date) {
   const text = v => typeof v === 'string' ? v : '', list = raw.filter(e => e && text(e.title) && cleanPrice(e)), wish = pool('wish'), pairs = [];
@@ -1078,13 +1481,13 @@ async function applyPrices(raw, date) {
   if (changed.length && !await persist(() => Storage.putMany(changed))) return true;
   changed.forEach(it => items.set(key(it), it)); if (changed.length) countChange();
   const none = pool('wish').filter(i => !i.price).sort(byTitle);
-  $('#imp').innerHTML = `<p><strong>${changed.length} Titel auf der Wunschliste haben jetzt eine Preisschätzung.</strong>${kept ? ` ${kept === 1 ? 'Eine eigene Angabe bleibt' : `${kept} eigene Angaben bleiben`} unverändert.` : ''}</p>${none.length ? `<p>${none.length === 1 ? 'Für diesen Titel' : `Für diese ${none.length} Titel`} fehlt noch eine Angabe. Du kannst sie auf der Titelseite selbst wählen:</p><ul>${none.map(i => `<li><a href="#t/${key(i)}">${esc(i.title)}</a></li>`).join('')}</ul>` : ''}<div class="row"><a href="#wunschliste"><button class="btn main" tabindex="-1">Zur Wunschliste</button></a></div>`;
+  $('#imp').innerHTML = `<p><strong>${T('{0} Titel auf der Wunschliste haben jetzt eine Preisschätzung.', changed.length)}</strong>${kept ? ` ${T('{0} unverändert.', kept === 1 ? T('Eine eigene Angabe bleibt') : `${T('{0} eigene Angaben bleiben', kept)}`)}` : ''}</p>${none.length ? `<p>${T('{0} fehlt noch eine Angabe. Du kannst sie auf der Titelseite selbst wählen:', none.length === 1 ? T('Für diesen Titel') : `${T('Für diese {0} Titel', none.length)}`)}</p><ul>${none.map(i => `<li><a href="#t/${key(i)}">${esc(nameOf(i))}</a></li>`).join('')}</ul>` : ''}<div class="row"><a href="#wunschliste"><button class="btn main" tabindex="-1">${T('Zur Wunschliste')}</button></a></div>`;
   return true;
 }
 /* ---------- Bewertungen anderer Seiten ----------
    OMDb liefert IMDb, Rotten Tomatoes und Metacritic. Die IMDb-Nummer kommt von TMDB.
    Kostenlos sind 1000 Abfragen am Tag, deshalb werden Werte gespeichert und nur selten erneuert. */
-const EXT = [['imdb', 'IMDb', 'IMDb', v => v.toFixed(1).replace('.', ',')], ['rt', 'Rotten Tomatoes', 'Tomatoes', v => `${v}\u00a0%`], ['mc', 'Metacritic', 'Metacritic', v => String(v)]];
+const EXT = [['imdb', 'IMDb', 'IMDb', v => v.toFixed(1).replace('.', COMMA)], ['rt', 'Rotten Tomatoes', 'Tomatoes', v => EN ? `${v}%` : `${v}\u00a0%`], ['mc', 'Metacritic', 'Metacritic', v => String(v)]];
 let omdb = {key:'', show:'', pause:0}, extRun = false, extError = '', extTimer = 0;
 const saveOmdb = () => persist(() => Storage.set('omdb', omdb));
 const extAt = it => it.ext?.at || 0;
@@ -1102,14 +1505,14 @@ const extList = () => [...items.values()].filter(extDue).sort((a, b) => extAt(a)
 async function askOmdb(id, k = omdb.key) {
   let r, d;
   try { r = await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(k)}&i=${id}`); }
-  catch { throw new Error(navigator.onLine ? 'OMDb ist gerade nicht erreichbar.' : 'Das Gerät meldet keine Internetverbindung.'); }
-  try { d = await r.json(); } catch { throw new Error(`OMDb meldet einen Fehler (${r.status}).`); }
+  catch { throw new Error(navigator.onLine ? T('OMDb ist gerade nicht erreichbar.') : T('Das Gerät meldet keine Internetverbindung.')); }
+  try { d = await r.json(); } catch { throw new Error(`${T('OMDb meldet einen Fehler ({0}).', r.status)}`); }
   if (d.Response === 'True') return d;
   const m = String(d.Error || '');
-  if (/limit/i.test(m)) throw Object.assign(new Error('Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.'), {limit:true});
-  if (/key/i.test(m) || r.status === 401) throw Object.assign(new Error('OMDb lehnt den Schlüssel ab. Hast du den Link in der E-Mail von OMDb schon angetippt?'), {key:true});
+  if (/limit/i.test(m)) throw Object.assign(new Error(T('Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.')), {limit:true});
+  if (/key/i.test(m) || r.status === 401) throw Object.assign(new Error(T('OMDb lehnt den Schlüssel ab. Hast du den Link in der E-Mail von OMDb schon angetippt?')), {key:true});
   if (/not found|incorrect/i.test(m)) return {};
-  throw new Error(`OMDb meldet einen Fehler${m ? `: ${m}` : ''}.`);
+  throw new Error(`${T('OMDb meldet einen Fehler{0}.', m ? `: ${m}` : '')}`);
 }
 async function loadExt(it) {
   let id = it.ext?.id || '';
@@ -1148,24 +1551,24 @@ function extHtml(it) {
     return k === 'imdb' && x.id ? `<a href="https://www.imdb.com/title/${x.id}/" target="_blank" rel="noopener noreferrer">${t}</a>` : `<span title="${l}">${t}</span>`;
   }).join('') : '';
 }
-const extFact = it => it.ext && EXT.some(([k]) => it.ext[k] !== null) ? `${it.ext.votes && it.ext.imdb !== null ? `${it.ext.votes.toLocaleString('de-DE')} Stimmen bei IMDb, ` : ''}Stand ${new Date(it.ext.at).toLocaleDateString('de-DE')}, über OMDb. RT ist Rotten Tomatoes, MC ist Metacritic.` : '';
+const extFact = it => it.ext && EXT.some(([k]) => it.ext[k] !== null) ? `${T('{0}Stand {1}, über OMDb. RT ist Rotten Tomatoes, MC ist Metacritic.', it.ext.votes && it.ext.imdb !== null ? `${T('{0} Stimmen bei IMDb,', it.ext.votes.toLocaleString(LOCALE))} ` : '', new Date(it.ext.at).toLocaleDateString(LOCALE))}` : '';
 const extLine = it => { const e = EXT.find(([k]) => k === omdb.show), v = e && it.ext?.[e[0]]; return e && v !== null && v !== undefined ? `<span class="sub price">${e[2]} ${e[3](v)}</span>` : ''; };
 function omdbHtml() {
-  const head = infoHead('omdb', 'Bewertungen im Netz', 'OMDb liefert die Bewertungen von IMDb, Rotten Tomatoes und Metacritic. Neue Titel werden gleich abgefragt, danach alle 30 Tage, Neuerscheinungen jede Woche. Der Schlüssel bleibt in diesem Browser und geht nur an OMDb.');
-  if (!omdb.key) return `${head}<p>Trage deinen kostenlosen Schlüssel von <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">OMDb</a> ein.</p>
-    <label for="ok">OMDb-Schlüssel</label><input type="password" id="ok" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="row"><button class="btn main" data-act="omdbkey">Verbinden</button></div><p class="err" id="okerr" role="alert" hidden></p>`;
-  return `${head}<div id="extstate">${extState()}</div><label for="oshow">Unter den Postern zeigen</label><select id="oshow">${options([['', 'Keine Bewertung'], ...EXT.map(e => [e[0], e[1]])], omdb.show)}</select>
-    <div class="row"><button class="btn danger" data-act="omdboff">Schlüssel entfernen</button></div>`;
+  const head = infoHead('omdb', T('Bewertungen im Netz'), T('OMDb liefert die Bewertungen von IMDb, Rotten Tomatoes und Metacritic. Neue Titel werden gleich abgefragt, danach alle 30 Tage, Neuerscheinungen jede Woche. Der Schlüssel bleibt in diesem Browser und geht nur an OMDb.'));
+  if (!omdb.key) return `${head}<p>${T('Trage deinen kostenlosen Schlüssel von')} <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">OMDb</a> ${T('ein.')}</p>
+    <label for="ok">${T('OMDb-Schlüssel')}</label><input type="password" id="ok" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="row"><button class="btn main" data-act="omdbkey">${T('Verbinden')}</button></div><p class="err" id="okerr" role="alert" hidden></p>`;
+  return `${head}<div id="extstate">${extState()}</div><label for="oshow">${T('Unter den Postern zeigen')}</label><select id="oshow">${options([['', T('Keine Bewertung')], ...EXT.map(e => [e[0], e[1]])], omdb.show)}</select>
+    <div class="row"><button class="btn danger" data-act="omdboff">${T('Schlüssel entfernen')}</button></div>`;
 }
 function extState() {
   const all = [...items.values()].filter(i => i.own || i.wish), rest = all.filter(extDue).length, wait = Date.now() < omdb.pause;
-  return `<p class="muted">${rest ? `${all.length - rest} von ${all.length} Titeln sind aktuell.${extRun ? ' Weitere werden geladen.' : ''}` : 'Alle Titel sind aktuell.'}</p>${!extRun && rest && (extError || wait) ? `<p class="err">${esc(wait ? 'Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.' : extError)}</p><div class="row"><button class="btn" data-act="extgo">Erneut versuchen</button></div>` : ''}`;
+  return `<p class="muted">${rest ? `${T('{0} von {1} Titeln sind aktuell.{2}', all.length - rest, all.length, extRun ? T(' Weitere werden geladen.') : '')}` : T('Alle Titel sind aktuell.')}</p>${!extRun && rest && (extError || wait) ? `<p class="err">${esc(wait ? T('Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.') : extError)}</p><div class="row"><button class="btn" data-act="extgo">${T('Erneut versuchen')}</button></div>` : ''}`;
 }
 function drawExt() { const el = $('#extstate'); if (el) el.innerHTML = extState(); }
 function pdfScope() {
   const m = mode(), f = filters[m], on = activeFilters(m).map(x => x.label);
-  if (f.q.trim()) on.push(`Suche „${f.q.trim()}“`);
-  return {name:{movie:'Filme', tv:'Serien', wish:'Wunschliste'}[m], filter:on.join(', '), sort:SORT[f.sort][0]};
+  if (f.q.trim()) on.push(`${T('Suche „{0}“', f.q.trim())}`);
+  return {name:{movie:T('Filme'), tv:T('Serien'), wish:T('Wunschliste')}[m], filter:on.join(', '), sort:SORT[f.sort][0]};
 }
 async function makePdf(kind) {
   const run = ++pdf.run, list = shown.map(k => items.get(k)).filter(Boolean), scope = pdfScope(), wish = mode() === 'wish', doc = new PdfFile();
@@ -1186,7 +1589,7 @@ async function makePdf(kind) {
     let y;
     const first = () => {
       doc.page(); doc.text(scope.name, M, 58, 22, {bold:true}); y = 76;
-      const info = [`${list.length} Titel`, scope.filter && `Filter: ${scope.filter}`, `Sortierung: ${scope.sort}`, `Stand: ${new Date().toLocaleDateString('de-DE')}`].filter(Boolean).join('   ');
+      const info = [`${T('{0} Titel', list.length)}`, scope.filter && `${T('Filter: {0}', scope.filter)}`, `${T('Sortierung: {0}', scope.sort)}`, `${T('Stand: {0}', new Date().toLocaleDateString(LOCALE))}`].filter(Boolean).join('   ');
       wrapText(info, 9, W - 2 * M).forEach(l => { doc.text(l, M, y, 9, {gray:.35}); y += 12; });
       y += 8;
     };
@@ -1199,43 +1602,43 @@ async function makePdf(kind) {
         if (!c && y + cell > H - 40) { doc.page(); y = M; }
         const x = M + c * (w + gap), pic = pics.get(key(it)), n = pic ? doc.image(key(it), pic) : -1;
         if (n >= 0) doc.draw(n, x, y, w, h);
-        else { doc.rect(x, y, w, h, .9); wrapText(it.title, 9, w - 12, 6, true).forEach((l, j) => doc.text(l, x + 6, y + 18 + j * 11, 9, {bold:true, gray:.3})); }
-        const t = wrapText(it.title, 8, w, 2, true); t.forEach((l, j) => doc.text(l, x, y + h + 10 + j * 9.5, 8, {bold:true}));
-        const sub = [year(it), wish ? (it.type === 'tv' ? 'Serie' : 'Film') : '', isOn('rating', listOf(it)) && it.rating ? `${String(it.rating).replace('.', ',')}/5` : ''].filter(Boolean).join('  ');
+        else { doc.rect(x, y, w, h, .9); wrapText(nameOf(it), 9, w - 12, 6, true).forEach((l, j) => doc.text(l, x + 6, y + 18 + j * 11, 9, {bold:true, gray:.3})); }
+        const t = wrapText(nameOf(it), 8, w, 2, true); t.forEach((l, j) => doc.text(l, x, y + h + 10 + j * 9.5, 8, {bold:true}));
+        const sub = [year(it), wish ? (it.type === 'tv' ? T('Serie') : T('Film')) : '', isOn('rating', listOf(it)) && it.rating ? `${String(it.rating).replace('.', COMMA)}/5` : ''].filter(Boolean).join('  ');
         doc.text(sub, x, y + h + 10 + t.length * 9.5, 7.5, {gray:.35});
       });
     } else {
       // Spalten nur anlegen, wenn sie gebraucht werden. Der Titel bekommt den übrigen Platz.
-      const rate = pdfHas('rating') && list.some(i => i.rating), when = it => [pdfHas('year') && year(it), pdfHas('kind') && (it.type === 'tv' ? 'Serie' : 'Film')].filter(Boolean).join(', ');
+      const rate = pdfHas('rating') && list.some(i => i.rating), when = it => [pdfHas('year') && year(it), pdfHas('kind') && (it.type === 'tv' ? T('Serie') : T('Film'))].filter(Boolean).join(', ');
       const info = new Map(list.map(i => [i, pdfDetails(i)])), some = [...info.values()].some(Boolean), whenW = pdfHas('kind') ? 74 : pdfHas('year') ? 38 : 0, right = rate ? W - M - 40 : W - M;
       const longest = Math.max(...list.map(i => textWidth(info.get(i), 8.5))), dw = some ? Math.min(260, Math.max(90, longest + 4)) : 0, xs = {t:M, r:right, d:right - 8 - dw}, tw = (some ? xs.d : right) - whenW - 14 - M;
       xs.y = (some ? xs.d : right) - whenW;
-      const whenName = [pdfHas('year') && 'Jahr', pdfHas('kind') && 'Art'].filter(Boolean).join(', ');
-      const head = () => { doc.rect(M, y, W - 2 * M, 16, .9); [['Titel', xs.t + 4], whenW && [whenName, xs.y], some && ['Angaben', xs.d], rate && ['Wertung', xs.r]].filter(Boolean).forEach(([l, x]) => doc.text(l, x, y + 11, 8.5, {bold:true})); y += 18; };
+      const whenName = [pdfHas('year') && T('Jahr'), pdfHas('kind') && T('Art')].filter(Boolean).join(', ');
+      const head = () => { doc.rect(M, y, W - 2 * M, 16, .9); [[T('Titel'), xs.t + 4], whenW && [whenName, xs.y], some && [T('Angaben'), xs.d], rate && [T('Wertung'), xs.r]].filter(Boolean).forEach(([l, x]) => doc.text(l, x, y + 11, 8.5, {bold:true})); y += 18; };
       first(); head();
       list.forEach(it => {
-        const t = wrapText(it.title, 9.5, tw, 3), d = some ? wrapText(info.get(it), 8.5, dw, 8) : [], h = Math.max(t.length * 11.5, d.length * 10.5) + 6;
+        const t = wrapText(nameOf(it), 9.5, tw, 3), d = some ? wrapText(info.get(it), 8.5, dw, 8) : [], h = Math.max(t.length * 11.5, d.length * 10.5) + 6;
         if (y + h > H - 40) { doc.page(); y = M; head(); }
         t.forEach((l, j) => doc.text(l, xs.t + 4, y + 10 + j * 11.5, 9.5)); d.forEach((l, j) => doc.text(l, xs.d, y + 10 + j * 10.5, 8.5, {gray:.25}));
         doc.text(when(it), xs.y, y + 10, 9);
-        if (rate && it.rating) doc.text(`${String(it.rating).replace('.', ',')} / 5`, xs.r, y + 10, 9);
+        if (rate && it.rating) doc.text(`${String(it.rating).replace('.', COMMA)} / 5`, xs.r, y + 10, 9);
         y += h; doc.rect(M, y - 1.5, W - 2 * M, .4, .8);
       });
     }
-    doc.pages.forEach((page, i) => { doc.text('Filmregal. Filmdaten und Bilder: TMDB', M, H - 20, 7.5, {gray:.45, page}); const s = `Seite ${i + 1} von ${doc.pages.length}`; doc.text(s, W - M - textWidth(s, 7.5), H - 20, 7.5, {gray:.45, page}); });
+    doc.pages.forEach((page, i) => { doc.text(T('Filmregal. Filmdaten und Bilder: TMDB'), M, H - 20, 7.5, {gray:.45, page}); const s = `${T('Seite {0} von {1}', i + 1, doc.pages.length)}`; doc.text(s, W - M - textWidth(s, 7.5), H - 20, 7.5, {gray:.45, page}); });
     const slug = {Filme:'filme', Serien:'serien', Wunschliste:'wunschliste'}[scope.name];
     pdf.file = new File([doc.blob(scope.name)], `${slug}-${kind === 'poster' ? 'poster' : 'liste'}-${today()}.pdf`, {type:'application/pdf'});
     pdf.pages = doc.pages.length; pdf.state = 'ready';
-  } catch (e) { if (run !== pdf.run) return; pdf.state = 'choose'; pdf.error = 'Die PDF konnte nicht erstellt werden. Versuche es mit einem engeren Filter oder als Liste.'; }
+  } catch (e) { if (run !== pdf.run) return; pdf.state = 'choose'; pdf.error = T('Die PDF konnte nicht erstellt werden. Versuche es mit einem engeren Filter oder als Liste.'); }
   renderPdf(); $('#bulk h2').focus();
 }
 function renderPdf() {
   const s = pdfScope(), n = shown.length; let body;
-  if (pdf.state === 'work') body = `<p>${pdf.all ? `Poster werden geladen: ${pdf.done} von ${pdf.all}` : 'PDF wird erstellt …'}</p><div class="bar"><i style="width:${pdf.all ? Math.round(100 * pdf.done / pdf.all) : 50}%"></i></div><div class="row"><button class="btn" data-act="bclose">Abbrechen</button></div>`;
-  else if (pdf.state === 'ready') { const mb = pdf.file.size / 1e6; body = `<p>Fertig: ${pdf.pages} ${pdf.pages === 1 ? 'Seite' : 'Seiten'}, ${mb < .1 ? 'unter 0,1' : mb.toFixed(1).replace('.', ',')} MB.</p>${pdf.missing ? `<p>${pdf.missing} Poster ließen sich nicht laden. Dort steht der Titel.</p>` : ''}<div class="row"><button class="btn main" data-act="pdfsave">PDF sichern</button><button class="btn" data-act="bclose">Schließen</button></div>`; }
-  else if (pdf.state === 'fields') body = `<p>Welche Angaben sollen neben dem Titel stehen?</p><div class="srows">${pdfFields().map(([k, l]) => `<label class="sw"><span>${esc(l)}</span><input type="checkbox" data-pdf="${k}"${pdfHas(k) ? ' checked' : ''}></label>`).join('')}</div><div class="row"><button class="btn main" data-act="pdfmake" data-v="liste">PDF erstellen</button><button class="btn" data-act="pdf">Zurück</button></div>`;
-  else body = n ? `<p>Exportiert wird, was gerade angezeigt wird: ${n} Titel${s.filter ? `, Filter: ${esc(s.filter)}` : ', ohne Filter'}. Sortierung: ${esc(s.sort)}.</p>${pdf.error ? `<p class="err" role="alert">${esc(pdf.error)}</p>` : ''}<div class="row"><button class="btn main" data-act="pdffields">Als Liste</button><button class="btn main" data-act="pdfmake" data-v="poster">Mit Postern</button><button class="btn" data-act="bclose">Zurück</button></div>` : '<p>Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.</p><div class="row"><button class="btn" data-act="bclose">Zurück</button></div>';
-  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">Als PDF exportieren</h2>${body}</div>`;
+  if (pdf.state === 'work') body = `<p>${pdf.all ? `${T('Poster werden geladen: {0} von {1}', pdf.done, pdf.all)}` : T('PDF wird erstellt …')}</p><div class="bar"><i style="width:${pdf.all ? Math.round(100 * pdf.done / pdf.all) : 50}%"></i></div><div class="row"><button class="btn" data-act="bclose">${T('Abbrechen')}</button></div>`;
+  else if (pdf.state === 'ready') { const mb = pdf.file.size / 1e6; body = `<p>${T('Fertig: {0} {1}, {2} MB.', pdf.pages, pdf.pages === 1 ? T('Seite') : T('Seiten'), mb < .1 ? T('unter 0,1') : mb.toFixed(1).replace('.', COMMA))}</p>${pdf.missing ? `<p>${T('{0} Poster ließen sich nicht laden. Dort steht der Titel.', pdf.missing)}</p>` : ''}<div class="row"><button class="btn main" data-act="pdfsave">${T('PDF sichern')}</button><button class="btn" data-act="bclose">${T('Schließen')}</button></div>`; }
+  else if (pdf.state === 'fields') body = `<p>${T('Welche Angaben sollen neben dem Titel stehen?')}</p><div class="srows">${pdfFields().map(([k, l]) => `<label class="sw"><span>${esc(l)}</span><input type="checkbox" data-pdf="${k}"${pdfHas(k) ? ' checked' : ''}></label>`).join('')}</div><div class="row"><button class="btn main" data-act="pdfmake" data-v="liste">${T('PDF erstellen')}</button><button class="btn" data-act="pdf">${T('Zurück')}</button></div>`;
+  else body = n ? `<p>${T('Exportiert wird, was gerade angezeigt wird: {0} Titel{1}. Sortierung: {2}.', n, s.filter ? `${T(', Filter: {0}', esc(s.filter))}` : T(', ohne Filter'), esc(s.sort))}</p>${pdf.error ? `<p class="err" role="alert">${esc(pdf.error)}</p>` : ''}<div class="row"><button class="btn main" data-act="pdffields">${T('Als Liste')}</button><button class="btn main" data-act="pdfmake" data-v="poster">${T('Mit Postern')}</button><button class="btn" data-act="bclose">${T('Zurück')}</button></div>` : `<p>${T('Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.')}</p><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div>`;
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('Als PDF exportieren')}</h2>${body}</div>`;
 }
 async function savePdf() {
   const file = pdf.file; if (!file) return;
@@ -1244,7 +1647,7 @@ async function savePdf() {
   }
   const a = document.createElement('a'), url = URL.createObjectURL(file);
   a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000); toast('PDF wird heruntergeladen.');
+  setTimeout(() => URL.revokeObjectURL(url), 60000); toast(T('PDF wird heruntergeladen.'));
 }
 
 /* ---------- Metadaten anpassen ---------- */
@@ -1252,23 +1655,23 @@ let askField = '', fieldError = '';
 const usage = (f, o) => [...items.values()].filter(it => f.id === 'format' ? it.formats.includes(o) : o ? hasValue(it, f.id + ':' + o) : it.custom?.[f.id]).length;
 const ICON_UP = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM4 2h4v1h-4zM3 3h6v1h-6zM2 4h8v1h-8zM1 5h10v1h-10zM4 6h4v1h-4zM4 7h4v1h-4zM4 8h4v1h-4zM4 9h4v1h-4z"/></svg>', ICON_X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg>';
 function renderFields() {
-  const mv = (f, o, name, i, n) => `<span class="mv">${[[-1, 'nach oben', i === 0], [1, 'nach unten', i === n - 1]].map(([d, t, off]) => `<button class="btn" data-act="fmove" data-k="${f.id}" data-o="${o}" data-v="${d}" aria-label="${esc(name)} ${t}"${off ? ' disabled' : ''}>${ICON_UP}</button>`).join('')}</span>`;
+  const mv = (f, o, name, i, n) => `<span class="mv">${[[-1, T('nach oben'), i === 0], [1, T('nach unten'), i === n - 1]].map(([d, t, off]) => `<button class="btn" data-act="fmove" data-k="${f.id}" data-o="${o}" data-v="${d}" aria-label="${esc(name)} ${t}"${off ? ' disabled' : ''}>${ICON_UP}</button>`).join('')}</span>`;
   const sw = (label, set, f, val, o = '') => `<label class="sw"><span>${label}</span><input type="checkbox" data-fset="${set}" data-k="${f.id}" data-o="${o}"${val ? ' checked' : ''}></label>`;
   const del = (f, o, name) => {
     const n = usage(f, o);
-    return askField === f.id + ':' + (o || '') ? `<div class="ask"><p><strong>„${esc(name)}“ löschen?</strong> ${n ? `Die Angabe verschwindet bei ${n} ${n === 1 ? 'Titel' : 'Titeln'}.` : 'Kein Titel verwendet diese Angabe.'}</p><div class="row"><button class="btn danger" data-act="fdel" data-k="${f.id}" data-o="${o || ''}">Löschen</button><button class="btn" data-act="fkeep">Behalten</button></div></div>` : '';
+    return askField === f.id + ':' + (o || '') ? `<div class="ask"><p><strong>${T('„{0}“ löschen?', esc(name))}</strong> ${n ? `${n === 1 ? T('Die Angabe verschwindet bei einem Titel.') : T('Die Angabe verschwindet bei {0} Titeln.', n)}` : T('Kein Titel verwendet diese Angabe.')}</p><div class="row"><button class="btn danger" data-act="fdel" data-k="${f.id}" data-o="${o || ''}">${T('Löschen')}</button><button class="btn" data-act="fkeep">${T('Behalten')}</button></div></div>` : '';
   };
-  $('#main').innerHTML = `<div class="top"><h1>Metadaten</h1></div><div class="settings fields"><p>Unter „Anzeigen bei“ legst du fest, auf welchen Listen eine Angabe vorkommt. Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.</p>
-  ${fields.map((f, i) => `<section data-field="${f.id}"><div class="fhead">${f.own ? `<h2><label class="sr" for="n-${f.id}">Name der Klasse</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}${mv(f, '', f.name, i, fields.length)}</div>
-    ${f.id === 'seen' || f.id === 'ripped' ? '<p class="muted">Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.</p>' : ''}${sw('Anzeigen', 'on', f, f.on)}${f.on ? `<div class="where" role="group" aria-label="${esc(f.name)} anzeigen bei"><span>Anzeigen bei</span><div class="row">${LISTS.filter(l => listsFor(f.id).includes(l[0])).map(([k, l]) => `<button class="chip" data-act="flist" data-k="${f.id}" data-v="${k}" aria-pressed="${f.lists.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}${f.type === 'fixed' ? '' : sw('Danach filtern können', 'filter', f, f.filter)}
-    ${f.options ? `<h3>Einträge</h3>${f.options.map((o, j) => `<div class="opt">${o.own ? `<input type="text" aria-label="Name des Eintrags" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger ib" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${esc(o.name)} löschen">${ICON_X}</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${esc(o.name)} anzeigen" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}>${mv(f, o.id, o.name, j, f.options.length)}</div>${del(f, o.id, o.name)}`).join('')}
-      <div class="opt"><input type="text" id="a-${f.id}" aria-label="Neuer Eintrag für ${esc(f.name)}" placeholder="Neuer Eintrag" maxlength="40"><button class="btn" data-act="oadd" data-k="${f.id}">Hinzufügen</button></div>` : ''}
+  $('#main').innerHTML = `<div class="top"><h1>${T('Metadaten')}</h1></div><div class="settings fields"><p>${T('Unter „Anzeigen bei“ legst du fest, auf welchen Listen eine Angabe vorkommt. Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.')}</p>
+  ${fields.map((f, i) => `<section data-field="${f.id}"><div class="fhead">${f.own ? `<h2><label class="sr" for="n-${f.id}">${T('Name der Klasse')}</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}${mv(f, '', f.name, i, fields.length)}</div>
+    ${f.id === 'seen' || f.id === 'ripped' ? `<p class="muted">${T('Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.')}</p>` : ''}${sw(T('Anzeigen'), 'on', f, f.on)}${f.on ? `<div class="where" role="group" aria-label="${T('{0} anzeigen bei', esc(f.name))}"><span>${T('Anzeigen bei')}</span><div class="row">${LISTS.filter(l => listsFor(f.id).includes(l[0])).map(([k, l]) => `<button class="chip" data-act="flist" data-k="${f.id}" data-v="${k}" aria-pressed="${f.lists.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}${f.type === 'fixed' ? '' : sw(T('Danach filtern können'), 'filter', f, f.filter)}
+    ${f.options ? `<h3>${T('Einträge')}</h3>${f.options.map((o, j) => `<div class="opt">${o.own ? `<input type="text" aria-label="${T('Name des Eintrags')}" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger ib" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${T('{0} löschen', esc(o.name))}">${ICON_X}</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${T('{0} anzeigen', esc(o.name))}" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}>${mv(f, o.id, o.name, j, f.options.length)}</div>${del(f, o.id, o.name)}`).join('')}
+      <div class="opt"><input type="text" id="a-${f.id}" aria-label="${T('Neuer Eintrag für {0}', esc(f.name))}" placeholder="${T('Neuer Eintrag')}" maxlength="40"><button class="btn" data-act="oadd" data-k="${f.id}">${T('Hinzufügen')}</button></div>` : ''}
     ${fieldError && fieldError[0] === f.id ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
-    ${f.own ? del(f, '', f.name) || `<div class="row"><button class="btn danger" data-act="fask" data-k="${f.id}" data-o="">Klasse löschen</button></div>` : ''}</section>`).join('')}
-  <section data-field="neu"><h2>Eigene Klasse anlegen</h2><label for="nk">Name</label><input type="text" id="nk" placeholder="Zum Beispiel Regal" maxlength="40">
-    <label for="nt">Art</label><select id="nt"><option value="list">Mehrere Einträge zur Auswahl</option><option value="bool">Einfach Ja oder Nein</option></select>
+    ${f.own ? del(f, '', f.name) || `<div class="row"><button class="btn danger" data-act="fask" data-k="${f.id}" data-o="">${T('Klasse löschen')}</button></div>` : ''}</section>`).join('')}
+  <section data-field="neu"><h2>${T('Eigene Klasse anlegen')}</h2><label for="nk">${T('Name')}</label><input type="text" id="nk" placeholder="${T('Zum Beispiel Regal')}" maxlength="40">
+    <label for="nt">${T('Art')}</label><select id="nt"><option value="list">${T('Mehrere Einträge zur Auswahl')}</option><option value="bool">${T('Einfach Ja oder Nein')}</option></select>
     ${fieldError && fieldError[0] === 'neu' ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
-    <div class="row"><button class="btn main" data-act="fadd">Klasse anlegen</button></div></section></div>`;
+    <div class="row"><button class="btn main" data-act="fadd">${T('Klasse anlegen')}</button></div></section></div>`;
 }
 const taken = (list, name, id) => list.some(x => x.id !== id && x.name.toLocaleLowerCase('de') === name.toLocaleLowerCase('de'));
 function redrawFields(focus) { const y = scrollY; renderFields(); scrollTo(0, y); if (focus) $(focus)?.focus({preventScroll:true}); }
@@ -1280,7 +1683,7 @@ async function setField(t) {
   else if (what === 'oon') o.on = t.checked;
   else {
     const x = what === 'name' ? f : o, list = what === 'name' ? fields : f.options;
-    if (!name || taken(list, name, x.id)) { fieldError = [f.id, name ? `„${name}“ gibt es schon.` : 'Der Name darf nicht leer sein.']; return redrawFields(); }
+    if (!name || taken(list, name, x.id)) { fieldError = [f.id, name ? `${T('„{0}“ gibt es schon.', name)}` : T('Der Name darf nicht leer sein.')]; return redrawFields(); }
     x.name = name;
   }
   if (what === 'on') redrawFields(`[data-fset=on][data-k=${f.id}]`);
@@ -1319,12 +1722,12 @@ function closeDetail() {
   document.documentElement.classList.remove('locked');
 }
 const STAR = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.5l6.400-.8z"/></svg><svg class="px" viewBox="0 0 13 13" aria-hidden="true"><path d="M6 0h1v1h-1zM5 1h3v1h-3zM5 2h3v1h-3zM4 3h5v1h-5zM0 4h13v1h-13zM1 5h11v1h-11zM2 6h9v1h-9zM3 7h7v1h-7zM3 8h7v1h-7zM2 9h9v1h-9zM2 10h4v1h-4zM7 10h4v1h-4zM1 11h3v1h-3zM9 11h3v1h-3zM1 12h1v1h-1zM11 12h1v1h-1z"/></svg>';
-const stars = v => `${String(v).replace('.', ',')} von 5 Sternen`;
+const stars = v => `${T('{0} von 5 Sternen', String(v).replace('.', COMMA))}`;
 // Sobald etwas gewählt ist, stehen nur noch die gewählten Einträge da. „Ändern“ zeigt wieder alle.
 let editing = '';
 function choiceSection(f, it) {
   const all = active(f), has = o => hasValue(it, f.id + ':' + o.id), some = all.filter(has), open = editing === f.id, list = some.length && !open ? some : all;
-  return `<div class="sec"><div class="fhead"><h2>${esc(f.name)}</h2>${open || (some.length && some.length < all.length) ? `<button class="btn small" data-act="editfield" data-v="${f.id}" aria-expanded="${open}" aria-label="${esc(f.name)}: ${open ? 'Fertig' : 'Ändern'}">${open ? 'Fertig' : 'Ändern'}</button>` : ''}</div>
+  return `<div class="sec"><div class="fhead"><h2>${esc(f.name)}</h2>${open || (some.length && some.length < all.length) ? `<button class="btn small" data-act="editfield" data-v="${f.id}" aria-expanded="${open}" aria-label="${esc(f.name)}: ${open ? T('Fertig') : T('Ändern')}">${open ? T('Fertig') : T('Ändern')}</button>` : ''}</div>
     <div class="row">${list.map(o => `<button class="chip" aria-pressed="${has(o)}" data-act="${f.id === 'format' ? 'format' : 'custom'}" data-v="${f.id === 'format' ? o.id : f.id + ':' + o.id}">${esc(o.name)}</button>`).join('')}</div></div>`;
 }
 // Ein Abschnitt je Klasse, in der selbst gewählten Reihenfolge. „Gesehen“ und „Digitalisiert“ stehen oben bei der Sammlung.
@@ -1332,30 +1735,30 @@ function fieldSection(f, it, saved) {
   if (!showsOn(f, listOf(it)) || f.id === 'seen' || f.id === 'ripped') return '';
   if (f.id === 'format') return it.own && active(f).length ? choiceSection(f, it) : '';
   if (!saved) return '';
-  if (f.id === 'rating') return `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div></div>`;
-  if (f.id === 'note') return `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" maxlength="5000" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>`;
+  if (f.id === 'rating') return `<div class="sec"><h2>${T('Deine Bewertung')}</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div></div>`;
+  if (f.id === 'note') return `<div class="sec"><h2><label for="note">${T('Notiz')}</label></h2><textarea id="note" maxlength="5000" placeholder="${T('Zum Beispiel Regalplatz oder verliehen an')}">${esc(it.note)}</textarea></div>`;
   if (f.type === 'list') return active(f).length ? choiceSection(f, it) : '';
-  return `<div class="sec"><h2>${esc(f.name)}</h2><div class="row"><button class="chip" aria-pressed="${hasValue(it, f.id)}" data-act="custom" data-v="${f.id}">Ja</button></div></div>`;
+  return `<div class="sec"><h2>${esc(f.name)}</h2><div class="row"><button class="chip" aria-pressed="${hasValue(it, f.id)}" data-act="custom" data-v="${f.id}">${T('Ja')}</button></div></div>`;
 }
 function renderDetail() {
   const it = current(), el = $('#detail'); if (!it || !openKey) return;
   const top = el.scrollTop, saved = inShelf(it);
-  const facts = [['Erschienen', it.date ? new Date(it.date + 'T12:00').toLocaleDateString('de-DE', {dateStyle:'long'}) : ''], ['Laufzeit', it.runtime ? `${it.runtime} Minuten` : ''], ['Genre', it.genres.join(', ')], ['Reihe', it.series], [it.type === 'tv' ? 'Idee' : 'Regie', it.by.join(', ')], ['Besetzung', it.cast.join(', ')], ['Barcode', (it.barcodes || []).join(', ')], ['Bewertungen', extFact(it)]].filter(f => f[1]);
+  const facts = [[T('Erschienen'), it.date ? new Date(it.date + 'T12:00').toLocaleDateString(LOCALE, {dateStyle:'long'}) : ''], [T('Laufzeit'), it.runtime ? `${T('{0} Minuten', it.runtime)}` : ''], [T('Genre'), tmdbText(it, 'genres').join(', ')], [T('Reihe'), tmdbText(it, 'series')], [it.type === 'tv' ? T('Idee') : T('Regie'), it.by.join(', ')], [T('Besetzung'), it.cast.join(', ')], [T('Barcode'), (it.barcodes || []).join(', ')], [T('Bewertungen'), extFact(it)]].filter(f => f[1]);
   // Symbole statt Text. Der Name steht für Vorleseprogramme und als Hinweis beim Zeigen mit der Maus dabei.
   const b = (f, l) => { const n = f === 'seen' ? seenState(it) : +!!it[f]; return `<button class="btn ico${it[f] ? ' on' : ''}" title="${f === 'seen' ? SEEN[n] : l}" aria-pressed="${f === 'seen' && n === 1 ? 'mixed' : !!it[f]}" data-act="set" data-v="${f}">${f === 'seen' ? EYES[n] : ICONS[f]}<span class="sr">${l}</span></button>`; };
-  el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM4 2h3v1h-3zM3 3h4v1h-4zM2 4h9v1h-9zM1 5h10v1h-10zM1 6h10v1h-10zM2 7h9v1h-9zM3 8h4v1h-4zM4 9h3v1h-3zM5 10h2v1h-2z"/></svg>Zurück</button></div><div class="dbody">
-  <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span><div class="scores" id="extbox">${extHtml(it)}</div></div></div>
+  el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM4 2h3v1h-3zM3 3h4v1h-4zM2 4h9v1h-9zM1 5h10v1h-10zM1 6h10v1h-10zM2 7h9v1h-9zM3 8h4v1h-4zM4 9h3v1h-3zM5 10h2v1h-2z"/></svg>${T('Zurück')}</button></div><div class="dbody">
+  <div class="dhead">${caseHtml(it)}<div><h1>${esc(nameOf(it) || T('Wird geladen …'))}</h1><span class="sub">${it.type === 'tv' ? T('Serie') : T('Film')}${year(it) ? ', ' + esc(year(it)) : ''}</span><div class="scores" id="extbox">${extHtml(it)}</div></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
-  ${it.title ? `<div class="sec"><div class="three">${b('own', 'Sammlung')}${isOn('seen', listOf(it)) ? b('seen', 'Gesehen') : ''}${b('wish', 'Wunschliste')}${it.own && isOn('ripped', it.type) ? b('ripped', 'Digitalisiert') : ''}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
-  ${it.seasons && it.seasons.length ? `<div class="sec"><h2>Staffeln</h2>${it.seasons.map(s => {
+  ${it.title ? `<div class="sec"><div class="three">${b('own', T('Sammlung'))}${isOn('seen', listOf(it)) ? b('seen', T('Gesehen')) : ''}${b('wish', T('Wunschliste'))}${it.own && isOn('ripped', it.type) ? b('ripped', T('Digitalisiert')) : ''}</div>${saved && !it.own && !it.wish ? `<p class="muted" style="margin:12px 0 0">${T('Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.')}</p>` : ''}</div>
+  ${it.seasons && it.seasons.length ? `<div class="sec"><h2>${T('Staffeln')}</h2>${it.seasons.map(s => {
     const out = isOut(s) || (s.n === 0 && (!s.date || s.date <= today()));
-    const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
-    return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen', listOf(it)) ? ['own', 'seen'] : ['own']).map(f => `<button class="btn ico${s[f] ? ' on' : ''}" title="${f === 'own' ? 'Sammlung' : 'Gesehen'}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? ICONS.own : EYES[s.seen ? 2 : 0]}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
+    const info = `${s.eps} ${s.eps === 1 ? T('Folge') : T('Folgen')}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
+    return `<div class="season"><div><strong>${esc(seasonName(s))}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen', listOf(it)) ? ['own', 'seen'] : ['own']).map(f => `<button class="btn ico${s[f] ? ' on' : ''}" title="${f === 'own' ? T('Sammlung') : T('Gesehen')}" aria-pressed="${s[f]}" aria-label="${esc(seasonName(s))} ${f === 'own' ? T('in der Sammlung') : T('gesehen')}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? ICONS.own : EYES[s.seen ? 2 : 0]}</button>`).join('') : `<span class="sub">${T('Noch nicht erschienen')}</span>`}</div>`;
   }).join('')}</div>` : ''}
   ${saved && it.wish ? priceSection(it) : ''}
   ${fields.map(f => fieldSection(f, it, saved)).join('')}
-  <div class="sec"><h2>Über ${it.type === 'tv' ? 'die Serie' : 'den Film'}</h2>${it.overview ? `<p>${esc(it.overview)}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
-  ${saved ? `<div class="sec">${confirmDelete ? '<p><strong>Titel mit Bewertung und Notiz entfernen?</strong></p><div class="row"><button class="btn danger" data-act="delete">Entfernen</button><button class="btn" data-act="keep">Behalten</button></div>' : '<button class="btn danger" data-act="askdelete">Aus der Sammlung entfernen</button>'}</div>` : ''}` : ''}</div>`;
+  <div class="sec"><h2>${T('Über {0}', it.type === 'tv' ? T('die Serie') : T('den Film'))}</h2>${tmdbText(it, 'overview') ? `<p>${esc(tmdbText(it, 'overview'))}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
+  ${saved ? `<div class="sec">${confirmDelete ? `<p><strong>${T('Titel mit Bewertung und Notiz entfernen?')}</strong></p><div class="row"><button class="btn danger" data-act="delete">${T('Entfernen')}</button><button class="btn" data-act="keep">${T('Behalten')}</button></div>` : `<button class="btn danger" data-act="askdelete">${T('Aus der Sammlung entfernen')}</button>`}</div>` : ''}` : ''}</div>`;
   el.scrollTop = top;
 }
 
@@ -1367,23 +1770,23 @@ function backupDone(msg) {
   toast(msg); renderView();
 }
 async function exportBackup() {
-  if (!items.size) return toast('Deine Sammlung ist noch leer.');
+  if (!items.size) return toast(T('Deine Sammlung ist noch leer.'));
   const name = `filmregal-backup-${today()}.json`, text = backupText();
   const file = new File([text], name, {type:'application/json'});
   // Teilen-Menü nur auf Touch-Geräten, am Computer direkt herunterladen
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[file]})) {
-    try { await navigator.share({files:[file]}); return backupDone('Backup gesichert.'); }
+    try { await navigator.share({files:[file]}); return backupDone(T('Backup gesichert.')); }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'), url = URL.createObjectURL(file);
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  backupDone('Backup wird heruntergeladen.');
+  backupDone(T('Backup wird heruntergeladen.'));
 }
 async function copyBackup() {
-  if (!items.size) return toast('Deine Sammlung ist noch leer.');
-  try { await navigator.clipboard.writeText(backupText()); backupDone('Backup kopiert. Füge es zum Beispiel in eine Notiz ein.'); }
-  catch { toast('Kopieren wurde blockiert. Nutze „Backup sichern“.'); }
+  if (!items.size) return toast(T('Deine Sammlung ist noch leer.'));
+  try { await navigator.clipboard.writeText(backupText()); backupDone(T('Backup kopiert. Füge es zum Beispiel in eine Notiz ein.')); }
+  catch { toast(T('Kopieren wurde blockiert. Nutze „Backup sichern“.')); }
 }
 function cleanCustom(c) {
   const out = {};
@@ -1410,20 +1813,20 @@ function cleanItem(r) {
   const str = v => typeof v === 'string' ? v : '', num = v => Number.isFinite(v) ? v : 0, arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
-    genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), series:str(r.series).slice(0, 150), alt:arr(r.alt).slice(0, 20).map(t => t.slice(0, 150)), metaV:num(r.metaV), own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
+    genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), series:str(r.series).slice(0, 150), alt:arr(r.alt).slice(0, 20).map(t => t.slice(0, 150)), metaV:num(r.metaV), en:r.en && typeof r.en === 'object' ? {title:str(r.en.title).slice(0, 300), overview:str(r.en.overview), genres:arr(r.en.genres), series:str(r.en.series).slice(0, 150)} : null, own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
     rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), price:cleanPrice(r.price), ext:cleanExt(r.ext), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
 function readImport(text) {
   const fail = m => { const e = $('#ierr'); if (e) { e.textContent = m; e.hidden = false; } };
-  let d; try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return fail('Das ist kein lesbares Backup. Wähle die Datei „filmregal-backup-….json“ oder füge den ganzen Text ein.'); }
-  if (d?.app === 'filmregal-liste' && Array.isArray(d.items)) return startList(d.items, d.target) || fail('In dieser Liste sind keine Titel.');
+  let d; try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return fail(T('Das ist kein lesbares Backup. Wähle die Datei „filmregal-backup-….json“ oder füge den ganzen Text ein.')); }
+  if (d?.app === 'filmregal-liste' && Array.isArray(d.items)) return startList(d.items, d.target) || fail(T('In dieser Liste sind keine Titel.'));
   if (d?.app === 'filmregal-preise' && Array.isArray(d.items)) {
-    if (!pool('wish').length) return fail('Deine Wunschliste ist leer. Importiere zuerst die Titel.');
-    return void applyPrices(d.items, d.date).then(ok => ok || fail('In dieser Datei sind keine Preise.'));
+    if (!pool('wish').length) return fail(T('Deine Wunschliste ist leer. Importiere zuerst die Titel.'));
+    return void applyPrices(d.items, d.date).then(ok => ok || fail(T('In dieser Datei sind keine Preise.')));
   }
   const list = d?.app === 'filmregal' && Array.isArray(d.items) ? d.items.map(cleanItem).filter(Boolean) : [];
-  if (!list.length) return fail('In diesem Backup sind keine Titel.');
+  if (!list.length) return fail(T('In diesem Backup sind keine Titel.'));
   pendingImport = list; pendingFields = Array.isArray(d.fields) ? cleanFields(d.fields) : null; $('#imp').innerHTML = importHtml();
 }
 let pendingFields = null;
@@ -1434,7 +1837,7 @@ async function finishImport(replace) {
   list.forEach(i => items.set(key(i), i));
   if (pendingFields) { fields = replace ? pendingFields : mergeFields(fields, pendingFields); await persist(() => Storage.putFields(fields)); }
   pendingImport = pendingFields = null; countChange();
-  toast(replace ? `Sammlung ersetzt: ${list.length} Titel.` : `${list.length} Titel übernommen.`); renderView();
+  toast(replace ? `${T('Sammlung ersetzt: {0} Titel.', list.length)}` : `${T('{0} Titel übernommen.', list.length)}`); renderView();
 }
 
 /* ---------- Abgleich mit der Datenbank ----------
@@ -1453,9 +1856,9 @@ const Sync = {
     let r;
     try {
       r = await fetch(CLOUD.url + path, {method, headers:{apikey:CLOUD.key, 'Content-Type':'application/json', ...(auth ? {Authorization:'Bearer ' + auth} : {})}, body:JSON.stringify(body)});
-    } catch { throw Object.assign(new Error('Die Datenbank ist gerade nicht erreichbar. Deine Änderungen bleiben auf diesem Gerät und werden später abgeglichen.'), {offline:true}); }
+    } catch { throw Object.assign(new Error(T('Die Datenbank ist gerade nicht erreichbar. Deine Änderungen bleiben auf diesem Gerät und werden später abgeglichen.')), {offline:true}); }
     const d = await r.json().catch(() => null);
-    if (!r.ok) throw Object.assign(new Error(d?.msg || d?.message || d?.error_description || `Fehler ${r.status}`), {status:r.status, code:d?.error_code || d?.code || ''});
+    if (!r.ok) throw Object.assign(new Error(d?.msg || d?.message || d?.error_description || `${T('Fehler {0}', r.status)}`), {status:r.status, code:d?.error_code || d?.code || ''});
     return d;
   },
   async setSession(d) {
@@ -1463,11 +1866,11 @@ const Sync = {
     await Storage.set('session', this.session);
   },
   async access(force) {
-    if (!this.session) throw new Error('Nicht angemeldet.');
+    if (!this.session) throw new Error(T('Nicht angemeldet.'));
     if (force || this.session.exp < Date.now() + 60000) {
       try { await this.setSession(await this.http('/auth/v1/token?grant_type=refresh_token', {refresh_token:this.session.refresh})); }
       catch (e) {
-        if ([400, 401, 403].includes(e.status)) { this.session = null; await Storage.set('session', null); throw new Error('Deine Anmeldung ist abgelaufen. Melde dich unter „Mehr“ wieder an.'); }
+        if ([400, 401, 403].includes(e.status)) { this.session = null; await Storage.set('session', null); throw new Error(T('Deine Anmeldung ist abgelaufen. Melde dich unter „Mehr“ wieder an.')); }
         throw e;
       }
     }
@@ -1477,7 +1880,7 @@ const Sync = {
     try { return await this.http('/rest/v1/rpc/filmregal_' + name, args, await this.access()); }
     catch (e) {
       if (e.status === 401) return this.http('/rest/v1/rpc/filmregal_' + name, args, await this.access(true));
-      if (e.code === 'PGRST202') throw new Error('Die Datenbank ist noch nicht eingerichtet. Führe zuerst „datenbank.sql“ im SQL Editor aus.');
+      if (e.code === 'PGRST202') throw new Error(T('Die Datenbank ist noch nicht eingerichtet. Führe zuerst „datenbank.sql“ im SQL Editor aus.'));
       throw e;
     }
   },
@@ -1485,8 +1888,8 @@ const Sync = {
     let d;
     try { d = await this.http('/auth/v1/token?grant_type=password', {email, password}); }
     catch (e) {
-      if (e.code === 'invalid_credentials' || e.status === 400) throw new Error('E-Mail-Adresse oder Passwort stimmt nicht.');
-      if (e.status === 429) throw new Error('Zu viele Versuche. Warte ein paar Minuten.');
+      if (e.code === 'invalid_credentials' || e.status === 400) throw new Error(T('E-Mail-Adresse oder Passwort stimmt nicht.'));
+      if (e.status === 429) throw new Error(T('Zu viele Versuche. Warte ein paar Minuten.'));
       throw e;
     }
     await this.setSession(d);
@@ -1578,17 +1981,17 @@ const Sync = {
   draw() { const el = $('#sync'); if (el && !el.contains(document.activeElement)) el.innerHTML = syncHtml(); else if ($('#syncstate')) $('#syncstate').innerHTML = syncState(); }
 };
 function syncState() {
-  const last = Sync.info.last ? new Date(Sync.info.last).toLocaleString('de-DE', {dateStyle:'medium', timeStyle:'short'}) : 'noch nie';
-  if (Sync.busy) return `<p class="muted">Abgleich läuft${Sync.pending ? `, noch ${Sync.pending} Änderungen` : ''} …</p>`;
-  return `<p class="muted">Letzter Abgleich: ${esc(last)}.${Sync.pending ? ` ${Sync.pending} Änderungen warten noch.` : ''}</p>${Sync.error ? `<p class="err" role="alert">${esc(Sync.error)}</p>` : ''}`;
+  const last = Sync.info.last ? new Date(Sync.info.last).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}) : T('noch nie');
+  if (Sync.busy) return `<p class="muted">${T('Abgleich läuft{0} …', Sync.pending ? `${T(', noch {0} Änderungen', Sync.pending)}` : '')}</p>`;
+  return `<p class="muted">${T('Letzter Abgleich: {0}.{1}', esc(last), Sync.pending ? ` ${T('{0} Änderungen warten noch.', Sync.pending)}` : '')}</p>${Sync.error ? `<p class="err" role="alert">${esc(Sync.error)}</p>` : ''}`;
 }
 function syncHtml() {
-  if (Sync.choice) return `<h2>Konto verbinden</h2><p>Auf diesem Gerät sind ${items.size} Titel gespeichert. Was soll mit ihnen passieren?</p><div class="row"><button class="btn main" data-act="linkmerge">Mit dem Konto zusammenführen</button><button class="btn danger" data-act="linkreplace">Vom Gerät löschen, Konto laden</button><button class="btn" data-act="logout">Abbrechen</button></div>`;
-  if (Sync.session) return `${infoHead('konto', 'Konto', `Angemeldet als ${esc(Sync.session.email)}. Deine Sammlung wird automatisch mit der Datenbank abgeglichen.`)}<div id="syncstate">${syncState()}</div><div class="row"><button class="btn main" data-act="syncnow">Jetzt abgleichen</button><button class="btn" data-act="logout">Abmelden</button></div>`;
-  return `${infoHead('konto', 'Konto', 'Melde dich an, damit deine Sammlung in der Datenbank liegt und auf allen Geräten gleich ist.')}${Sync.error ? `<p class="err">${esc(Sync.error)}</p>` : ''}
-    <label for="em">E-Mail-Adresse</label><input type="email" id="em" autocomplete="username" autocapitalize="off" spellcheck="false">
-    <label for="pw">Passwort</label><input type="password" id="pw" autocomplete="current-password">
-    <div class="row"><button class="btn main" data-act="login">Anmelden</button></div><p class="err" id="lgerr" role="alert" hidden></p>`;
+  if (Sync.choice) return `<h2>${T('Konto verbinden')}</h2><p>${T('Auf diesem Gerät sind {0} Titel gespeichert. Was soll mit ihnen passieren?', items.size)}</p><div class="row"><button class="btn main" data-act="linkmerge">${T('Mit dem Konto zusammenführen')}</button><button class="btn danger" data-act="linkreplace">${T('Vom Gerät löschen, Konto laden')}</button><button class="btn" data-act="logout">${T('Abbrechen')}</button></div>`;
+  if (Sync.session) return `${infoHead('konto', T('Konto'), `${T('Angemeldet als {0}. Deine Sammlung wird automatisch mit der Datenbank abgeglichen.', esc(Sync.session.email))}`)}<div id="syncstate">${syncState()}</div><div class="row"><button class="btn main" data-act="syncnow">${T('Jetzt abgleichen')}</button><button class="btn" data-act="logout">${T('Abmelden')}</button></div>`;
+  return `${infoHead('konto', T('Konto'), T('Melde dich an, damit deine Sammlung in der Datenbank liegt und auf allen Geräten gleich ist.'))}${Sync.error ? `<p class="err">${esc(Sync.error)}</p>` : ''}
+    <label for="em">${T('E-Mail-Adresse')}</label><input type="email" id="em" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="pw">${T('Passwort')}</label><input type="password" id="pw" autocomplete="current-password">
+    <div class="row"><button class="btn main" data-act="login">${T('Anmelden')}</button></div><p class="err" id="lgerr" role="alert" hidden></p>`;
 }
 
 /* ---------- Listen-Import ----------
@@ -1668,7 +2071,7 @@ async function runList() {
   let batch = [], n = 0;
   const flush = async () => {
     const b = batch; batch = [];
-    if (b.length) { if (!await persist(() => Storage.putMany(b))) listError = 'Speichern fehlgeschlagen.'; else { changes += b.length; Storage.set('changes', changes).catch(() => {}); } }
+    if (b.length) { if (!await persist(() => Storage.putMany(b))) listError = T('Speichern fehlgeschlagen.'); else { changes += b.length; Storage.set('changes', changes).catch(() => {}); } }
     await saveQueue(); drawList();
   };
   const q = queue;
@@ -1701,41 +2104,41 @@ async function fillMeta() {
   if (n && ['filme', 'serien', 'wunschliste'].includes(view) && filters[mode()].q && !selecting && !openKey) renderList();
 }
 const fillRest = () => [...items.values()].filter(i => needsMeta(i) && (i.own || i.wish)).length;
-function fillHtml() { const n = filling ? fillRest() : 0; return n ? `<p class="muted">Suchbegriffe wie Originaltitel und Filmreihen werden geladen, noch ${n} Titel.</p>` : ''; }
+function fillHtml() { const n = filling ? fillRest() : 0; return n ? `<p class="muted">${T('Angaben von TMDB werden ergänzt, noch {0} Titel.', n)}</p>` : ''; }
 function drawFill() { document.querySelectorAll('.fillinfo').forEach(el => el.innerHTML = fillHtml()); }
 function listStatus() {
   const all = queue.items.length, open = countQ(['open']), ask = countQ(['ask']);
-  return `<section><h2>Listen-Import</h2><p>${all - open} von ${all} Titeln gesucht.${ask ? ` ${ask} warten auf deine Auswahl.` : ''}</p><div class="row"><a href="#zuordnen"><button class="btn main" tabindex="-1">Import öffnen</button></a></div></section>`;
+  return `<section><h2>${T('Listen-Import')}</h2><p>${T('{0} von {1} Titeln gesucht.{2}', all - open, all, ask ? ` ${T('{0} warten auf deine Auswahl.', ask)}` : '')}</p><div class="row"><a href="#zuordnen"><button class="btn main" tabindex="-1">${T('Import öffnen')}</button></a></div></section>`;
 }
 function drawList() { if (view === 'zuordnen' && !openKey) { const el = $('#prog'); el && !($('#prog').dataset.done) ? el.innerHTML = progHtml() : 0; if (queue && !countQ(['open']) && !$('#ask')) renderAssign(); } }
 function progHtml() {
   const all = queue.items.length, open = countQ(['open']), rest = fillRest();
-  return `<div class="bar"><i style="width:${Math.round(100 * (all - open) / all)}%"></i></div><p>${all - open} von ${all} gesucht: ${countQ(['done'])} übernommen, ${countQ(['dup'])} doppelt, ${countQ(['ask'])} unklar, ${countQ(['skip'])} übersprungen.</p>
-  ${open && listRun ? '<p class="muted">Lass die App geöffnet und den Bildschirm an. Nach einer Unterbrechung geht es an derselben Stelle weiter.</p>' : ''}
-  ${!open && filling && rest ? `<p class="muted">Genres und Besetzung werden geladen, noch ${rest} Titel. Du kannst schon weitermachen.</p>` : ''}
-  ${open && !listRun ? `${listError ? `<p class="err">${esc(listError)}</p>` : ''}<button class="btn main" data-act="lrun">Weiter importieren</button>` : ''}`;
+  return `<div class="bar"><i style="width:${Math.round(100 * (all - open) / all)}%"></i></div><p>${T('{0} von {1} gesucht: {2} übernommen, {3} doppelt, {4} unklar, {5} übersprungen.', all - open, all, countQ(['done']), countQ(['dup']), countQ(['ask']), countQ(['skip']))}</p>
+  ${open && listRun ? `<p class="muted">${T('Lass die App geöffnet und den Bildschirm an. Nach einer Unterbrechung geht es an derselben Stelle weiter.')}</p>` : ''}
+  ${!open && filling && rest ? `<p class="muted">${T('Genres und Besetzung werden geladen, noch {0} Titel. Du kannst schon weitermachen.', rest)}</p>` : ''}
+  ${open && !listRun ? `${listError ? `<p class="err">${esc(listError)}</p>` : ''}<button class="btn main" data-act="lrun">${T('Weiter importieren')}</button>` : ''}`;
 }
 function renderAssign() {
-  const head = '<div class="top"><h1>Listen-Import</h1></div>';
-  if (!queue) return void ($('#main').innerHTML = head + '<div class="empty"><h2>Keine Liste geladen</h2><p>Lies unter „Mehr“ eine Liste ein.</p><a href="#mehr"><button class="btn main" tabindex="-1">Zu „Mehr“</button></a></div>');
-  if (!queue.ready) return void ($('#main').innerHTML = `${head}<div class="settings"><section><h2>${queue.items.length} Titel gefunden</h2><p>Die App sucht jeden Titel bei TMDB und übernimmt eindeutige Treffer. Bei unklaren Titeln fragt sie dich danach. Vorhandene Einträge bleiben erhalten, und was du schon besitzt, kommt nicht auf die Wunschliste.</p>
-    ${token ? '' : '<p class="err">Verbinde zuerst TMDB unter „Mehr“.</p>'}
-    <label for="lt">Übernehmen in</label><select id="lt">${options([['own', 'Sammlung'], ['wish', 'Wunschliste']], queue.target)}</select>
-    <div id="lfbox"${queue.target === 'wish' || !formatList().length ? ' hidden' : ''}><label for="lf">Format für alle Titel</label><select id="lf">${options([['', 'Offen lassen'], ...formatList().map(o => [o.id, o.name])], '')}</select></div>
-    <div class="row"><button class="btn main" data-act="lstart"${token ? '' : ' disabled'}>Import starten</button><button class="btn" data-act="ldrop">Abbrechen</button></div></section></div>`);
+  const head = `<div class="top"><h1>${T('Listen-Import')}</h1></div>`;
+  if (!queue) return void ($('#main').innerHTML = head + `<div class="empty"><h2>${T('Keine Liste geladen')}</h2><p>${T('Lies unter „Mehr“ eine Liste ein.')}</p><a href="#mehr"><button class="btn main" tabindex="-1">${T('Zu „Mehr“')}</button></a></div>`);
+  if (!queue.ready) return void ($('#main').innerHTML = `${head}<div class="settings"><section><h2>${T('{0} Titel gefunden', queue.items.length)}</h2><p>${T('Die App sucht jeden Titel bei TMDB und übernimmt eindeutige Treffer. Bei unklaren Titeln fragt sie dich danach. Vorhandene Einträge bleiben erhalten, und was du schon besitzt, kommt nicht auf die Wunschliste.')}</p>
+    ${token ? '' : `<p class="err">${T('Verbinde zuerst TMDB unter „Mehr“.')}</p>`}
+    <label for="lt">${T('Übernehmen in')}</label><select id="lt">${options([['own', T('Sammlung')], ['wish', T('Wunschliste')]], queue.target)}</select>
+    <div id="lfbox"${queue.target === 'wish' || !formatList().length ? ' hidden' : ''}><label for="lf">${T('Format für alle Titel')}</label><select id="lf">${options([['', T('Offen lassen')], ...formatList().map(o => [o.id, o.name])], '')}</select></div>
+    <div class="row"><button class="btn main" data-act="lstart"${token ? '' : ' disabled'}>${T('Import starten')}</button><button class="btn" data-act="ldrop">${T('Abbrechen')}</button></div></section></div>`);
   const open = countQ(['open']);
   let body = '';
   if (!open) {
     if (assignAt < 0 || queue.items[assignAt]?.st !== 'ask') { assignAt = queue.items.findIndex(e => e.st === 'ask'); assignHits = null; assignState = ''; }
     const e = queue.items[assignAt];
-    if (e) body = `<section id="ask" class="sec"><p class="muted">Noch ${countQ(['ask'])} zu klären</p><h2>${esc(e.title)}</h2>
-      ${e.check ? `<p>${esc(e.check)}</p>` : `<p>${e.year ? `Vermutlich von ${e.year}. ` : ''}Welcher Film ist es?</p>`}${e.barcode ? `<p class="muted">Barcode ${esc(e.barcode)}</p>` : ''}
-      <div id="hits">${hitsHtml()}</div><label for="aq" class="sr">Selbst suchen</label><div class="sbox"><input type="search" id="aq" placeholder="Anderen Titel suchen" enterkeyhint="search" autocomplete="off"><button type="button" data-act="clearq" aria-label="Suchtext löschen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
-      <div class="row" style="margin-top:12px"><button class="btn" data-act="asearch">Suchen</button><button class="btn" data-act="askip">Überspringen</button></div></section>`;
+    if (e) body = `<section id="ask" class="sec"><p class="muted">${T('Noch {0} zu klären', countQ(['ask']))}</p><h2>${esc(e.title)}</h2>
+      ${e.check ? `<p>${esc(e.check)}</p>` : `<p>${T('{0}Welcher Film ist es?', e.year ? `${T('Vermutlich von {0}.', e.year)} ` : '')}</p>`}${e.barcode ? `<p class="muted">${T('Barcode {0}', esc(e.barcode))}</p>` : ''}
+      <div id="hits">${hitsHtml()}</div><label for="aq" class="sr">${T('Selbst suchen')}</label><div class="sbox"><input type="search" id="aq" placeholder="${T('Anderen Titel suchen')}" enterkeyhint="search" autocomplete="off"><button type="button" data-act="clearq" aria-label="${T('Suchtext löschen')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="asearch">${T('Suchen')}</button><button class="btn" data-act="askip">${T('Überspringen')}</button></div></section>`;
     else {
       const sk = queue.items.filter(x => x.st === 'skip');
-      body = `<section id="ask" class="sec"><h2>Import abgeschlossen</h2><p>${countQ(['done'])} Titel sind neu ${queue.target === 'wish' ? 'auf deiner Wunschliste' : 'in deiner Sammlung'}. Sichere jetzt ein Backup.</p><div class="row"><button class="btn main" data-act="export">Backup sichern</button><button class="btn" data-act="ldrop">Liste schließen</button></div>
-      ${sk.length ? `<h2 style="margin-top:24px">Übersprungen</h2><ul>${sk.map(x => `<li>${esc(x.title)}</li>`).join('')}</ul><button class="btn" data-act="lagain">Noch einmal zuordnen</button>` : ''}</section>`;
+      body = `<section id="ask" class="sec"><h2>${T('Import abgeschlossen')}</h2><p>${T('{0} Titel sind neu {1}. Sichere jetzt ein Backup.', countQ(['done']), queue.target === 'wish' ? T('auf deiner Wunschliste') : T('in deiner Sammlung'))}</p><div class="row"><button class="btn main" data-act="export">${T('Backup sichern')}</button><button class="btn" data-act="ldrop">${T('Liste schließen')}</button></div>
+      ${sk.length ? `<h2 style="margin-top:24px">${T('Übersprungen')}</h2><ul>${sk.map(x => `<li>${esc(x.title)}</li>`).join('')}</ul><button class="btn" data-act="lagain">${T('Noch einmal zuordnen')}</button>` : ''}</section>`;
     }
   }
   $('#main').innerHTML = `${head}<div id="prog">${progHtml()}</div>${body}`;
@@ -1743,12 +2146,12 @@ function renderAssign() {
 function hitsHtml() {
   if (assignState) return `<p class="muted">${esc(assignState)}</p>`;
   const list = assignHits || queue.items[assignAt].cand;
-  if (!list.length) return '<p>Keine Treffer. Suche mit dem Originaltitel oder überspringe den Eintrag.</p>';
-  return `<ul class="results">${list.map((c, i) => `<li><span class="thumb">${c.poster ? `<img src="${esc(poster(c.poster, 154))}" alt="" loading="lazy">` : ''}</span><div><span class="t">${esc(c.title)}</span><span class="sub">${[c.type === 'tv' ? 'Serie' : 'Film', year(c), c.orig && c.orig !== c.title ? c.orig : ''].filter(Boolean).map(esc).join(', ')}</span><div class="row"><button class="btn" data-act="apick" data-i="${i}" aria-label="${esc(c.title)} ${esc(year(c))} übernehmen">Übernehmen</button></div></div></li>`).join('')}</ul>`;
+  if (!list.length) return `<p>${T('Keine Treffer. Suche mit dem Originaltitel oder überspringe den Eintrag.')}</p>`;
+  return `<ul class="results">${list.map((c, i) => `<li><span class="thumb">${c.poster ? `<img src="${esc(poster(c.poster, 154))}" alt="" loading="lazy">` : ''}</span><div><span class="t">${esc(c.title)}</span><span class="sub">${[c.type === 'tv' ? T('Serie') : T('Film'), year(c), c.orig && c.orig !== c.title ? c.orig : ''].filter(Boolean).map(esc).join(', ')}</span><div class="row"><button class="btn" data-act="apick" data-i="${i}" aria-label="${T('{0} {1} übernehmen', esc(c.title), esc(year(c)))}">${T('Übernehmen')}</button></div></div></li>`).join('')}</ul>`;
 }
 async function assignSearch() {
   const q = $('#aq').value.trim(), at = assignAt; if (q.length < 2) return;
-  assignState = 'Suche läuft …'; $('#hits').innerHTML = hitsHtml();
+  assignState = T('Suche läuft …'); $('#hits').innerHTML = hitsHtml();
   try {
     const d = await api('/search/multi', {query:q, language:'de-DE', include_adult:'false'});
     if (at !== assignAt) return;
@@ -1787,6 +2190,11 @@ const actions = {
     const v = b.dataset.v, open = !openInfo.has(v); open ? openInfo.add(v) : openInfo.delete(v);
     b.setAttribute('aria-expanded', open); $('#info-' + v).hidden = !open;
   },
+  language(b) {
+    if (b.dataset.v === LANG) return;
+    try { localStorage.setItem('sprache', b.dataset.v); } catch { return toast(T('Die Sprache ließ sich nicht dauerhaft speichern.')); }
+    location.reload();
+  },
   filter() { openSheet(renderFilter); },
   fset(b) { const {k, v} = b.dataset; filters[mode()].on[k] = v; renderList(); redraw(renderFilter, k, v); },
   fany(b) { const o = filters[mode()].on, k = b.dataset.k; if (o[k]) delete o[k]; else o[k] = 'ja'; renderList(); redraw(renderFilter, k, 'ja'); },
@@ -1808,21 +2216,21 @@ const actions = {
   bset(b) { const {k, v} = b.dataset; bulk[k] = v; redraw(renderBulk, k, v); },
   async fadd() {
     const name = cleanName($('#nk').value), type = $('#nt').value;
-    if (!name || taken(fields, name)) { fieldError = ['neu', name ? `„${name}“ gibt es schon.` : 'Gib zuerst einen Namen ein.']; redrawFields('#nk'); return; }
+    if (!name || taken(fields, name)) { fieldError = ['neu', name ? `${T('„{0}“ gibt es schon.', name)}` : T('Gib zuerst einen Namen ein.')]; redrawFields('#nk'); return; }
     const id = newId('k'); fieldError = '';
     fields.push({id, name, type, on:true, filter:true, own:true, ...(type === 'list' ? {options:[]} : {})});
     fields = cleanFields(fields); await saveFields(); renderFields(); $(`[data-field="${id}"]`).scrollIntoView({block:'center'});
-    if (type === 'list') $('#a-' + id).focus({preventScroll:true}); toast(`„${name}“ angelegt.`);
+    if (type === 'list') $('#a-' + id).focus({preventScroll:true}); toast(`${T('„{0}“ angelegt.', name)}`);
   },
   async flist(b) {
     const f = field(b.dataset.k), v = b.dataset.v, l = f.lists.includes(v) ? f.lists.filter(x => x !== v) : [...f.lists, v];
     // Ohne eine einzige Liste ist die Angabe ganz ausgeblendet
-    if (l.length) f.lists = cleanLists(f.id, l); else { f.on = false; toast(`„${f.name}“ ist jetzt überall ausgeblendet.`); }
+    if (l.length) f.lists = cleanLists(f.id, l); else { f.on = false; toast(`${T('„{0}“ ist jetzt überall ausgeblendet.', f.name)}`); }
     redrawFields(l.length ? `[data-act=flist][data-k=${f.id}][data-v=${v}]` : `[data-fset=on][data-k=${f.id}]`); await saveFields();
   },
   async oadd(b) {
     const f = field(b.dataset.k), name = cleanName($('#a-' + f.id).value); fieldError = '';
-    if (!name || taken(f.options, name)) fieldError = [f.id, name ? `„${name}“ gibt es schon.` : 'Gib zuerst einen Namen ein.'];
+    if (!name || taken(f.options, name)) fieldError = [f.id, name ? `${T('„{0}“ gibt es schon.', name)}` : T('Gib zuerst einen Namen ein.')];
     else { f.options.push({id:newId('o'), name, on:true, own:true}); await saveFields(); }
     redrawFields('#a-' + f.id);
   },
@@ -1842,7 +2250,7 @@ const actions = {
   bclose: closeBulk, bapply: applyBulk, undo: undoBulk,
   design(b) {
     const v = b.dataset.v; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
-    try { localStorage.setItem('design', v); } catch { toast('Das Design ließ sich nicht dauerhaft speichern.'); }
+    try { localStorage.setItem('design', v); } catch { toast(T('Das Design ließ sich nicht dauerhaft speichern.')); }
     const at = b.getBoundingClientRect().top; renderMore();
     const n = $(`[data-act=design][data-v="${v}"]`); scrollBy(0, n.getBoundingClientRect().top - at); n.focus({preventScroll:true});
   },
@@ -1854,10 +2262,10 @@ const actions = {
     // Ein eben hinzugefügter Titel ohne weitere Angaben verschwindet beim Abwählen wieder
     setStatus(it, f);
     if (!it.own && !it.wish && !it.seen && !it.rating && !it.note && !hasCustom(it)) {
-      items.delete(k); await persist(() => Storage.del(k)); countChange(); renderResults(); return toast(`„${it.title}“ entfernt.`);
+      items.delete(k); await persist(() => Storage.del(k)); countChange(); renderResults(); return toast(`${T('„{0}“ entfernt.', nameOf(it))}`);
     }
     await touch(it); renderResults();
-    if (it[f]) toast(f === 'own' ? `„${it.title}“ ist in deiner Sammlung.` : `„${it.title}“ steht auf der Wunschliste.`);
+    if (it[f]) toast(f === 'own' ? `${T('„{0}“ ist in deiner Sammlung.', nameOf(it))}` : `${T('„{0}“ steht auf der Wunschliste.', nameOf(it))}`);
     if (fresh && !it.meta) refresh(it).then(() => openKey === k && renderDetail()).catch(() => {});
   },
   close() { if (cameFromApp) history.back(); else location.hash = view; },
@@ -1873,43 +2281,43 @@ const actions = {
     if (!await persist(() => Storage.del(k))) return;
     items.delete(k); countChange();
     search.list = search.list.map(r => key(r) === k ? {...it, own:false, wish:false, seen:false, ripped:false, rating:0, formats:[], custom:{}, note:'', added:0, meta:0, seasons:null} : r);
-    toast(`„${it.title}“ entfernt.`); actions.close();
+    toast(`${T('„{0}“ entfernt.', nameOf(it))}`); actions.close();
   },
   async token(b) {
     const v = $('#tk').value.replace(/^\s*Bearer\s+/i, '').replace(/\s+/g, ''), err = $('#tkerr');
-    const fail = m => { err.textContent = m; err.hidden = false; b.disabled = false; b.textContent = 'Verbinden'; };
+    const fail = m => { err.textContent = m; err.hidden = false; b.disabled = false; b.textContent = T('Verbinden'); };
     err.hidden = true;
-    if (!v) return fail('Füge zuerst den Token ein.');
-    if (!/^[\w.-]+$/.test(v)) return fail('Der Token enthält ungültige Zeichen. Kopiere ihn erneut von TMDB.');
-    b.disabled = true; b.textContent = 'Wird geprüft …';
+    if (!v) return fail(T('Füge zuerst den Token ein.'));
+    if (!/^[\w.-]+$/.test(v)) return fail(T('Der Token enthält ungültige Zeichen. Kopiere ihn erneut von TMDB.'));
+    b.disabled = true; b.textContent = T('Wird geprüft …');
     try { await api('/authentication', {}, v); } catch (e) { return fail(e.message); }
-    token = v; await persist(() => Storage.set('token', v)); toast('Mit TMDB verbunden.'); renderView(); fillMeta();
+    token = v; await persist(() => Storage.set('token', v)); toast(T('Mit TMDB verbunden.')); renderView(); fillMeta();
   },
   async login(b) {
     const err = $('#lgerr'), email = $('#em').value.trim(), pw = $('#pw').value; err.hidden = true;
-    if (!email || !pw) { err.textContent = 'Gib E-Mail-Adresse und Passwort ein.'; err.hidden = false; return; }
-    b.disabled = true; b.textContent = 'Wird angemeldet …'; Sync.error = '';
+    if (!email || !pw) { err.textContent = T('Gib E-Mail-Adresse und Passwort ein.'); err.hidden = false; return; }
+    b.disabled = true; b.textContent = T('Wird angemeldet …'); Sync.error = '';
     try { $('#pw').blur(); await Sync.login(email, pw); if (view === 'mehr') { renderMore(); scrollTo(0, 0); } }
     catch (e) {
       if (Sync.session && !Sync.info.owner) await Sync.logout();
-      if ($('#lgerr')) { $('#lgerr').textContent = e.message; $('#lgerr').hidden = false; b.disabled = false; b.textContent = 'Anmelden'; }
+      if ($('#lgerr')) { $('#lgerr').textContent = e.message; $('#lgerr').hidden = false; b.disabled = false; b.textContent = T('Anmelden'); }
     }
   },
   async linkmerge() { const c = Sync.choice; await Sync.link(c.uid, c.col, true); renderView(); },
   async linkreplace() { const c = Sync.choice; await Sync.link(c.uid, c.col, false); renderView(); },
-  async logout() { await Sync.logout(); toast('Abgemeldet. Die Titel bleiben auf diesem Gerät.'); renderView(); },
+  async logout() { await Sync.logout(); toast(T('Abgemeldet. Die Titel bleiben auf diesem Gerät.')); renderView(); },
   syncnow() { Sync.run(); },
   async omdbkey(b) {
     // Auch der ganze Link aus der E-Mail von OMDb ist recht
-    const v = $('#ok').value.trim(), k = (v.match(/apikey=([\w-]+)/i) || [0, v])[1], err = $('#okerr'), fail = m => { err.textContent = m; err.hidden = false; b.disabled = false; b.textContent = 'Verbinden'; };
-    if (!/^[\w-]{4,64}$/.test(k)) return fail('Das sieht nicht nach einem OMDb-Schlüssel aus.');
-    b.disabled = true; b.textContent = 'Wird geprüft …';
+    const v = $('#ok').value.trim(), k = (v.match(/apikey=([\w-]+)/i) || [0, v])[1], err = $('#okerr'), fail = m => { err.textContent = m; err.hidden = false; b.disabled = false; b.textContent = T('Verbinden'); };
+    if (!/^[\w-]{4,64}$/.test(k)) return fail(T('Das sieht nicht nach einem OMDb-Schlüssel aus.'));
+    b.disabled = true; b.textContent = T('Wird geprüft …');
     try { await askOmdb('tt0111161', k); } catch (e) { return fail(e.message); }
-    omdb = {...omdb, key:k, pause:0}; await saveOmdb(); toast('OMDb verbunden.'); if (view === 'mehr') { const y = scrollY; $('#ok')?.blur(); renderMore(); scrollTo(0, y); } fillExt();
+    omdb = {...omdb, key:k, pause:0}; await saveOmdb(); toast(T('OMDb verbunden.')); if (view === 'mehr') { const y = scrollY; $('#ok')?.blur(); renderMore(); scrollTo(0, y); } fillExt();
   },
-  async omdboff() { omdb = {...omdb, key:'', pause:0}; await saveOmdb(); toast('Schlüssel entfernt. Geladene Bewertungen bleiben.'); const y = scrollY; renderMore(); scrollTo(0, y); },
+  async omdboff() { omdb = {...omdb, key:'', pause:0}; await saveOmdb(); toast(T('Schlüssel entfernt. Geladene Bewertungen bleiben.')); const y = scrollY; renderMore(); scrollTo(0, y); },
   extgo() { omdb.pause = 0; extError = ''; saveOmdb(); fillExt(); },
-  async untoken() { token = ''; await persist(() => Storage.set('token', '')); toast('Token entfernt.'); renderView(); },
+  async untoken() { token = ''; await persist(() => Storage.set('token', '')); toast(T('Token entfernt.')); renderView(); },
   async lstart() { queue.target = $('#lt').value; queue.format = $('#lf').value; queue.ready = true; await saveQueue(); runList(); renderAssign(); },
   lrun() { runList(); renderAssign(); },
   async ldrop() { queue = null; assignAt = -1; listError = ''; await persist(() => Storage.set('queue', null)); location.hash = 'mehr'; },
@@ -1918,7 +2326,7 @@ const actions = {
   async apick(b) {
     const e = queue.items[assignAt], c = (assignHits || e.cand)[+b.dataset.i], it = takeEntry(e, c);
     if (!await persist(() => Storage.put(it))) return;
-    countChange(); await saveQueue(); toast(e.st === 'dup' ? `„${c.title}“ hast du schon eingetragen.` : `„${c.title}“ übernommen.`);
+    countChange(); await saveQueue(); toast(e.st === 'dup' ? `${T('„{0}“ hast du schon eingetragen.', c.title)}` : `${T('„{0}“ übernommen.', c.title)}`);
     renderAssign(); scrollTo(0, 0); if (!it.meta) refresh(it).catch(() => {});
   },
   async askip() { queue.items[assignAt].st = 'skip'; await saveQueue(); renderAssign(); scrollTo(0, 0); },
@@ -2000,7 +2408,7 @@ addEventListener('hashchange', route);
     token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await Sync.load();
   } catch {
-    $('#main').innerHTML = '<div class="empty"><h2>Speicher nicht verfügbar</h2><p>Dieser Browser erlaubt der Seite nicht, Daten zu speichern. Öffne sie in einem normalen Tab statt in einem privaten oder Fire Tab.</p></div>';
+    $('#main').innerHTML = `<div class="empty"><h2>${T('Speicher nicht verfügbar')}</h2><p>${T('Dieser Browser erlaubt der Seite nicht, Daten zu speichern. Öffne sie in einem normalen Tab statt in einem privaten oder Fire Tab.')}</p></div>`;
     return;
   }
   navigator.storage?.persist?.().catch(() => {});
