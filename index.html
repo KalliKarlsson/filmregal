@@ -140,9 +140,10 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .sec .num{max-width:11rem}
 /* Statistik: eine Farbe, die Zahl steht immer daneben */
 :root{--chart:var(--action)} .lead{font-size:18px;margin:14px 0 18px}
-.stat{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} .stat th{width:36%;text-align:left;font-weight:500;padding:5px 10px 5px 0;line-height:1.25;overflow-wrap:anywhere}
-.stat td{padding:5px 0;text-align:right;white-space:nowrap;width:1%;font-weight:600} .stat .track{width:auto;padding-right:10px} .stat .share{padding-left:10px;min-width:3.2em;font-weight:400;color:var(--soft)}
-.stat i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--chart)} .stats .muted{margin:8px 0 0} .stats dl{font-variant-numeric:tabular-nums} :root[data-theme="16bit"] .stat th{width:42%;padding-right:6px}
+.stat{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums} .stat li>*{display:grid;grid-template-columns:36% minmax(0,1fr) auto 3.3em;align-items:center;min-height:38px;margin:0 -8px;padding:4px 8px;color:inherit;text-decoration:none;border-radius:6px}
+.stat .what{padding-right:10px;line-height:1.25;overflow-wrap:break-word;hyphens:auto} .stat a .what{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px} .stat .n{text-align:right;font-weight:600;min-width:2.6em} .stat .share{text-align:right;color:var(--soft);white-space:nowrap}
+.stat a:active{background:var(--surface)} @media (hover:hover){.stat a:hover{background:var(--surface)}} .pickinfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:4px 0 18px} .pickinfo p{margin:0} .picks h1{overflow-wrap:anywhere;hyphens:auto}
+.stat i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--chart)} .stats .muted{margin:8px 0 0} .stats dl{font-variant-numeric:tabular-nums} :root[data-theme="16bit"] .stat li>*{grid-template-columns:43% minmax(0,1fr) auto 3em} :root[data-theme="16bit"] .stat .what{padding-right:6px}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
 .season .btn{min-height:44px;padding:8px 11px;font-size:14px}
@@ -255,7 +256,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="brutal"] body,:root[data-theme="brutal"] #detail{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='192'%3E%3Ccircle cx='8' cy='48' r='4' fill='%234a4843'/%3E%3Cpath d='M4 50a4 4 0 0 0 8 0' fill='none' stroke='%23fff' stroke-opacity='.45'/%3E%3C/svg%3E") 0 0/16px 192px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='192'%3E%3Ccircle cx='8' cy='48' r='4' fill='%234a4843'/%3E%3Cpath d='M4 50a4 4 0 0 0 8 0' fill='none' stroke='%23fff' stroke-opacity='.45'/%3E%3C/svg%3E") 100% 0/16px 192px repeat-y,var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='288'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .5' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='360' height='288' filter='url(%23g)' opacity='.5'/%3E%3Cpath d='M0 .5h360M0 96.5h360M0 192.5h360' stroke='%23000' stroke-opacity='.22'/%3E%3Cpath d='M0 1.5h360M0 97.5h360M0 193.5h360' stroke='%23fff' stroke-opacity='.25'/%3E%3C/svg%3E") 0 0/360px 288px}:root[data-theme="brutal"] body{min-height:100vh}:root[data-theme="brutal"] #bulk{background:rgba(0,0,0,.62)}
 :root[data-theme="brutal"] *,:root[data-theme="brutal"] *::before,:root[data-theme="brutal"] *::after{border-radius:0!important}
 :root[data-theme="brutal"] h1,:root[data-theme="brutal"] h2,:root[data-theme="brutal"] h3{font-weight:400;line-height:1.02}:root[data-theme="brutal"] h2{font-size:27px}:root[data-theme="brutal"] .sec>h2,:root[data-theme="brutal"] .sec .ihead h2,:root[data-theme="brutal"] .sec .fhead h2{font-size:24px}
-:root[data-theme="brutal"] .top{flex-wrap:wrap;gap:4px 12px}:root[data-theme="brutal"] .top h1{width:100%;font-size:clamp(46px,17.5vw,120px);line-height:.95;margin-left:-2px}:root[data-theme="brutal"]{--chart:var(--mark)} :root[data-theme="brutal"] .stat i{height:16px;box-shadow:inset 0 0 0 2px #000} :root[data-theme="bauhaus"]{--chart:var(--blue)} :root[data-theme="bauhaus"] .stat i{border-radius:0;height:14px} @media (prefers-color-scheme:dark){:root[data-theme="bauhaus"]{--chart:var(--yellow)}}
+:root[data-theme="brutal"] .top{flex-wrap:wrap;gap:4px 12px}:root[data-theme="brutal"] .top h1{width:100%;font-size:clamp(46px,17.5vw,120px);line-height:.95;margin-left:-2px}:root[data-theme="brutal"]{--chart:var(--mark)} :root[data-theme="brutal"] .picks h1{font-size:clamp(34px,11vw,72px)} :root[data-theme="brutal"] .stat i{height:16px;box-shadow:inset 0 0 0 2px #000} :root[data-theme="bauhaus"]{--chart:var(--blue)} :root[data-theme="bauhaus"] .stat i{border-radius:0;height:14px} @media (prefers-color-scheme:dark){:root[data-theme="bauhaus"]{--chart:var(--yellow)}}
 :root[data-theme="brutal"] .headline{display:contents} :root[data-theme="brutal"] .top .count{flex:1} :root[data-theme="brutal"] .list li{border-bottom:3px solid #000}
 :root[data-theme="brutal"] .top .count{font:400 22px var(--head);color:var(--ink)}
 :root[data-theme="brutal"] .dhead h1{font-size:36px}:root[data-theme="brutal"] .dhead{align-items:start}
@@ -335,6 +336,9 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Zur Statistik': 'Back to statistics',
+  'Hierzu gibt es keine Titel mehr': 'No titles match this any more',
+  'Tippe auf eine Zeile, um die Titel zu sehen.': 'Tap a row to see its titles.',
   'Statistik': 'Statistics',
   'Statistik ansehen': 'View statistics',
   'Zeigt, wie sich deine Titel auf Formate, Länder, Jahrzehnte, Bewertungen und deine eigenen Klassen verteilen.': 'Shows how your titles are spread across formats, countries, decades, ratings and your own classes.',
@@ -1307,7 +1311,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.31</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.32</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -1722,7 +1726,7 @@ async function savePdf() {
 }
 
 /* ---------- Statistik ---------- */
-let statScope = 'all'; const statOpen = new Set();
+let statScope = 'all', statPick = null; const statOpen = new Set();
 // Staaten, die es nicht mehr gibt, und kurze Namen für häufige
 const OLD_LANDS = {SU:T('Sowjetunion'), XC:T('Tschechoslowakei'), YU:T('Jugoslawien'), DD:T('DDR'), XG:T('DDR'), US:'USA', GB:T('Großbritannien')};
 const landNames = (() => { try { return new Intl.DisplayNames([LOCALE], {type:'region', style:'short'}); } catch { return null; } })();
@@ -1733,34 +1737,36 @@ function tally(list, get) {
   const n = new Map(); list.forEach(it => new Set(get(it)).forEach(v => n.set(v, (n.get(v) || 0) + 1)));
   return [...n].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), LANG));
 }
+// Eine Zeile kennt ihre Bedingung, damit ein Tipp genau die gezählten Titel zeigt: [Name, Anzahl, Bedingung]
+const statRow = (list, l, test) => [l, list.filter(test).length, test];
 function scoreStat(id, title, list, get, steps, show) {
   const have = list.map(get).filter(v => typeof v === 'number'); if (!have.length) return null;
   const rest = list.length - have.length, mean = have.reduce((a, b) => a + b, 0) / have.length;
-  return {id, title, rows:steps.map(([l, from, to]) => [l, have.filter(v => v >= from && v < to).length]),
+  return {id, title, rows:steps.map(([l, from, to]) => statRow(list, l, i => { const v = get(i); return typeof v === 'number' && v >= from && v < to; })),
     note:`${T('Durchschnitt {0}.', show(mean))}${rest ? ` ${T('{0} Titel ohne Bewertung.', rest)}` : ''}`};
 }
 function statGroups(list) {
   const modes = statScope === 'all' ? ['movie', 'tv'] : [statScope], vis = f => modes.some(m => showsOn(f, m)), out = [];
-  const without = (rows, n) => n ? [...rows, [T('Ohne Angabe'), n]] : rows, dec = v => v.toFixed(1).replace('.', COMMA);
-  const listStat = f => { const o = active(f), has = it => o.filter(x => hasValue(it, f.id + ':' + x.id)); return {id:f.id, title:f.name, rows:without(o.map(x => [x.name, list.filter(it => hasValue(it, f.id + ':' + x.id)).length]), list.filter(it => !has(it).length).length), note:list.some(it => has(it).length > 1) ? T('Titel mit mehreren Einträgen zählen mehrfach.') : ''}; };
+  const row = (l, test) => statRow(list, l, test), without = (rows, test) => list.some(test) ? [...rows, row(T('Ohne Angabe'), test)] : rows, dec = v => v.toFixed(1).replace('.', COMMA);
+  const listStat = f => { const o = active(f), has = it => o.filter(x => hasValue(it, f.id + ':' + x.id)); return {id:f.id, title:f.name, rows:without(o.map(x => row(x.name, it => hasValue(it, f.id + ':' + x.id))), it => !has(it).length), note:list.some(it => has(it).length > 1) ? T('Titel mit mehreren Einträgen zählen mehrfach.') : ''}; };
   const fmt = field('format'); if (vis(fmt) && active(fmt).length) out.push(listStat(fmt));
-  if (statScope === 'wish') MEDIA.forEach(([k, l]) => { if (list.some(i => i.price)) out.push({id:'price' + k, title:T('Preis {0}', l), rows:without([1, 2, 3, 4, 5, 6, 0].map(b => [BANDS[b], list.filter(i => i.price?.[k] === b).length]), list.filter(i => (i.price?.[k] ?? null) === null).length)}); });
-  const lands = tally(list, i => i.countries || []);
-  if (lands.length) out.push({id:'land', title:T('Produktionsland'), top:true, rows:without(lands.map(([c, n]) => [landName(c), n]), list.filter(i => !i.countries?.length).length), note:list.some(i => i.countries?.length > 1) ? T('Titel aus mehreren Ländern zählen mehrfach.') : ''});
+  if (statScope === 'wish') MEDIA.forEach(([k, l]) => { if (list.some(i => i.price)) out.push({id:'price' + k, title:T('Preis {0}', l), rows:without([1, 2, 3, 4, 5, 6, 0].map(b => row(BANDS[b], i => i.price?.[k] === b)), i => (i.price?.[k] ?? null) === null)}); });
+  const landsOf = i => (i.countries || []).map(landName), lands = tally(list, landsOf);
+  if (lands.length) out.push({id:'land', title:T('Produktionsland'), top:true, rows:without(lands.map(([c]) => row(c, i => landsOf(i).includes(c))), i => !i.countries?.length), note:list.some(i => i.countries?.length > 1) ? T('Titel aus mehreren Ländern zählen mehrfach.') : ''});
   const years = list.map(i => +year(i)).filter(Boolean);
   if (years.length) {
     const from = Math.floor(Math.min(...years) / 10) * 10, rows = [];
-    for (let d = Math.floor(Math.max(...years) / 10) * 10; d >= from; d -= 10) rows.push([T('{0}er', d), years.filter(y => y >= d && y < d + 10).length]);
-    out.push({id:'decade', title:T('Jahrzehnt'), rows:without(rows, list.length - years.length)});
+    for (let d = Math.floor(Math.max(...years) / 10) * 10; d >= from; d -= 10) rows.push(row(T('{0}er', d), i => +year(i) >= d && +year(i) < d + 10));
+    out.push({id:'decade', title:T('Jahrzehnt'), rows:without(rows, i => !+year(i))});
   }
   if (vis(field('rating'))) out.push(scoreStat('rating', T('Deine Bewertung'), list, i => i.rating || null, [[T('5 Sterne'), 5, 6], [T('4 bis 4,5'), 4, 5], [T('3 bis 3,5'), 3, 4], [T('2 bis 2,5'), 2, 3], [T('0,5 bis 1,5'), 0, 2]], dec));
   const pct = [['90–100', 90, 101], ['80–89', 80, 90], ['70–79', 70, 80], ['60–69', 60, 70], ['50–59', 50, 60], [T('unter {0}', 50), 0, 50]];
   out.push(scoreStat('imdb', 'IMDb', list, i => i.ext?.imdb, [[T('9 und mehr'), 9, 11], [T('8 bis 8,9'), 8, 9], [T('7 bis 7,9'), 7, 8], [T('6 bis 6,9'), 6, 7], [T('5 bis 5,9'), 5, 6], [T('unter {0}', 5), 0, 5]], dec),
     scoreStat('rt', 'Rotten Tomatoes', list, i => i.ext?.rt, pct.map(([l, ...x]) => [l + (EN ? '%' : '\u00a0%'), ...x]), v => whole(v) + (EN ? '%' : '\u00a0%')), scoreStat('mc', 'Metacritic', list, i => i.ext?.mc, pct, whole));
-  const genres = tally(list, i => tmdbText(i, 'genres') || []); if (genres.length) out.push({id:'genre', title:T('Genre'), top:true, rows:genres, note:T('Titel mit mehreren Genres zählen mehrfach.')});
+  const genres = tally(list, i => tmdbText(i, 'genres') || []); if (genres.length) out.push({id:'genre', title:T('Genre'), top:true, rows:genres.map(([g]) => row(g, i => (tmdbText(i, 'genres') || []).includes(g))), note:T('Titel mit mehreren Genres zählen mehrfach.')});
   fields.filter(f => vis(f) && !['format', 'rating', 'note'].includes(f.id)).forEach(f => {
     if (f.type === 'list' && active(f).length) out.push(listStat(f));
-    else if (f.type === 'bool') { const n = list.filter(i => hasValue(i, f.id)).length; out.push({id:f.id, title:f.name, rows:[[T('Ja'), n], [T('Nein'), list.length - n]]}); }
+    else if (f.type === 'bool') out.push({id:f.id, title:f.name, rows:[row(T('Ja'), i => hasValue(i, f.id)), row(T('Nein'), i => !hasValue(i, f.id))]});
     else if (f.type === 'num') {
       const v = list.map(i => i.custom?.[f.id]).filter(x => typeof x === 'number'); if (!v.length) return;
       const sum = v.reduce((a, b) => a + b, 0), t = x => numText(f, Math.round(x * 100) / 100);
@@ -1772,13 +1778,23 @@ function statGroups(list) {
 function statHtml(g, total) {
   if (g.facts) return `<section><h2>${esc(g.title)}</h2><dl>${g.facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="muted">${g.note}</p></section>`;
   const max = Math.max(1, ...g.rows.map(x => x[1])), cut = g.top && g.rows.length > 12, open = statOpen.has(g.id), rows = cut && !open ? g.rows.slice(0, 10) : g.rows;
-  return `<section><h2 id="st-${g.id}">${esc(g.title)}</h2><table class="stat" aria-labelledby="st-${g.id}">${rows.map(([l, n]) => `<tr><th scope="row">${esc(l)}</th><td class="track" aria-hidden="true"><i style="width:${n ? Math.max(1.5, 100 * n / max) : 0}%"></i></td><td>${whole(n)}</td><td class="share">${n && 100 * n / total < 1 ? '<' + (EN ? '' : '\u00a0') + 1 : Math.round(100 * n / total)}${EN ? '' : '\u00a0'}%</td></tr>`).join('')}</table>
+  return `<section><h2 id="st-${g.id}">${esc(g.title)}</h2><ul class="stat" aria-labelledby="st-${g.id}">${rows.map(([l, n]) => { const t = `<span class="what">${esc(l)}</span><span class="track" aria-hidden="true"><i style="width:${n ? Math.max(1.5, 100 * n / max) : 0}%"></i></span> <span class="n">${whole(n)}</span> <span class="share">${n && 100 * n / total < 1 ? '<' + (EN ? '' : '\u00a0') + 1 : Math.round(100 * n / total)}${EN ? '' : '\u00a0'}%</span>`; return `<li>${n ? `<a href="${esc(statLink(g.id, l))}">${t}</a>` : `<div>${t}</div>`}</li>`; }).join('')}</ul>
     ${g.note ? `<p class="muted">${g.note}</p>` : ''}${cut ? `<div class="row"><button class="btn small" data-act="statall" data-v="${g.id}" aria-expanded="${open}">${open ? T('Weniger anzeigen') : T('Alle {0} anzeigen', g.rows.length)}</button></div>` : ''}</section>`;
 }
+const statLink = (id, label) => `#statistik/${statScope}/${id}/${encodeURIComponent(label)}`;
+const statList = () => statScope === 'all' ? [...items.values()].filter(i => i.own) : pool(statScope);
+// Ergebnis eines Balkens. Eigene Seite, die Filter der normalen Listen bleiben unberührt.
+function renderPicks() {
+  const all = statList(), g = statGroups(all).find(x => x.id === statPick.id), test = g?.rows?.find(x => x[0] === statPick.label)?.[2], list = test ? all.filter(test).sort(byTitle) : [];
+  const scope = statScope === 'all' ? T('Sammlung') : LISTS.find(l => l[0] === statScope)[1];
+  $('#main').innerHTML = `<div class="top picks"><div class="headline"><h1>${esc(statPick.label)}</h1><span class="count">${list.length}</span></div><div class="tools">${layoutButton()}</div></div>
+  <div class="pickinfo"><p class="muted">${esc(g?.title || '')}${g ? ', ' : ''}${scope}</p><button class="btn small back" data-act="statback">${T('Zur Statistik')}</button></div>
+  ${list.length ? `<ul class="grid${layout ? ' list' : ''}">${list.map(tile).join('')}</ul>` : `<div class="empty"><h2>${T('Hierzu gibt es keine Titel mehr')}</h2></div>`}`;
+}
 function renderStats() {
-  const list = statScope === 'all' ? [...items.values()].filter(i => i.own) : pool(statScope), seen = list.filter(i => i.seen).length, hours = list.filter(i => i.type === 'movie').reduce((a, i) => a + (i.runtime || 0), 0) / 60;
+  const list = statList(), seen = list.filter(i => i.seen).length, hours = list.filter(i => i.type === 'movie').reduce((a, i) => a + (i.runtime || 0), 0) / 60;
   $('#main').innerHTML = `<div class="top"><h1>${T('Statistik')}</h1></div><div class="chips">${[['all', T('Sammlung')], ...LISTS].map(([k, l]) => `<button class="chip" data-act="statscope" data-v="${k}" aria-pressed="${statScope === k}">${l}</button>`).join('')}</div><div class="fillinfo">${fillHtml()}</div>
-  ${list.length ? `<p class="lead">${T('{0} Titel, davon {1} gesehen.', list.length, whole(seen))}${hours >= 1 ? ` ${T('Alle Filme zusammen dauern rund {0} Stunden.', whole(hours))}` : ''}</p><div class="settings stats">${statGroups(list).map(g => statHtml(g, list.length)).join('')}</div>` : `<div class="empty"><h2>${T('Hier steht noch nichts')}</h2></div>`}`;
+  ${list.length ? `<p class="lead">${T('{0} Titel, davon {1} gesehen.', list.length, whole(seen))}${hours >= 1 ? ` ${T('Alle Filme zusammen dauern rund {0} Stunden.', whole(hours))}` : ''}</p><p class="muted">${T('Tippe auf eine Zeile, um die Titel zu sehen.')}</p><div class="settings stats">${statGroups(list).map(g => statHtml(g, list.length)).join('')}</div>` : `<div class="empty"><h2>${T('Hier steht noch nichts')}</h2></div>`}`;
 }
 
 /* ---------- Metadaten anpassen ---------- */
@@ -2110,7 +2126,7 @@ const Sync = {
     if (selecting || !$('#bulk').hidden || typing) { this.stale = true; return; }
     this.stale = false;
     if (openKey) { if (current()) renderDetail(); return; }
-    if (['filme', 'serien', 'wunschliste', 'mehr'].includes(view)) { const y = scrollY; renderView(); scrollTo(0, y); }
+    if (['filme', 'serien', 'wunschliste', 'mehr', 'statistik', 'treffer'].includes(view)) { const y = scrollY; renderView(); scrollTo(0, y); }
   },
   draw() { const el = $('#sync'); if (el && !el.contains(document.activeElement)) el.innerHTML = syncHtml(); else if ($('#syncstate')) $('#syncstate').innerHTML = syncState(); }
 };
@@ -2233,7 +2249,7 @@ async function fillMeta() {
     catch (e) { if (e.gone && items.get(key(it)) === it) { it.metaV = META; await save(it, false); } else bad++; }
     if (++n % 10 === 0) { drawList(); drawFill(); }
   });
-  filling = false; drawList(); drawFill(); if (view === 'statistik' && !openKey) { const y = scrollY; renderStats(); scrollTo(0, y); } fillExt();
+  filling = false; drawList(); drawFill(); if (['statistik', 'treffer'].includes(view) && !openKey) { const y = scrollY; renderView(); scrollTo(0, y); } fillExt();
   // Laufende Suche mit den neuen Namen auffrischen
   if (n && ['filme', 'serien', 'wunschliste'].includes(view) && filters[mode()].q && !selecting && !openKey) renderList();
 }
@@ -2297,7 +2313,7 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, treffer:renderPicks})[view](); }
 // Jeder Reiter merkt sich, wie weit gescrollt war. Unterseiten beginnen immer oben.
 const spots = {}, TABS = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'];
 history.scrollRestoration = 'manual';
@@ -2309,12 +2325,15 @@ function route() {
   const h = location.hash.slice(1), m = h.match(/^t\/((?:movie|tv)\/\d+)$/);
   if (m) { if (!$('#main').innerHTML) renderView(); openDetail(m[1]); return; }
   endSelect(); closeBulk(); askField = fieldError = '';
-  const wasOpen = !!openKey, next = ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'zuordnen', 'metadaten', 'statistik'].includes(h) ? h : 'filme', same = next === view;
+  const pick = h.match(/^statistik\/(all|movie|tv|wish)\/(\w+)\/(.+)$/), was = view;
+  if (pick) try { statPick = {id:pick[2], label:decodeURIComponent(pick[3])}; statScope = pick[1]; } catch { location.hash = 'statistik'; return; }
+  const wasOpen = !!openKey, next = pick ? 'treffer' : ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'zuordnen', 'metadaten', 'statistik'].includes(h) ? h : 'filme', same = next === view;
   const from = openKey; closeDetail(); if (!same) spots[view] = scrollY; view = next;
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (['zuordnen', 'metadaten', 'statistik'].includes(view) ? 'mehr' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (['zuordnen', 'metadaten', 'statistik', 'treffer'].includes(view) ? 'mehr' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const y = scrollY; renderView();
-  scrollTo(0, wasOpen && same ? y : !same && TABS.includes(view) ? spots[view] || 0 : 0);
+  scrollTo(0, wasOpen && same ? y : !same && (TABS.includes(view) || (view === 'statistik' && was === 'treffer')) ? spots[view] || 0 : 0);
   if (wasOpen && same) $(`#main a[href="#t/${from}"]:not([tabindex])`)?.focus({preventScroll:true});
+  else if (view === 'statistik' && was === 'treffer') $(`.stat a[href="${CSS.escape(statLink(statPick.id, statPick.label))}"]`)?.focus({preventScroll:true});
   else if (view === 'suche' && !search.q) $('#sq')?.focus();
 }
 
@@ -2341,7 +2360,7 @@ const actions = {
   kind(b) { search.kind = b.dataset.v; document.querySelectorAll('.chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); runSearch(); },
   layout() {
     layout = layout ? '' : 'liste'; try { localStorage.setItem('ansicht', layout); } catch {}
-    renderShelf(); $('[data-act=layout]').focus({preventScroll:true});
+    renderView(); $('[data-act=layout]').focus({preventScroll:true});
   },
   pdf() { pdf.state = 'choose'; openSheet(renderPdf); },
   pdffields() { pdf.state = 'fields'; renderPdf(); $('#bulk h2').focus(); },
@@ -2404,7 +2423,8 @@ const actions = {
     if (it[f]) toast(f === 'own' ? `${T('„{0}“ ist in deiner Sammlung.', nameOf(it))}` : `${T('„{0}“ steht auf der Wunschliste.', nameOf(it))}`);
     if (fresh && !it.meta) refresh(it).then(() => openKey === k && renderDetail()).catch(() => {});
   },
-  close() { if (cameFromApp) history.back(); else location.hash = view; },
+  close() { if (cameFromApp) history.back(); else location.hash = view === 'treffer' ? statLink(statPick.id, statPick.label) : view; },
+  statback() { if (cameFromApp) history.back(); else location.hash = 'statistik'; },
   async set(b) { const it = current(); setStatus(it, b.dataset.v); await touch(it); renderDetail(); refocus(b); },
   async format(b) { const it = current(), v = b.dataset.v; it.formats = it.formats.includes(v) ? it.formats.filter(x => x !== v) : [...it.formats, v]; await touch(it); renderDetail(); refocus(b); },
   editfield(b) { editing = editing === b.dataset.v ? '' : b.dataset.v; renderDetail(); refocus(b); },
