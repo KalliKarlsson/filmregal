@@ -161,6 +161,8 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .opt{padding:5px 0} .opt input[type=text]{flex:1;min-width:0;width:auto} .opt .btn{flex:none}
 .settings input[type=checkbox],.sheet input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:var(--mark)}
 .fhead{display:flex;align-items:center;gap:10px;margin-bottom:8px} .fhead h2{flex:1;min-width:0;margin:0}
+.btn.small{min-height:44px;padding:6px 14px;font-size:15px}
+.sec .fhead{min-height:44px}
 .mv{display:flex;gap:4px;flex:none!important} .mv .btn,.opt .btn.ib{width:40px;min-height:44px;padding:0;display:grid;place-items:center}
 .mv svg,.ib svg{width:18px;height:18px} .mv .btn:last-child svg{transform:rotate(180deg)} .opt{gap:7px}
 .grp{border-left:4px solid var(--line);padding-left:12px;margin:12px 0} .sheet .grp h3{margin-top:0}
@@ -703,7 +705,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.15</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.16</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -1034,7 +1036,7 @@ let detailError = '';
 const current = () => items.get(openKey) || preview;
 async function openDetail(k) {
   if (openKey === k) return;
-  $('#toast').hidden = true; openKey = k; confirmDelete = false; detailError = ''; preview = null;
+  $('#toast').hidden = true; openKey = k; confirmDelete = false; editing = ''; detailError = ''; preview = null;
   const [type, id] = k.split('/');
   if (!items.has(k)) preview = search.list.find(r => key(r) === k) || {...fromResult({id:+id}, type), title:''};
   const it = current();
@@ -1053,16 +1055,23 @@ function closeDetail() {
 }
 const STAR = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.5l6.400-.8z"/></svg><svg class="px" viewBox="0 0 13 13" aria-hidden="true"><path d="M6 0h1v1h-1zM5 1h3v1h-3zM5 2h3v1h-3zM4 3h5v1h-5zM0 4h13v1h-13zM1 5h11v1h-11zM2 6h9v1h-9zM3 7h7v1h-7zM3 8h7v1h-7zM2 9h9v1h-9zM2 10h4v1h-4zM7 10h4v1h-4zM1 11h3v1h-3zM9 11h3v1h-3zM1 12h1v1h-1zM11 12h1v1h-1z"/></svg>';
 const stars = v => `${String(v).replace('.', ',')} von 5 Sternen`;
+// Sobald etwas gewählt ist, stehen nur noch die gewählten Einträge da. „Ändern“ zeigt wieder alle.
+let editing = '';
+function choiceSection(f, it) {
+  const all = active(f), has = o => hasValue(it, f.id + ':' + o.id), some = all.filter(has), open = editing === f.id, list = some.length && !open ? some : all;
+  return `<div class="sec"><div class="fhead"><h2>${esc(f.name)}</h2>${open || (some.length && some.length < all.length) ? `<button class="btn small" data-act="editfield" data-v="${f.id}" aria-expanded="${open}" aria-label="${esc(f.name)}: ${open ? 'Fertig' : 'Ändern'}">${open ? 'Fertig' : 'Ändern'}</button>` : ''}</div>
+    <div class="row">${list.map(o => `<button class="chip" aria-pressed="${has(o)}" data-act="${f.id === 'format' ? 'format' : 'custom'}" data-v="${f.id === 'format' ? o.id : f.id + ':' + o.id}">${esc(o.name)}</button>`).join('')}</div></div>`;
+}
 // Ein Abschnitt je Klasse, in der selbst gewählten Reihenfolge. „Gesehen“ steht oben bei der Sammlung.
 function fieldSection(f, it, saved) {
   if (!f.on || f.id === 'seen') return '';
   if (f.id === 'ripped') return it.own ? `<div class="sec"><h2>Digitalisiert</h2><button class="btn${it.ripped ? ' on' : ''}" aria-pressed="${!!it.ripped}" data-act="set" data-v="ripped">${it.ripped ? 'Ja, digitalisiert' : 'Als digitalisiert markieren'}</button></div>` : '';
-  if (f.id === 'format') return it.own && formatList().length ? `<div class="sec"><h2>Format</h2><div class="row">${formatList().map(o => `<button class="chip" aria-pressed="${it.formats.includes(o.id)}" data-act="format" data-v="${o.id}">${esc(o.name)}</button>`).join('')}</div></div>` : '';
+  if (f.id === 'format') return it.own && formatList().length ? choiceSection(f, it) : '';
   if (!saved) return '';
   if (f.id === 'rating') return `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">${it.rating ? `${stars(it.rating)}. Nochmal antippen zum Entfernen.` : 'Linke Hälfte für einen halben, rechte für einen ganzen Stern.'}</p></div>`;
   if (f.id === 'note') return `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" maxlength="5000" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>`;
-  if (f.type === 'list' && !active(f).length) return '';
-  return `<div class="sec"><h2>${esc(f.name)}</h2><div class="row">${(f.type === 'bool' ? [[f.id, 'Ja']] : active(f).map(o => [f.id + ':' + o.id, o.name])).map(([k, l]) => `<button class="chip" aria-pressed="${hasValue(it, k)}" data-act="custom" data-v="${k}">${esc(l)}</button>`).join('')}</div></div>`;
+  if (f.type === 'list') return active(f).length ? choiceSection(f, it) : '';
+  return `<div class="sec"><h2>${esc(f.name)}</h2><div class="row"><button class="chip" aria-pressed="${hasValue(it, f.id)}" data-act="custom" data-v="${f.id}">Ja</button></div></div>`;
 }
 function renderDetail() {
   const it = current(), el = $('#detail'); if (!it || !openKey) return;
@@ -1568,6 +1577,7 @@ const actions = {
   close() { if (cameFromApp) history.back(); else location.hash = view; },
   async set(b) { const it = current(); setStatus(it, b.dataset.v); await touch(it); renderDetail(); refocus(b); },
   async format(b) { const it = current(), v = b.dataset.v; it.formats = it.formats.includes(v) ? it.formats.filter(x => x !== v) : [...it.formats, v]; await touch(it); renderDetail(); refocus(b); },
+  editfield(b) { editing = editing === b.dataset.v ? '' : b.dataset.v; renderDetail(); refocus(b); },
   async custom(b) { const it = current(); setValue(it, b.dataset.v, !hasValue(it, b.dataset.v)); await touch(it); renderDetail(); refocus(b); },
   async season(b) { const it = current(), s = it.seasons.find(x => x.n === +b.dataset.n); s[b.dataset.v] = !s[b.dataset.v]; deriveSeries(it); await touch(it); renderDetail(); refocus(b); },
   async rate(b) { const it = current(), v = +b.dataset.v; it.rating = it.rating === v ? 0 : v; await touch(it); renderDetail(); refocus(b); },
