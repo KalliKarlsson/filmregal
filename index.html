@@ -156,6 +156,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .srows{overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .sheet h3{margin:16px 0 4px}
 .sheet h2{outline:0;margin-bottom:10px} .sheet>.row{margin-top:18px}
+.where{padding:10px 0;border-bottom:1px solid var(--line)} .where>span{font-weight:600} .where .row,.grp>.row{margin-top:8px;gap:8px;flex-wrap:wrap}
 .brow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
 .brow span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600} .brow .chip{padding:8px 13px}
 .settings label.sw,.sheet label.sw,.opt{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;font-weight:500;border-bottom:1px solid var(--line)}
@@ -245,7 +246,11 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 
 /* ---------- Metadaten ----------
    Jede Klasse ist entweder eine Liste von Einträgen (list) oder Ja/Nein (bool).
-   on: sichtbar und auswählbar, filter: im Filter angeboten. Ausblenden löscht nie Werte. */
+   on: sichtbar und auswählbar, filter: im Filter angeboten, lists: auf welchen Listen. Ausblenden löscht nie Werte. */
+const LISTS = [['movie', 'Filme'], ['tv', 'Serien'], ['wish', 'Wunschliste']];
+// Format und Digitalisiert beschreiben die eigene Ausgabe, auf der Wunschliste gibt es sie nicht
+const listsFor = id => LISTS.map(l => l[0]).filter(l => l !== 'wish' || !['format', 'ripped'].includes(id));
+const cleanLists = (id, v) => { const all = listsFor(id), l = Array.isArray(v) ? all.filter(x => v.includes(x)) : all; return l.length ? l : all; };
 const BASE = [
   {id:'ripped', name:'Digitalisiert', type:'bool', on:true, filter:true},
   {id:'format', name:'Format', type:'list', on:true, filter:false, options:[['dvd', 'DVD'], ['blu', 'Blu-ray'], ['uhd', '4K'], ['dig', 'Digital']].map(([id, name]) => ({id, name, on:true}))},
@@ -265,12 +270,12 @@ function cleanFields(raw) {
   };
   const out = BASE.map(b => {
     const f = list.find(x => x.id === b.id) || {};
-    return {...b, on:f.on !== false, ...(b.type === 'fixed' ? {} : {filter:typeof f.filter === 'boolean' ? f.filter : b.filter}), ...(b.options ? {options:opts(f.options, b.options)} : {})};
+    return {...b, on:f.on !== false, lists:cleanLists(b.id, f.lists), ...(b.type === 'fixed' ? {} : {filter:typeof f.filter === 'boolean' ? f.filter : b.filter}), ...(b.options ? {options:opts(f.options, b.options)} : {})};
   });
   list.forEach(f => {
     if (!/^k\w{1,30}$/.test(f.id) || !cleanName(f.name) || seenIds.has(f.id)) return;
     seenIds.add(f.id);
-    out.push({id:f.id, name:cleanName(f.name), type:f.type === 'bool' ? 'bool' : 'list', on:f.on !== false, filter:f.filter !== false, own:true, ...(f.type === 'bool' ? {} : {options:opts(f.options, [])})});
+    out.push({id:f.id, name:cleanName(f.name), type:f.type === 'bool' ? 'bool' : 'list', on:f.on !== false, lists:cleanLists(f.id, f.lists), filter:f.filter !== false, own:true, ...(f.type === 'bool' ? {} : {options:opts(f.options, [])})});
   });
   // pos gibt es erst, wenn jemand selbst sortiert hat. Vorher stehen eigene Klassen vor Bewertung und Notiz.
   const at = f => { const p = list.find(x => x.id === f.id)?.pos; return Number.isFinite(p) ? p : 1e6; };
@@ -279,10 +284,12 @@ function cleanFields(raw) {
 }
 let fields = cleanFields();
 const field = id => fields.find(f => f.id === id);
-const isOn = id => !!field(id)?.on;
+const showsOn = (f, m) => f.on && (!m || f.lists.includes(m));
+const isOn = (id, m) => { const f = field(id); return !!f && showsOn(f, m); };
+// Die Liste, zu der ein Titel gehört. Lose Titel zählen nach ihrer Art.
+const listOf = it => it.wish ? 'wish' : it.type;
 const active = f => f.options.filter(o => o.on);
-const formatList = () => isOn('format') ? active(field('format')) : [];
-const customFields = () => fields.filter(f => f.own && f.on && (f.type === 'bool' || active(f).length));
+const formatList = m => isOn('format', m) ? active(field('format')) : [];
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 // Zeilen für Filter und Mehrfachänderung. Schlüssel: „seen“, „format:dvd“, „k…:o…“
 function rowsFor(list) {
@@ -291,6 +298,7 @@ function rowsFor(list) {
 function hasValue(it, k) {
   const [f, o] = k.split(':');
   if (f === 'type') return it.type === o;
+  if (f === 'price') { const v = it.price?.[o.slice(0, 3)] ?? null; return o[3] === 'x' ? v === null : v === +o[3]; }
   if (f === 'format') return it.formats.includes(o);
   if (f === 'seen' || f === 'ripped') return !!it[f];
   const v = it.custom?.[f];
@@ -521,7 +529,7 @@ async function touch(it) {
 /* ---------- Ansichten ---------- */
 const year = it => (it.date || '').slice(0, 4);
 function caseHtml(it, w = 342) {
-  const b = (isOn('seen') && it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
+  const b = (isOn('seen', listOf(it)) && it.seen ? `<span class="tick">${CHECK}<span class="sr">Gesehen</span></span>` : '');
   return `<span class="case"><span class="cover">${esc(it.title)}${it.poster ? `<img src="${esc(poster(it.poster, w))}" alt="" loading="lazy">` : ''}</span>${b ? `<span class="badges">${b}</span>` : ''}</span>`;
 }
 function tile(it) {
@@ -530,22 +538,33 @@ function tile(it) {
   else {
     if (it.type === 'tv' && it.seasons) {
       const r = regular(it), n = r.filter(s => s.seen).length;
-      if (isOn('seen') && n && n < r.length) info = `${n} von ${r.length} gesehen`;
+      if (isOn('seen', it.type) && n && n < r.length) info = `${n} von ${r.length} gesehen`;
       else if (r.length) info = r.length === 1 ? '1 Staffel' : `${r.length} Staffeln`;
     }
-    info = [info, ...formatList().filter(f => it.formats.includes(f.id)).map(f => f.name)].map(esc).filter(Boolean).join(', ');
+    info = [info, ...formatList(it.type).filter(f => it.formats.includes(f.id)).map(f => f.name)].map(esc).filter(Boolean).join(', ');
   }
   const pick = selecting ? ` role="checkbox" aria-checked="${selecting.has(key(it))}"` : '';
   return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it)}<span class="name">${esc(it.title)}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}</a></li>`;
 }
 // Alle gesetzten Filter müssen zutreffen
-const filterGroups = m => rowsFor(fields.filter(f => f.on && f.filter && (m !== 'wish' || !['format', 'ripped'].includes(f.id))));
+const filterGroups = m => [...(m === 'wish' && pool('wish').some(i => i.price) ? priceGroups() : []), ...rowsFor(fields.filter(f => showsOn(f, m) && f.filter))];
+const priceGroups = () => MEDIA.map(([k, l]) => ({title:`Preis ${l}`, any:true, rows:[...[1, 2, 3, 4, 5, 6, 0].map(b => [`price:${k}${b}`, BANDS[b]]), [`price:${k}x`, 'Ohne Angabe']], pre:l + ' '}));
+// Je Medium genügt eine der gewählten Preisstufen, sonst muss alles zutreffen
+function passes(it, on) {
+  const any = {};
+  for (const x of on) {
+    const ok = hasValue(it, x.k) === x.yes;
+    if (!x.k.startsWith('price:')) { if (!ok) return false; }
+    else { const g = x.k.slice(0, 9); any[g] = any[g] || ok; }
+  }
+  return Object.values(any).every(Boolean);
+}
 function activeFilters(m) {
-  const names = new Map(filterGroups(m).flatMap(g => g.rows.map(([k, l]) => [k, l])));
+  const names = new Map(filterGroups(m).flatMap(g => g.rows.map(([k, l]) => [k, (g.pre || '') + l])));
   if (m === 'wish') names.set('type:movie', 'Filme').set('type:tv', 'Serien');
   return Object.entries(filters[m].on).filter(([k, v]) => v && names.has(k)).map(([k, v]) => ({k, yes:v === 'ja', label:(v === 'ja' ? '' : 'Nicht: ') + names.get(k)}));
 }
-const sorts = () => Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating') : k === 'price' ? mode() === 'wish' : true);
+const sorts = () => Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating', mode()) : k === 'price' ? mode() === 'wish' : true);
 const yearSort = dir => (a, b) => !year(a) - !year(b) || dir * year(a).localeCompare(year(b));
 const SORT = {title:['Titel A–Z', () => 0], yearNew:['Jahr, neueste zuerst', yearSort(-1)], yearOld:['Jahr, älteste zuerst', yearSort(1)], added:['Zuletzt hinzugefügt', (a, b) => b.added - a.added], rating:['Beste Bewertung', (a, b) => b.rating - a.rating], price:['Preis, günstigste zuerst', (a, b) => cheapest(a) - cheapest(b)]};
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'de', {numeric:true});
@@ -555,7 +574,7 @@ const loose = () => [...items.values()].filter(i => !i.own && !i.wish).sort(byTi
 const options = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
 
 function renderShelf() {
-  if (filters[mode()].sort === 'rating' && !isOn('rating')) filters[mode()].sort = 'title';
+  if (filters[mode()].sort === 'rating' && !isOn('rating', mode())) filters[mode()].sort = 'title';
   const type = mode(), f = filters[type], all = pool(type), label = {movie:'Filme', tv:'Serien', wish:'Wunschliste'}[type];
   if (!all.length) {
     $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>Hier steht noch nichts</h2><p>Suche einen Titel und tippe auf „${type === 'wish' ? 'Wunschliste' : 'Sammlung'}“.</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:'Film', tv:'Serie', wish:'Titel'}[type]} suchen</button></a></div>` : setupHtml()}`;
@@ -624,7 +643,7 @@ function drawChips(on) {
 function renderList() {
   const on = activeFilters(mode()); drawChips(on);
   const type = mode(), f = filters[type], all = pool(type), words = searchWords(f.q);
-  const some = all.filter(i => on.every(x => hasValue(i, x.k) === x.yes)), rank = new Map(some.map(i => [i, words.length ? searchRank(i, words) : 0]));
+  const some = all.filter(i => passes(i, on)), rank = new Map(some.map(i => [i, words.length ? searchRank(i, words) : 0]));
   let list = some.filter(i => rank.get(i) >= 0);
   // Erst wenn nichts genau passt, auch ähnlich geschriebene Wörter gelten lassen
   similarOnly = !list.length && words.length > 0;
@@ -707,7 +726,7 @@ function renderMore() {
   <section><h2>Backup oder Liste einlesen</h2><div id="imp">${importHtml()}</div></section>
   ${loose().length ? `<section style="max-width:none"><h2>Weitere Titel</h2><p>Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   <section><h2>TMDB-Zugang</h2>${token ? '<p>Verbunden.</p><div class="row"><button class="btn danger" data-act="untoken">Token entfernen</button></div>' : tokenForm()}</section>
-  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.17</p></section></div>`;
+  <section><h2>Datenquelle</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Filmdaten und Bilder: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p class="muted">Filmregal, Version 1.18</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -750,15 +769,17 @@ function redraw(draw, k, v) {
 function sheetRow(act, k, l, cur, none, no = true) {
   return `<div class="brow" role="group" aria-label="${esc(l)}"><span>${esc(l)}</span>${[['', none], ['ja', 'Ja'], ...(no ? [['nein', 'Nein']] : [])].map(([v, t]) => `<button class="chip" data-act="${act}" data-k="${k}" data-v="${v}" aria-pressed="${(cur || '') === v}">${t}</button>`).join('')}</div>`;
 }
-const sheetGroups = (groups, act, vals, none) => groups.map(g => `<div${g.title ? ' class="grp"' : ''}>${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.rows.map(([k, l]) => sheetRow(act, k, l, vals[k], none)).join('')}</div>`).join('');
+const anyGroup = (g, vals) => `<div class="grp"><h3>${esc(g.title)}</h3><div class="row" role="group" aria-label="${esc(g.title)}">${g.rows.map(([k, l]) => `<button class="chip" data-act="fany" data-k="${k}" data-v="ja" aria-pressed="${vals[k] === 'ja'}">${esc(l)}</button>`).join('')}</div></div>`;
+const sheetGroups = (groups, act, vals, none) => groups.map(g => g.any ? anyGroup(g, vals) : `<div${g.title ? ' class="grp"' : ''}>${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.rows.map(([k, l]) => sheetRow(act, k, l, vals[k], none)).join('')}</div>`).join('');
 function renderFilter() {
-  const m = mode();
-  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">Filter</h2><p class="muted">Angezeigt wird nur, worauf alles zutrifft.</p><div class="srows">${sheetGroups(filterGroups(m), 'fset', filters[m].on, 'Egal')}</div>
+  const m = mode(), groups = filterGroups(m);
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">Filter</h2><p class="muted">Angezeigt wird nur, worauf alles zutrifft.${groups.some(g => g.any) ? ' Beim Preis kannst du mehrere Stufen wählen.' : ''}</p><div class="srows">${sheetGroups(groups, 'fset', filters[m].on, 'Egal')}</div>
     <div class="row"><button class="btn main" data-act="bclose">${shown.length} Titel anzeigen</button><button class="btn" data-act="fclear">Zurücksetzen</button></div></div>`;
 }
 function bulkGroups() {
-  const wish = mode() === 'wish';
-  return rowsFor(fields.filter(f => f.on && f.type !== 'fixed' && (!wish || bulk.own || !['format', 'ripped'].includes(f.id))));
+  // Wandern Titel in die Sammlung, gelten die Angaben ihrer neuen Liste
+  const to = bulk.own ? [...new Set([...selecting].map(k => k.split('/')[0]))] : [mode()];
+  return rowsFor(fields.filter(f => f.type !== 'fixed' && to.some(m => showsOn(f, m))));
 }
 function renderBulk() {
   const wish = mode() === 'wish', n = selecting.size, some = Object.values(bulk).some(Boolean);
@@ -771,7 +792,7 @@ async function applyBulk() {
   const next = structuredClone(list), now = Date.now();
   next.forEach(it => {
     if (bulk.own === 'ja' && !it.own) setStatus(it, 'own');
-    rows.forEach(k => setValue(it, k, bulk[k] === 'ja'));
+    rows.filter(k => isOn(k.split(':')[0], listOf(it))).forEach(k => setValue(it, k, bulk[k] === 'ja'));
     it.updated = now;
   });
   if (!await persist(() => Storage.putMany(next))) return;
@@ -876,7 +897,7 @@ class PdfFile {
 function pdfFields() {
   const m = mode(), own = m !== 'wish';
   return [['year', 'Jahr', true], !own && ['kind', 'Film oder Serie', true], !own && ['price', 'Geschätzter Preis', true], m === 'tv' && ['seasons', 'Staffeln', true],
-    ...fields.filter(f => f.on && (own || !['format', 'ripped'].includes(f.id)) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note']),
+    ...fields.filter(f => showsOn(f, m) && (!f.options || active(f).length)).map(f => [f.id, f.name, f.id !== 'note']),
     ['genres', 'Genre', false], ['by', m === 'tv' ? 'Idee' : m === 'wish' ? 'Regie oder Idee' : 'Regie', false], m !== 'tv' && ['runtime', 'Laufzeit', false], ['barcodes', 'Barcode', false]].filter(Boolean);
 }
 let pdfPick = {};
@@ -982,7 +1003,7 @@ async function makePdf(kind) {
         if (n >= 0) doc.draw(n, x, y, w, h);
         else { doc.rect(x, y, w, h, .9); wrapText(it.title, 9, w - 12, 6, true).forEach((l, j) => doc.text(l, x + 6, y + 18 + j * 11, 9, {bold:true, gray:.3})); }
         const t = wrapText(it.title, 8, w, 2, true); t.forEach((l, j) => doc.text(l, x, y + h + 10 + j * 9.5, 8, {bold:true}));
-        const sub = [year(it), wish ? (it.type === 'tv' ? 'Serie' : 'Film') : '', isOn('rating') && it.rating ? `${String(it.rating).replace('.', ',')}/5` : ''].filter(Boolean).join('  ');
+        const sub = [year(it), wish ? (it.type === 'tv' ? 'Serie' : 'Film') : '', isOn('rating', listOf(it)) && it.rating ? `${String(it.rating).replace('.', ',')}/5` : ''].filter(Boolean).join('  ');
         doc.text(sub, x, y + h + 10 + t.length * 9.5, 7.5, {gray:.35});
       });
     } else {
@@ -1039,9 +1060,9 @@ function renderFields() {
     const n = usage(f, o);
     return askField === f.id + ':' + (o || '') ? `<div class="ask"><p><strong>„${esc(name)}“ löschen?</strong> ${n ? `Die Angabe verschwindet bei ${n} ${n === 1 ? 'Titel' : 'Titeln'}.` : 'Kein Titel verwendet diese Angabe.'}</p><div class="row"><button class="btn danger" data-act="fdel" data-k="${f.id}" data-o="${o || ''}">Löschen</button><button class="btn" data-act="fkeep">Behalten</button></div></div>` : '';
   };
-  $('#main').innerHTML = `<div class="top"><h1>Metadaten</h1></div><div class="settings fields"><p>Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.</p>
+  $('#main').innerHTML = `<div class="top"><h1>Metadaten</h1></div><div class="settings fields"><p>Unter „Anzeigen bei“ legst du fest, auf welchen Listen eine Angabe vorkommt. Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.</p>
   ${fields.map((f, i) => `<section data-field="${f.id}"><div class="fhead">${f.own ? `<h2><label class="sr" for="n-${f.id}">Name der Klasse</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}${mv(f, '', f.name, i, fields.length)}</div>
-    ${f.id === 'seen' ? '<p class="muted">Der Knopf steht bei Filmen und Serien immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.</p>' : ''}${sw('Anzeigen', 'on', f, f.on)}${f.type === 'fixed' ? '' : sw('Danach filtern können', 'filter', f, f.filter)}
+    ${f.id === 'seen' ? '<p class="muted">Der Knopf steht bei Filmen und Serien immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.</p>' : ''}${sw('Anzeigen', 'on', f, f.on)}${f.on ? `<div class="where" role="group" aria-label="${esc(f.name)} anzeigen bei"><span>Anzeigen bei</span><div class="row">${LISTS.filter(l => listsFor(f.id).includes(l[0])).map(([k, l]) => `<button class="chip" data-act="flist" data-k="${f.id}" data-v="${k}" aria-pressed="${f.lists.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}${f.type === 'fixed' ? '' : sw('Danach filtern können', 'filter', f, f.filter)}
     ${f.options ? `<h3>Einträge</h3>${f.options.map((o, j) => `<div class="opt">${o.own ? `<input type="text" aria-label="Name des Eintrags" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger ib" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${esc(o.name)} löschen">${ICON_X}</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${esc(o.name)} anzeigen" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}>${mv(f, o.id, o.name, j, f.options.length)}</div>${del(f, o.id, o.name)}`).join('')}
       <div class="opt"><input type="text" id="a-${f.id}" aria-label="Neuer Eintrag für ${esc(f.name)}" placeholder="Neuer Eintrag" maxlength="40"><button class="btn" data-act="oadd" data-k="${f.id}">Hinzufügen</button></div>` : ''}
     ${fieldError && fieldError[0] === f.id ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
@@ -1064,6 +1085,7 @@ async function setField(t) {
     if (!name || taken(list, name, x.id)) { fieldError = [f.id, name ? `„${name}“ gibt es schon.` : 'Der Name darf nicht leer sein.']; return redrawFields(); }
     x.name = name;
   }
+  if (what === 'on') redrawFields(`[data-fset=on][data-k=${f.id}]`);
   await saveFields();
 }
 async function deleteField(k, o) {
@@ -1109,9 +1131,9 @@ function choiceSection(f, it) {
 }
 // Ein Abschnitt je Klasse, in der selbst gewählten Reihenfolge. „Gesehen“ steht oben bei der Sammlung.
 function fieldSection(f, it, saved) {
-  if (!f.on || f.id === 'seen') return '';
+  if (!showsOn(f, listOf(it)) || f.id === 'seen') return '';
   if (f.id === 'ripped') return it.own ? `<div class="sec"><h2>Digitalisiert</h2><button class="btn${it.ripped ? ' on' : ''}" aria-pressed="${!!it.ripped}" data-act="set" data-v="ripped">${it.ripped ? 'Ja, digitalisiert' : 'Als digitalisiert markieren'}</button></div>` : '';
-  if (f.id === 'format') return it.own && formatList().length ? choiceSection(f, it) : '';
+  if (f.id === 'format') return it.own && active(f).length ? choiceSection(f, it) : '';
   if (!saved) return '';
   if (f.id === 'rating') return `<div class="sec"><h2>Deine Bewertung</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<span class="star">${STAR}<span class="fill" style="width:${it.rating >= n ? 100 : it.rating === n - .5 ? 50 : 0}%">${STAR}</span>${[n - .5, n].map(v => `<button data-act="rate" data-v="${v}" aria-pressed="${v === it.rating}" aria-label="${stars(v)}"></button>`).join('')}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">${it.rating ? `${stars(it.rating)}. Nochmal antippen zum Entfernen.` : 'Linke Hälfte für einen halben, rechte für einen ganzen Stern.'}</p></div>`;
   if (f.id === 'note') return `<div class="sec"><h2><label for="note">Notiz</label></h2><textarea id="note" maxlength="5000" placeholder="Zum Beispiel Regalplatz oder verliehen an">${esc(it.note)}</textarea></div>`;
@@ -1126,11 +1148,11 @@ function renderDetail() {
   el.innerHTML = `<div class="dbar"><button data-act="close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM4 2h3v1h-3zM3 3h4v1h-4zM2 4h9v1h-9zM1 5h10v1h-10zM1 6h10v1h-10zM2 7h9v1h-9zM3 8h4v1h-4zM4 9h3v1h-3zM5 10h2v1h-2z"/></svg>Zurück</button></div><div class="dbody">
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(it.title || 'Wird geladen …')}</h1><span class="sub">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
-  ${it.title ? `<div class="sec"><div class="three">${b('own', 'Sammlung')}${isOn('seen') ? b('seen', 'Gesehen') : ''}${b('wish', 'Wunschliste')}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
+  ${it.title ? `<div class="sec"><div class="three">${b('own', 'Sammlung')}${isOn('seen', listOf(it)) ? b('seen', 'Gesehen') : ''}${b('wish', 'Wunschliste')}</div>${saved && !it.own && !it.wish ? '<p class="muted" style="margin:12px 0 0">Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.</p>' : ''}</div>
   ${it.seasons && it.seasons.length ? `<div class="sec"><h2>Staffeln</h2>${it.seasons.map(s => {
     const out = isOut(s) || (s.n === 0 && (!s.date || s.date <= today()));
     const info = `${s.eps} ${s.eps === 1 ? 'Folge' : 'Folgen'}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
-    return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen') ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
+    return `<div class="season"><div><strong>${esc(s.name)}</strong><br><span class="sub">${esc(info)}</span></div>${out || s.own || s.seen ? (isOn('seen', listOf(it)) ? ['own', 'seen'] : ['own']).map(f => `<button class="btn${s[f] ? ' on' : ''}" aria-pressed="${s[f]}" aria-label="${esc(s.name)} ${f === 'own' ? 'in der Sammlung' : 'gesehen'}" data-act="season" data-n="${s.n}" data-v="${f}">${f === 'own' ? 'Sammlung' : 'Gesehen'}</button>`).join('') : '<span class="sub">Noch nicht erschienen</span>'}</div>`;
   }).join('')}</div>` : ''}
   ${saved && it.wish ? priceSection(it) : ''}
   ${fields.map(f => fieldSection(f, it, saved)).join('')}
@@ -1564,6 +1586,7 @@ function route() {
 const actions = {
   filter() { openSheet(renderFilter); },
   fset(b) { const {k, v} = b.dataset; filters[mode()].on[k] = v; renderList(); redraw(renderFilter, k, v); },
+  fany(b) { const o = filters[mode()].on, k = b.dataset.k; if (o[k]) delete o[k]; else o[k] = 'ja'; renderList(); redraw(renderFilter, k, 'ja'); },
   fclear() { const m = mode(), t = Object.entries(filters[m].on).filter(([k]) => k.startsWith('type:')); filters[m].on = Object.fromEntries(t); renderList(); renderFilter(); $('#bulk h2').focus(); },
   fdrop(b) { delete filters[mode()].on[b.dataset.k]; renderList(); $('#fchips button')?.focus({preventScroll:true}); },
   ftype(b) { const o = filters[mode()].on, k = b.dataset.k, v = o[k]; delete o['type:movie']; delete o['type:tv']; if (!v) o[k] = 'ja'; renderList(); $(`#fchips [data-k="${k}"]`).focus({preventScroll:true}); },
@@ -1583,6 +1606,12 @@ const actions = {
     fields.push({id, name, type, on:true, filter:true, own:true, ...(type === 'list' ? {options:[]} : {})});
     fields = cleanFields(fields); await saveFields(); renderFields(); $(`[data-field="${id}"]`).scrollIntoView({block:'center'});
     if (type === 'list') $('#a-' + id).focus({preventScroll:true}); toast(`„${name}“ angelegt.`);
+  },
+  async flist(b) {
+    const f = field(b.dataset.k), v = b.dataset.v, l = f.lists.includes(v) ? f.lists.filter(x => x !== v) : [...f.lists, v];
+    // Ohne eine einzige Liste ist die Angabe ganz ausgeblendet
+    if (l.length) f.lists = cleanLists(f.id, l); else { f.on = false; toast(`„${f.name}“ ist jetzt überall ausgeblendet.`); }
+    redrawFields(l.length ? `[data-act=flist][data-k=${f.id}][data-v=${v}]` : `[data-fset=on][data-k=${f.id}]`); await saveFields();
   },
   async oadd(b) {
     const f = field(b.dataset.k), name = cleanName($('#a-' + f.id).value); fieldError = '';
