@@ -363,6 +363,9 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Exportiert wird deine Auswahl: {0} Titel. Sortierung: {1}.': 'This exports your selection: {0} title. Sorted by: {1}.|This exports your selection: {0} titles. Sorted by: {1}.',
+  'Eigene Auswahl': 'Own selection',
+  'Auswahl als PDF exportieren': 'Export selection as PDF',
   'Der Emmy ist der bekannteste Fernsehpreis der USA und wird seit 1949 verliehen.': 'The Emmy is the best-known television award in the United States and has been presented since 1949.',
   'Der Fernsehpreis der British Academy of Film and Television Arts wird seit 1955 verliehen.': 'The television award of the British Academy of Film and Television Arts has been presented since 1955.',
   'Der Fernsehpreis der US-amerikanischen und kanadischen Kritikervereinigung wird seit 2011 verliehen.': 'The television award of the American and Canadian critics’ association has been presented since 2011.',
@@ -2164,7 +2167,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.43</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.44</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -2188,7 +2191,7 @@ function endSelect() {
 }
 function drawSelection() {
   const n = selecting.size, all = shown.length && shown.every(k => selecting.has(k));
-  $('#selbar').innerHTML = `<div><strong aria-live="polite">${T('{0} ausgewählt', n)}</strong><div class="row"><button class="btn" data-act="selall">${all ? T('Keine') : T('Alle')}</button><button class="btn" data-act="selend">${T('Abbrechen')}</button><button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>${T('Ändern')}</button></div></div>`;
+  $('#selbar').innerHTML = `<div><strong aria-live="polite">${T('{0} ausgewählt', n)}</strong><div class="row"><button class="btn" data-act="selall">${all ? T('Keine') : T('Alle')}</button><button class="btn" data-act="selend">${T('Abbrechen')}</button><button class="btn" data-act="pdf" aria-label="${T('Auswahl als PDF exportieren')}"${n ? '' : ' disabled'}>PDF</button><button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>${T('Ändern')}</button></div></div>`;
 }
 function toggleTile(a) {
   const k = a.hash.slice(3);
@@ -2497,13 +2500,19 @@ function extState() {
   return `<p class="muted">${rest ? `${T('{0} von {1} Titeln sind aktuell.{2}', all.length - rest, all.length, extRun ? T(' Weitere werden geladen.') : '')}` : T('Alle Titel sind aktuell.')}</p>${!extRun && rest && (extError || wait) ? `<p class="err">${esc(wait ? T('Das Tageslimit von OMDb ist erreicht. Die App macht später automatisch weiter.') : extError)}</p><div class="row"><button class="btn" data-act="extgo">${T('Erneut versuchen')}</button></div>` : ''}`;
 }
 function drawExt() { const el = $('#extstate'); if (el) el.innerHTML = extState(); }
+// Mit einer Mehrfachauswahl kommen genau diese Titel in die PDF, auch wenn ein Filter sie gerade verdeckt. Sonst alles Angezeigte.
+const pdfPicked = () => !!selecting?.size;
+function pdfList() {
+  if (!pdfPicked()) return shown.map(k => items.get(k)).filter(Boolean);
+  const by = sortBy(filters[mode()].sort)[1]; return pool(mode()).filter(i => selecting.has(key(i))).sort((a, b) => by(a, b) || byTitle(a, b));
+}
 function pdfScope() {
   const m = mode(), f = filters[m], on = activeFilters(m).map(x => x.label);
   if (f.q.trim()) on.push(`${T('Suche „{0}“', f.q.trim())}`);
   return {name:{movie:T('Filme'), tv:T('Serien'), wish:T('Wunschliste')}[m], filter:on.join(', '), sort:sortBy(f.sort)[0]};
 }
 async function makePdf(kind) {
-  const run = ++pdf.run, list = shown.map(k => items.get(k)).filter(Boolean), scope = pdfScope(), wish = mode() === 'wish', doc = new PdfFile();
+  const run = ++pdf.run, list = pdfList(), picked = pdfPicked(), scope = pdfScope(), wish = mode() === 'wish', doc = new PdfFile();
   Object.assign(pdf, {state:'work', done:0, all:0, missing:0, error:'', file:null}); renderPdf();
   try {
     const pics = new Map();
@@ -2521,7 +2530,7 @@ async function makePdf(kind) {
     let y;
     const first = () => {
       doc.page(); doc.text(scope.name, M, 58, 22, {bold:true}); y = 76;
-      const info = [`${T('{0} Titel', list.length)}`, scope.filter && `${T('Filter: {0}', scope.filter)}`, `${T('Sortierung: {0}', scope.sort)}`, `${T('Stand: {0}', new Date().toLocaleDateString(LOCALE))}`].filter(Boolean).join('   ');
+      const info = [`${T('{0} Titel', list.length)}`, picked ? T('Eigene Auswahl') : scope.filter && `${T('Filter: {0}', scope.filter)}`, `${T('Sortierung: {0}', scope.sort)}`, `${T('Stand: {0}', new Date().toLocaleDateString(LOCALE))}`].filter(Boolean).join('   ');
       wrapText(info, 9, W - 2 * M).forEach(l => { doc.text(l, M, y, 9, {gray:.35}); y += 12; });
       y += 8;
     };
@@ -2558,18 +2567,18 @@ async function makePdf(kind) {
       });
     }
     doc.pages.forEach((page, i) => { doc.text(T('Filmregal. Filmdaten und Bilder: TMDB'), M, H - 20, 7.5, {gray:.45, page}); const s = `${T('Seite {0} von {1}', i + 1, doc.pages.length)}`; doc.text(s, W - M - textWidth(s, 7.5), H - 20, 7.5, {gray:.45, page}); });
-    const slug = {Filme:'filme', Serien:'serien', Wunschliste:'wunschliste'}[scope.name];
+    const slug = {movie:'filme', tv:'serien', wish:'wunschliste'}[mode()] + (picked ? '-auswahl' : '');
     pdf.file = new File([doc.blob(scope.name)], `${slug}-${kind === 'poster' ? 'poster' : 'liste'}-${today()}.pdf`, {type:'application/pdf'});
     pdf.pages = doc.pages.length; pdf.state = 'ready';
   } catch (e) { if (run !== pdf.run) return; pdf.state = 'choose'; pdf.error = T('Die PDF konnte nicht erstellt werden. Versuche es mit einem engeren Filter oder als Liste.'); }
   renderPdf(); $('#bulk h2').focus();
 }
 function renderPdf() {
-  const s = pdfScope(), n = shown.length; let body;
+  const s = pdfScope(), n = pdfList().length; let body;
   if (pdf.state === 'work') body = `<p>${pdf.all ? `${T('Poster werden geladen: {0} von {1}', pdf.done, pdf.all)}` : T('PDF wird erstellt …')}</p><div class="bar"><i style="width:${pdf.all ? Math.round(100 * pdf.done / pdf.all) : 50}%"></i></div><div class="row"><button class="btn" data-act="bclose">${T('Abbrechen')}</button></div>`;
   else if (pdf.state === 'ready') { const mb = pdf.file.size / 1e6; body = `<p>${T('Fertig: {0} {1}, {2} MB.', pdf.pages, pdf.pages === 1 ? T('Seite') : T('Seiten'), mb < .1 ? T('unter 0,1') : mb.toFixed(1).replace('.', COMMA))}</p>${pdf.missing ? `<p>${T('{0} Poster ließen sich nicht laden. Dort steht der Titel.', pdf.missing)}</p>` : ''}<div class="row"><button class="btn main" data-act="pdfsave">${T('PDF sichern')}</button><button class="btn" data-act="bclose">${T('Schließen')}</button></div>`; }
   else if (pdf.state === 'fields') body = `<p>${T('Welche Angaben sollen neben dem Titel stehen?')}</p><div class="srows">${pdfFields().map(([k, l]) => `<label class="sw"><span>${esc(l)}</span><input type="checkbox" data-pdf="${k}"${pdfHas(k) ? ' checked' : ''}></label>`).join('')}</div><div class="row"><button class="btn main" data-act="pdfmake" data-v="liste">${T('PDF erstellen')}</button><button class="btn" data-act="pdf">${T('Zurück')}</button></div>`;
-  else body = n ? `<p>${T('Exportiert wird, was gerade angezeigt wird: {0} Titel{1}. Sortierung: {2}.', n, s.filter ? `${T(', Filter: {0}', esc(s.filter))}` : T(', ohne Filter'), esc(s.sort))}</p>${pdf.error ? `<p class="err" role="alert">${esc(pdf.error)}</p>` : ''}<div class="row"><button class="btn main" data-act="pdffields">${T('Als Liste')}</button><button class="btn main" data-act="pdfmake" data-v="poster">${T('Mit Postern')}</button><button class="btn" data-act="bclose">${T('Zurück')}</button></div>` : `<p>${T('Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.')}</p><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div>`;
+  else body = n ? `<p>${pdfPicked() ? T('Exportiert wird deine Auswahl: {0} Titel. Sortierung: {1}.', n, esc(s.sort)) : T('Exportiert wird, was gerade angezeigt wird: {0} Titel{1}. Sortierung: {2}.', n, s.filter ? `${T(', Filter: {0}', esc(s.filter))}` : T(', ohne Filter'), esc(s.sort))}</p>${pdf.error ? `<p class="err" role="alert">${esc(pdf.error)}</p>` : ''}<div class="row"><button class="btn main" data-act="pdffields">${T('Als Liste')}</button><button class="btn main" data-act="pdfmake" data-v="poster">${T('Mit Postern')}</button><button class="btn" data-act="bclose">${T('Zurück')}</button></div>` : `<p>${T('Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.')}</p><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div>`;
   $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('Als PDF exportieren')}</h2>${body}</div>`;
 }
 async function savePdf() {
