@@ -682,7 +682,7 @@ const WORDS = {en:{
   'Datenquelle': 'Data source',
   'Filmdaten und Bilder:': 'Film data and images:',
   '{0} Titel im Backup gefunden.': 'Found {0} title in the backup.|Found {0} titles in the backup.',
-  'Beim Zusammenführen gilt bei doppelten Titeln der neuere Stand. Beim Ersetzen wird deine jetzige Sammlung ({0}) gelöscht.': 'Merging keeps the newer version of duplicate titles. Replacing deletes your current collection ({0}).',
+  'Beim Zusammenführen gilt bei doppelten Titeln je Angabe der neuere Stand, und fehlende eigene Angaben werden ergänzt. Beim Ersetzen wird deine jetzige Sammlung ({0}) gelöscht.': 'When merging, the newer value counts for each entry of duplicate titles, and missing entries of your own are filled in. Replacing deletes your current collection ({0}).',
   'Zusammenführen': 'Merge',
   'Sammlung ersetzen': 'Replace collection',
   'Abbrechen': 'Cancel',
@@ -1085,6 +1085,64 @@ const seenState = it => it.seen ? 2 : it.type === 'tv' && (it.seasons || []).som
 /* ---------- Speicher ----------
    Alle Zugriffe laufen über dieses Objekt. Für eine Online-Datenbank
    muss später nur dieser Teil ersetzt werden. */
+/* ---------- Zusammenführen einzelner Angaben ----------
+   Jede eigene Angabe (Sammlung, Sterne, Notiz, jede eigene Klasse …) hat in „m“ ihren eigenen Änderungszeitpunkt.
+   So überschreibt ein zweiter Tab, ein anderes Gerät oder das Nachladen im Hintergrund nie eine Angabe, die dort gar nicht geändert wurde.
+   „m._“ gilt für alles ohne eigenen Eintrag. Titel aus älteren Versionen haben kein „m“, dort gilt „updated“. */
+const J = v => JSON.stringify(v ?? null);
+const userKeys = it => [...(it.type === 'tv' ? ['list'] : ['list', 'seen']), 'ripped', 'rating', 'note', 'formats', 'price', 'barcodes', ...Object.keys(it.custom || {})];
+function userVal(it, f) {
+  if (f[0] === 'k') return it.custom?.[f] ?? null;
+  if (f !== 'list') return f === 'price' ? it.price || null : it[f] || (f === 'rating' ? 0 : f === 'note' ? '' : ['formats', 'barcodes'].includes(f) ? [] : false);
+  // Bei Serien hängen Sammlung und Gesehen an den Staffeln und gehören deshalb zusammen
+  return it.type === 'tv' ? [!!it.own, !!it.wish, !!it.seen, (it.seasons || []).filter(s => s.own || s.seen).map(s => [s.n, !!s.own, !!s.seen])] : [!!it.own, !!it.wish];
+}
+function setUser(it, f, v) {
+  if (f[0] === 'k') { const c = {...it.custom}; if (v === null) delete c[f]; else c[f] = v; it.custom = c; }
+  else if (f !== 'list') it[f] = v;
+  else {
+    [it.own, it.wish] = v;
+    if (it.type === 'tv') { it.seen = v[2]; if (it.seasons) it.seasons = it.seasons.map(s => { const x = v[3].find(y => y[0] === s.n); return {...s, own:!!x?.[1], seen:!!x?.[2]}; }); }
+  }
+}
+const stampOf = (it, f) => it.m ? it.m[f] ?? it.m._ ?? 0 : it.updated || 0;
+const allKeys = (...l) => [...new Set(l.flatMap(it => [...userKeys(it), ...Object.keys(it.m || {}).filter(k => k[0] === 'k')]))];
+const blankOf = it => ({type:it.type, custom:{}});
+const sameUser = (a, b) => allKeys(a, b).every(f => J(userVal(a, f)) === J(userVal(b, f)));
+// Zuletzt gespeicherter Stand je Titel, daran erkennt die App, was sich geändert hat
+const base = new Map();
+const remember = it => base.set(key(it), {u:it.updated || 0, v:Object.fromEntries(allKeys(it).map(f => [f, J(userVal(it, f))]))});
+function stamp(it, all) {
+  const b = base.get(key(it)), now = Date.now();
+  if (all) { it.m = {_:now}; it.updated = now; return remember(it); }
+  const blank = blankOf(it), hit = [...new Set([...allKeys(it), ...Object.keys(b?.v || {})])].filter(f => J(userVal(it, f)) !== (b ? b.v[f] ?? J(userVal(blank, f)) : J(userVal(blank, f))));
+  if (!hit.length) return b ? undefined : remember(it);
+  const m = {...(it.m || {_:b ? b.u : 0})};
+  // Auch bei einer nachgehenden Uhr zählt die neue Eingabe jünger als der Stand, den sie ersetzt
+  hit.forEach(f => { m[f] = Math.max(now, (m[f] ?? m._ ?? 0) + 1); }); it.m = m;
+  if (!(it.updated > (b?.u || 0))) it.updated = Math.max(now, (b?.u || 0) + 1);
+  remember(it);
+}
+function mergeItem(a, b) {
+  const late = (a.updated || 0) >= (b.updated || 0) ? a : b, meta = (a.metaV || 0) - (b.metaV || 0) || (a.meta || 0) - (b.meta || 0), info = meta > 0 ? a : meta < 0 ? b : late;
+  const out = {...info, custom:{}, added:late.added || a.added || b.added || 0, updated:Math.max(a.updated || 0, b.updated || 0), ext:extAt(a) >= extAt(b) ? a.ext : b.ext, aw:awAt(a) >= awAt(b) ? a.aw : b.aw};
+  const old = !a.m && !b.m, m = {_:Math.max(a.m ? a.m._ || 0 : a.updated || 0, b.m ? b.m._ || 0 : b.updated || 0)};
+  for (const f of allKeys(a, b)) {
+    const x = userVal(a, f), y = userVal(b, f), s = stampOf(a, f), t = stampOf(b, f); let v = x;
+    if (J(x) !== J(y)) {
+      // Fehlt eine Angabe ohne erkennbares Löschen, ist sie verloren gegangen: Dann gilt die vorhandene
+      const gone = (v, it) => (f[0] === 'k' ? v === null : f === 'note' && !v) && !it.m?.[f];
+      v = gone(x, a) !== gone(y, b) ? gone(x, a) ? y : x : s !== t ? s > t ? x : y : late === a && a.updated !== b.updated ? x : late === b ? y : J(x) > J(y) ? x : y;
+    }
+    setUser(out, f, v); if (Math.max(s, t) !== m._ || J(x) !== J(y)) m[f] = Math.max(s, t);
+  }
+  if (old && sameUser(a, b)) delete out.m; else out.m = m;
+  return out;
+}
+const cleanM = x => { if (!x || typeof x !== 'object') return undefined; const o = {}; for (const [k, v] of Object.entries(x)) if (/^(_|list|seen|ripped|rating|note|formats|price|barcodes|k\w{1,30})$/.test(k) && Number.isFinite(v) && v >= 0) o[k] = v; return Object.keys(o).length ? o : undefined; };
+// Andere offene Tabs erfahren, welche Titel sich geändert haben
+const tabs = 'BroadcastChannel' in window ? new BroadcastChannel('filmregal') : null;
+const tellTabs = m => { try { tabs?.postMessage(m); } catch {} };
 const Storage = {
   db: null,
   open() {
@@ -1109,21 +1167,52 @@ const Storage = {
   write(fn, marks) {
     return new Promise((ok, no) => {
       const t = this.db.transaction(['items', 'settings'], 'readwrite'), out = t.objectStore('settings');
-      fn(t.objectStore('items'));
+      fn(t.objectStore('items'), out);
       if (this.track) marks.forEach(([k, del]) => out.put({k, del, t:Date.now(), id:Math.random()}, 'out:' + k));
-      t.oncomplete = () => { ok(); if (this.track && marks.length) Sync.soon(); };
+      t.oncomplete = () => { ok(); tellTabs({keys:marks.map(m => m[0])}); if (this.track && marks.length) Sync.soon(); };
       t.onerror = t.onabort = () => no(t.error);
     });
   },
-  put(it) { return this.write(s => { s.put(it, key(it)); }, [[key(it), false]]); },
-  del(k) { return this.write(s => { s.delete(k); }, [[k, true]]); },
-  putMany(list, clear) {
-    const keep = new Set(list.map(key)), gone = clear ? [...items.keys()].filter(k => !keep.has(k)) : [];
-    return this.write(s => { if (clear) s.clear(); list.forEach(it => s.put(it, key(it))); }, [...gone.map(k => [k, true]), ...list.map(it => [key(it), false])]);
+  // „quiet“: Nur Nachgeladenes. Was inzwischen gelöscht wurde, bleibt dann gelöscht.
+  async store(list, {clear, quiet} = {}) {
+    const had = new Set(list.map(key).filter(k => base.has(k))), seen = new Set(list.map(key)), gone = clear ? [...new Set([...items.keys(), ...base.keys()])].filter(k => !seen.has(k)) : [], fixed = [], lost = [];
+    list.forEach(it => stamp(it, clear));
+    await this.write(s => {
+      if (clear) s.clear();
+      list.forEach(it => {
+        const k = key(it); if (clear) return void s.put(it, k);
+        const q = s.get(k); q.onsuccess = () => {
+          if (!q.result) { if (quiet && had.has(k)) lost.push(k); else s.put(it, k); return; }
+          const all = mergeItem(it, q.result); s.put(all, k); if (!sameUser(all, it) || extAt(all) > extAt(it) || awAt(all) > awAt(it) || all.metaV > (it.metaV || 0)) fixed.push([it, all]);
+        };
+      });
+    }, [...gone.map(k => [k, true]), ...list.map(it => [key(it), false])]);
+    gone.forEach(k => base.delete(k)); lost.forEach(k => { base.delete(k); items.delete(k); });
+    fixed.forEach(([it, all]) => { const live = items.get(key(it)); for (const x of new Set([it, live])) if (x) Object.assign(x, mergeItem(x, all)); remember(it); });
   },
+  put(it, quiet) { return this.store([it], {quiet}); },
+  del(k) { base.delete(k); return this.write(s => { s.delete(k); }, [[k, true]]); },
+  putMany(list, clear, quiet) { return this.store(list, {clear, quiet}); },
+  many(keys) { return this.tx('items', s => { const o = new Map(); keys.forEach(k => { const q = s.get(k); q.onsuccess = () => q.result && o.set(k, q.result); }); return {result:o}; }); },
+  // Stand aus der Datenbank einarbeiten. Weiß dieses Gerät mehr, geht das Ergebnis wieder zurück.
+  async absorb(list, dels) {
+    const back = [];
+    await this.write((s, out) => {
+      dels.forEach(k => s.delete(k));
+      list.forEach(row => { const k = key(row), q = s.get(k); q.onsuccess = () => {
+        const mine = q.result, all = mine ? mergeItem(mine, row) : row;
+        if (mine && !sameUser(all, row)) { if (all.updated <= row.updated) all.updated = row.updated + 1; out.put({k, del:false, t:Date.now(), id:Math.random()}, 'out:' + k); }
+        s.put(all, k); back.push(all);
+      }; });
+    }, []);
+    dels.forEach(k => { items.delete(k); base.delete(k); });
+    back.forEach(all => this.adopt(all)); tellTabs({keys:[...dels, ...back.map(key)]});
+  },
+  // Gespeicherten Stand in die Anzeige übernehmen, ohne gerade Eingegebenes zu verlieren
+  adopt(all) { const k = key(all), live = items.get(k); if (live) Object.assign(live, mergeItem(live, all)); else items.set(k, all); remember(all); },
   putFields(f, at = Date.now()) { fieldsAt = at; return Promise.all([this.set('fields', f), this.set('fieldsAt', at), this.write(() => {}, [['fields', false]])]); },
   // Aus der Datenbank Übernommenes gilt nicht als neue Änderung
-  apply(puts, dels, clear) { return this.tx('items', s => { if (clear) s.clear(); puts.forEach(it => s.put(it, key(it))); dels.forEach(k => s.delete(k)); }); },
+  wipe() { base.clear(); return this.tx('items', s => { s.clear(); }).then(() => tellTabs({all:true})); },
   outbox() { return this.tx('settings', s => s.getAll(IDBKeyRange.bound('out:', 'out:\uffff'))); },
   settle(sent) {
     return this.tx('settings', s => sent.forEach(o => { const q = s.get('out:' + o.k); q.onsuccess = () => { if (q.result?.id === o.id) s.delete('out:' + o.k); }; }));
@@ -1154,7 +1243,7 @@ function countChange() { changes++; Storage.set('changes', changes).catch(() => 
 async function save(it, counts = true) {
   if (counts) it.updated = Date.now();
   items.set(key(it), it);
-  if (await persist(() => Storage.put(it)) && counts) countChange();
+  if (await persist(() => Storage.put(it, !counts)) && counts) countChange();
 }
 
 /* ---------- TMDB ---------- */
@@ -2075,13 +2164,13 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.42</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.43</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
   if (pendingImport) {
     const n = pendingImport.length;
-    return `<p><strong>${T('{0} Titel im Backup gefunden.', n)}</strong></p><p>${T('Beim Zusammenführen gilt bei doppelten Titeln der neuere Stand. Beim Ersetzen wird deine jetzige Sammlung ({0}) gelöscht.', items.size)}</p>
+    return `<p><strong>${T('{0} Titel im Backup gefunden.', n)}</strong></p><p>${T('Beim Zusammenführen gilt bei doppelten Titeln je Angabe der neuere Stand, und fehlende eigene Angaben werden ergänzt. Beim Ersetzen wird deine jetzige Sammlung ({0}) gelöscht.', items.size)}</p>
     <div class="row"><button class="btn main" data-act="imerge">${T('Zusammenführen')}</button><button class="btn danger" data-act="ireplace">${T('Sammlung ersetzen')}</button><button class="btn" data-act="icancel">${T('Abbrechen')}</button></div>`;
   }
   return `<label for="file">${T('Datei')}</label><input type="file" id="file" accept=".json,.txt,application/json,text/plain">
@@ -2371,7 +2460,7 @@ async function fillExt() {
   const todo = extList(); if (!todo.length) return;
   extRun = true; extError = ''; drawExt();
   let batch = [], bad = 0, stop = false, n = 0; const k = omdb.key;
-  const flush = async () => { const b = batch; batch = []; if (b.length && !await persist(() => Storage.putMany(b))) stop = true; drawExt(); };
+  const flush = async () => { const b = batch; batch = []; if (b.length && !await persist(() => Storage.putMany(b, false, true))) stop = true; drawExt(); };
   await pool4(todo, async it => {
     if (stop || bad > 5 || omdb.key !== k || !items.has(key(it))) return;
     try {
@@ -2767,7 +2856,7 @@ async function fillAwards() {
       const todo = [...items.values()].filter(i => (i.own || i.wish) && awDue(i)), part = todo.filter(i => i.type === todo[0].type).slice(0, todo[0]?.type === 'tv' ? 20 : 40); if (!part.length) break;
       const got = await loadAwards(part), put = [];
       part.forEach(p => { const it = items.get(key(p)); if (it) { it.aw = got.get(key(p)); put.push(it); } });
-      if (!await persist(() => Storage.putMany(put))) break;
+      if (!await persist(() => Storage.putMany(put, false, true))) break;
       n += put.length; if (openKey && got.has(openKey)) drawAwards();
       await new Promise(f => setTimeout(f, 1000));
     }
@@ -2778,7 +2867,7 @@ async function fillAwards() {
 async function peekAwards(it) {
   if (!awDue(it) || !field('awards').on || Date.now() < awPause) return;
   try {
-    const x = (await loadAwards([it])).get(key(it)), now = items.get(key(it)); (now || it).aw = x; if (now) await Storage.putMany([now]);
+    const x = (await loadAwards([it])).get(key(it)), now = items.get(key(it)); (now || it).aw = x; if (now) await Storage.putMany([now], false, true);
     if (openKey === key(it)) drawAwards();
   } catch { awPause = Date.now() + 6e4; }
 }
@@ -2920,7 +3009,7 @@ function cleanItem(r) {
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
   return {type:r.type, id:r.id, title:r.title, date:day(r.date), poster:/^\/[\w.-]+$/.test(r.poster) ? r.poster : '', overview:str(r.overview),
     genres:arr(r.genres), cast:arr(r.cast), by:arr(r.by), runtime:num(r.runtime), meta:num(r.meta), series:str(r.series).slice(0, 150), alt:arr(r.alt).slice(0, 20).map(t => t.slice(0, 150)), metaV:num(r.metaV), countries:arr(r.countries).filter(c => /^[A-Z]{2}$/.test(c)).slice(0, 30), en:r.en && typeof r.en === 'object' ? {title:str(r.en.title).slice(0, 300), overview:str(r.en.overview), genres:arr(r.en.genres), series:str(r.en.series).slice(0, 150)} : null, own:!!r.own, wish:!!r.wish, seen:!!r.seen, ripped:!!r.ripped,
-    rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), price:cleanPrice(r.price), ext:cleanExt(r.ext), aw:cleanAw(r.aw), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
+    rating:Math.min(5, Math.max(0, Math.round(num(r.rating) * 2) / 2)), formats:arr(r.formats).filter(f => /^[a-z]\w{1,30}$/.test(f)), custom:cleanCustom(r.custom), note:str(r.note), price:cleanPrice(r.price), ext:cleanExt(r.ext), aw:cleanAw(r.aw), m:cleanM(r.m), barcodes:arr(r.barcodes).filter(b => /^\d{6,14}$/.test(b)), added:num(r.added), updated:num(r.updated),
     seasons:Array.isArray(r.seasons) ? r.seasons.filter(s => s && Number.isInteger(s.n)).map(s => ({n:s.n, name:str(s.name), eps:num(s.eps), date:day(s.date), own:!!s.own, seen:!!s.seen})) : null};
 }
 function readImport(text) {
@@ -2937,7 +3026,7 @@ function readImport(text) {
 }
 let pendingFields = null;
 async function finishImport(replace) {
-  const list = pendingImport.filter(i => replace || !items.has(key(i)) || items.get(key(i)).updated < i.updated);
+  const list = pendingImport.map(i => { const mine = !replace && items.get(key(i)); return mine ? mergeItem(mine, i) : i; }).filter(i => { const mine = items.get(key(i)); return replace || !mine || !sameUser(mine, i); });
   if (!await persist(() => Storage.putMany(list, replace))) return;
   if (replace) items.clear();
   list.forEach(i => items.set(key(i), i));
@@ -3009,7 +3098,7 @@ const Sync = {
   },
   async link(uid, col, upload) {
     this.choice = null;
-    if (!upload) { await Storage.apply([], [], true); items.clear(); fields = cleanFields(); fieldsAt = 0; await Storage.set('fields', fields); await Storage.set('fieldsAt', 0); }
+    if (!upload) { await Storage.wipe(); items.clear(); fields = cleanFields(); fieldsAt = 0; await Storage.set('fields', fields); await Storage.set('fieldsAt', 0); }
     await Storage.clearOutbox();
     if (upload) await Storage.markAll([...items.keys(), 'fields']);
     this.info = {owner:uid, col, rev:0, merge:upload, last:0, out:false};
@@ -3043,18 +3132,14 @@ const Sync = {
       for (const row of rows) {
         if (row.key === 'fields') { remoteFields = row; continue; }
         const mine = items.get(row.key), wait = waiting.get(row.key), at = mine ? mine.updated || 0 : wait?.del ? wait.t : -1;
-        if (at > row.updated) continue;
-        if (row.deleted) { if (mine) dels.push(row.key); continue; }
-        const it = cleanItem(row.data);
-        if (!it || key(it) !== row.key || (mine && at === row.updated && mine.meta >= it.meta && extAt(mine) >= extAt(it) && awAt(mine) >= awAt(it))) continue;
-        if (mine && extAt(mine) > extAt(it)) it.ext = mine.ext;
-        if (mine && awAt(mine) > awAt(it)) it.aw = mine.aw;
+        if (row.deleted) { if (mine && at <= row.updated) dels.push(row.key); continue; }
+        const it = cleanItem(row.data); if (!it || key(it) !== row.key) continue;
+        it.updated = row.updated;
+        if (!mine && wait?.del && wait.t > row.updated) continue;
+        if (mine && at >= row.updated && sameUser(mine, it) && extAt(mine) >= extAt(it) && awAt(mine) >= awAt(it) && (mine.metaV || 0) >= it.metaV && mine.meta >= it.meta) continue;
         puts.push(it);
       }
-      if (puts.length || dels.length) {
-        puts.forEach(it => items.set(key(it), it)); dels.forEach(k => items.delete(k));
-        await Storage.apply(puts, dels); any = true;
-      }
+      if (puts.length || dels.length) { await Storage.absorb(puts, dels); any = true; }
       if (remoteFields && Array.isArray(remoteFields.data?.fields)) {
         const other = cleanFields(remoteFields.data.fields);
         if (this.info.merge) { fields = mergeFields(fields, other); await Storage.putFields(fields); any = true; }
@@ -3069,9 +3154,10 @@ const Sync = {
   async push() {
     const all = await Storage.outbox();
     for (let i = 0; i < all.length; i += 200) {
-      const part = all.slice(i, i + 200);
+      // Immer den gespeicherten Stand senden, er enthält auch Änderungen aus anderen Tabs
+      const part = all.slice(i, i + 200), disk = await Storage.many(part.map(o => o.k));
       const rows = part.map(o => o.k === 'fields' ? {key:'fields', updated:fieldsAt || o.t, data:{fields}}
-        : items.has(o.k) ? {key:o.k, updated:items.get(o.k).updated || 0, data:items.get(o.k)} : {key:o.k, updated:o.t, deleted:true});
+        : disk.has(o.k) ? {key:o.k, updated:disk.get(o.k).updated || 0, data:disk.get(o.k)} : {key:o.k, updated:o.t, deleted:true});
       await this.rpc('push', {p_collection:this.info.col, p_rows:rows});
       await Storage.settle(part);
       this.pending = all.length - i - part.length; this.draw();
@@ -3606,7 +3692,7 @@ addEventListener('hashchange', route);
   try {
     await Storage.open();
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
-    (await Storage.all()).forEach(i => items.set(key(i), i));
+    (await Storage.all()).forEach(i => { items.set(key(i), i); remember(i); });
     token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await loadStack();
     await Sync.load();
@@ -3621,6 +3707,16 @@ addEventListener('hashchange', route);
   if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
 })();
 document.addEventListener('visibilitychange', () => { if (scan?.step === 'cam' && !scan.camError) document.hidden ? stopCam() : startCam(); Sync.run(); if (!document.hidden) extSoon(); });
+if (tabs) tabs.onmessage = async e => {
+  const d = e.data || {};
+  if (d.all) { items.clear(); base.clear(); (await Storage.all()).forEach(i => Storage.adopt(i)); }
+  else if (d.keys?.length) {
+    const ks = d.keys.filter(k => k !== 'fields'), now = await Storage.many(ks);
+    ks.forEach(k => { if (now.has(k)) Storage.adopt(now.get(k)); else { items.delete(k); base.delete(k); } });
+  }
+  if (d.all || d.keys?.includes('fields')) { const at = await Storage.get('fieldsAt') || 0; if (at >= fieldsAt) { fields = cleanFields(await Storage.get('fields')); fieldsAt = at; } }
+  Sync.refreshView();
+};
 addEventListener('online', () => Sync.run());
 setInterval(() => { if (!document.hidden) Sync.run(); if (Sync.stale) Sync.refreshView(); }, 60000);
 // iOS hält die Seite im Hintergrund an, danach weitermachen
