@@ -156,6 +156,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 :root[data-theme="bauhaus"] .have,:root[data-theme="brutal"] .have,:root[data-theme="16bit"] .have{border-radius:0} #sfoot,#boxfoot{gap:8px} .scan .line+.row{margin-top:10px} .results.boxed li{display:block;padding:0} .boxed label{display:grid;grid-template-columns:26px 44px 1fr;gap:12px;align-items:center;padding:10px 0;margin:0;font-weight:400;cursor:pointer} #sfoot{gap:8px} #sfoot .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 12px} .addto svg{flex:none;width:20px;height:20px}
 @media (max-width:360px){.results.slim li{grid-template-columns:44px 1fr} .acts{grid-column:2}}
 .autos textarea{min-height:120px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto} .autos .steps .row{margin:8px 0 6px} .autos .srows{padding:3px} .autos .srows p{margin:0 0 12px} .autos .chips{padding:0;margin:6px 0 12px}
+:root[data-theme="brutal"] .top h1.long{font-size:clamp(38px,15.4vw,110px)}
+.recbtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin:2px 0 12px} .recbtn svg{width:22px;height:22px}
+.why{display:block;font-size:14px;margin-top:4px;line-height:1.35} .results .gone{display:flex;align-items:center;justify-content:space-between;gap:12px} #recs .results .ico{width:46px;padding:0} #recs .results .ico svg{width:20px;height:20px} #recs>.row{margin:18px 0;flex-wrap:wrap} .reihe{margin:26px 0 0} .reihe h2{margin:0} .reihe>.muted{margin:4px 0 0} .reihe .results{margin:4px 0 12px}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
 .season .btn{min-height:44px;padding:8px 11px;font-size:14px}
@@ -356,6 +359,30 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Empfehlungen': 'Recommendations',
+  'Filmreihen': 'Film series',
+  '{0} von {1} Titeln ausgewertet …': '{0} of {1} titles analysed …',
+  'Empfehlungen werden zusammengestellt …': 'Putting together recommendations …',
+  '„{0}“ wird nicht mehr empfohlen.': '“{0}” will no longer be recommended.',
+  'Nicht mehr empfehlen': 'Do not recommend again',
+  '{0} und {1}': '{0} and {1}',
+  'Weil du {0} gut bewertet hast': 'Because you rated {0} highly',
+  'Ähnlich wie {0}': 'Similar to {0}',
+  'Ausgeblendete zurückholen ({0})': 'Bring back hidden titles ({0})',
+  'Mehr zeigen': 'Show more',
+  'Diese Reihen sind in deiner Sammlung noch nicht vollständig. Gut bewertete und fast vollständige stehen oben.': 'These series are not yet complete in your collection. Highly rated and nearly complete ones come first.',
+  'Keine Lücken gefunden': 'No gaps found',
+  'In deinen Filmreihen fehlt nichts, was du nicht schon auf der Wunschliste hast.': 'Nothing is missing from your film series that is not already on your wishlist.',
+  '{0} auf der Wunschliste': '{0} on your wishlist',
+  'deine Bewertung im Schnitt {0}': 'your average rating {0}',
+  'Alle {0} fehlenden Teile zeigen': 'Show all {0} missing parts',
+  'Eine Reihe mit höchstens 2 Sternen im Schnitt ist ausgelassen.': 'One series with an average of 2 stars or less is left out.',
+  '{0} Reihen mit höchstens 2 Sternen im Schnitt sind ausgelassen.': '{0} series with an average of 2 stars or less are left out.',
+  'Bewerte Titel mit Sternen, dann richten sich die Empfehlungen stärker nach deinem Geschmack.': 'Rate titles with stars and the recommendations will follow your taste more closely.',
+  'Andere Vorschläge': 'Other suggestions',
+  'Noch keine Empfehlungen': 'No recommendations yet',
+  'Dafür braucht die App Serien in deiner Sammlung.': 'The app needs series in your collection for this.',
+  'Dafür braucht die App Filme in deiner Sammlung.': 'The app needs films in your collection for this.',
   'Öffne links die Projekteinstellungen (Zahnrad) und setze den Haken bei „Manifestdatei „appsscript.json“ im Editor anzeigen“.': 'Open the project settings (gear) on the left and tick “Show "appsscript.json" manifest file in editor”.',
   'Kopiere die Berechtigungen. Gehe zurück zum Editor, öffne dort „appsscript.json“, ersetze den Text und speichere.': 'Copy the permissions. Go back to the editor, open “appsscript.json”, replace the text and save.',
   'Berechtigungen kopieren': 'Copy permissions',
@@ -1698,11 +1725,129 @@ async function stackSave(f) {
 function stackPick(e) {
   stopCam(); Object.assign(scan, {step:e.box ? 'box' : 'pick', box:e.box, entry:e, code:e.code, product:e.product, q:e.q, list:e.list, formats:e.formats, note:e.note || '', err:''}); renderScan();
 }
+/* ---------- Empfehlungen ----------
+   Filmreihen: Was fehlt in Reihen, von denen schon ein Teil in der Sammlung steht?
+   Für dich: TMDB nennt zu jedem Titel ähnliche. Titel mit hoher eigener Bewertung zählen viel, unbewertete wenig, schlecht bewertete ziehen ab. */
+const REC_ICON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 21h4M12 3a6.3 6.3 0 0 0-3.800 11.300c.6.5.8 1.100.8 1.800v1.400h6v-1.400c0-.7.2-1.300.8-1.800A6.300 6.300 0 0 0 12 3z"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 0h4v1h-4zM3 1h6v1h-6zM2 2h8v3h-8zM3 5h6v1h-6zM4 6h4v2h-4zM4 9h4v1h-4zM5 11h2v1h-2z"/></svg>';
+const rec = {tab:'movie', turn:0, run:0, lists:{}, cache:null, hide:new Set(), gone:new Set(), open:new Set()};
+const RECS_MAX = 20;
+// 5 Sterne = 1, 4 = 0,55, 3 = 0,1, 2 = −0,35, 1 = −0,8, ohne Bewertung = 0,25
+const recWeight = it => it.rating ? (it.rating - 2.78) * .45 : .25;
+// Gleichbleibender Zufall je Tag und Runde, damit unbewertete Titel abwechselnd zum Zug kommen
+const recDice = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
+async function recLoad() {
+  if (rec.cache) return;
+  rec.cache = await Storage.get('recCache') || {}; rec.hide = new Set(await Storage.get('recHide') || []);
+  for (const [k, v] of Object.entries(rec.cache)) if (!(Date.now() - v?.at < 30 * 864e5)) delete rec.cache[k];
+}
+async function recFetch(k, days, load) {
+  k = LANG + ':' + k; const c = rec.cache[k];
+  if (c && Date.now() - c.at < days * 864e5) return c.v;
+  const v = await load(); rec.cache[k] = {at:Date.now(), v}; return v;
+}
+async function recPool(list, run, fn) {
+  let done = 0, bad = 0, err = null; const l = [...list];
+  await Promise.all([1, 2, 3, 4, 5].map(async () => { while (l.length && run === rec.run && bad < 5) { try { await fn(l.shift()); } catch (e) { if (!e.gone) { bad++; err = e; } } if (run === rec.run) { rec.note = T('{0} von {1} Titeln ausgewertet …', ++done, list.length); drawRecNote(); } } }));
+  if (bad >= 5 || bad && bad === list.length) throw err;
+}
+const recSlim = r => ({id:r.id, title:r.title || r.name || '', release_date:r.release_date || r.first_air_date || '', poster_path:r.poster_path || '', overview:(r.overview || '').slice(0, 400), g:r.genre_ids || [], v:r.vote_average || 0, n:r.vote_count || 0});
+async function recTitles(type, run) {
+  const lang = EN ? 'en-US' : 'de-DE', all = [...items.values()], known = all.filter(i => i.type === type && (i.own || i.rating) && !(i.wish && !i.rating));
+  const rated = known.filter(i => i.rating), day = today();
+  const pick = i => recWeight(i) + recDice(`${key(i)}|${day}|${rec.turn}`) * .4;
+  const plus = known.filter(i => recWeight(i) > 0).sort((a, b) => pick(b) - pick(a)).slice(0, 40), minus = known.filter(i => recWeight(i) < 0).sort((a, b) => pick(a) - pick(b)).slice(0, 10);
+  if (!plus.length) return {list:[], rated:rated.length};
+  const names = await recFetch('g/' + type, 30, async () => Object.fromEntries((await api(`/genre/${type}/list`, {language:'de-DE'})).genres.map(g => [g.id, g.name])));
+  const near = new Map();
+  await recPool([...plus, ...minus], run, async i => near.set(i, await recFetch('r/' + key(i), 14, async () => ((await api(`/${key(i)}/recommendations`, {language:lang})).results || []).slice(0, 20).map(recSlim))));
+  if (run !== rec.run) return null;
+  // Vorliebe je Genre: Abweichung vom eigenen Durchschnitt, bei wenigen Titeln vorsichtig
+  const mean = rated.length ? rated.reduce((a, i) => a + i.rating, 0) / rated.length : 0, taste = {};
+  rated.forEach(i => i.genres.forEach(g => { const t = taste[g] ||= {s:0, n:0}; t.s += i.rating - mean; t.n++; }));
+  const like = g => taste[g] ? Math.max(-1, Math.min(1, taste[g].s / (taste[g].n + 4))) : 0;
+  const cand = new Map();
+  near.forEach((l, i) => l.forEach((r, at) => {
+    const k = `${type}/${r.id}`, mine = items.get(k);
+    if (mine && (inShelf(mine) || mine.seen || mine.rating) || rec.hide.has(k) || !r.poster_path || !r.release_date || r.release_date > day || r.n < 40) return;
+    const c = cand.get(k) || {r, s:0, by:[]}, p = recWeight(i) * (1 - at / 30); c.s += p; if (p > 0) c.by.push({k:key(i), p}); cand.set(k, c);
+  }));
+  const list = [...cand.values()].map(c => {
+    const good = (c.r.v * c.r.n + 6.3 * 200) / (c.r.n + 200), g = c.r.g.length ? c.r.g.reduce((a, x) => a + like(names[x]), 0) / c.r.g.length : 0;
+    c.by.sort((a, b) => b.p - a.p);
+    return {it:fromResult(c.r, type), by:c.by.slice(0, 2).map(b => b.k), s:c.s <= 0 ? 0 : Math.sqrt(c.s) * (.5 + (good - 5) / 5) * (1 + .6 * g)};
+  }).filter(c => c.s > 0 && c.by.length).sort((a, b) => b.s - a.s);
+  // Abwechslung: Jeder weitere Vorschlag aus derselben Quelle rückt etwas nach hinten
+  const used = {}, out = [];
+  while (list.length && out.length < 60) {
+    let best = 0, top = -1; list.slice(0, 80).forEach((c, i) => { const s = c.s * .82 ** (used[c.by[0]] || 0); if (s > top) { top = s; best = i; } });
+    const [c] = list.splice(best, 1); used[c.by[0]] = (used[c.by[0]] || 0) + 1; out.push(c);
+  }
+  return {list:out, rated:rated.length, show:RECS_MAX};
+}
+async function recSeries(run) {
+  const groups = new Map(); [...items.values()].filter(i => i.type === 'movie' && i.series && (i.own || i.rating)).forEach(i => groups.set(i.series, [...(groups.get(i.series) || []), i]));
+  const own = [...groups].filter(([, l]) => l.some(i => i.own)), out = []; let low = 0, full = 0;
+  await recPool(own, run, async ([name, l]) => {
+    const rated = l.filter(i => i.rating), avg = rated.length ? rated.reduce((a, i) => a + i.rating, 0) / rated.length : 0;
+    if (avg && avg <= 2) { low++; return; }
+    const first = l.find(i => i.own), id = await recFetch('c/' + first.id, 30, async () => (await api('/movie/' + first.id, {language:EN ? 'en-US' : 'de-DE'})).belongs_to_collection?.id || 0); if (!id) return;
+    const c = await recFetch('p/' + id, 14, async () => { const d = await api('/collection/' + id, {language:EN ? 'en-US' : 'de-DE'}); return {name:d.name || name, parts:(d.parts || []).map(recSlim)}; });
+    const parts = c.parts.filter(r => r.release_date && r.release_date <= today()).sort((a, b) => a.release_date.localeCompare(b.release_date)).map(r => items.get('movie/' + r.id) || fromResult(r, 'movie'));
+    const has = parts.filter(i => i.own).length, wish = parts.filter(i => i.wish).length, miss = parts.filter(i => !i.own && !i.wish && !rec.hide.has(key(i)) && !(i.rating && i.rating <= 2));
+    if (!parts.some(i => !i.own)) full++;
+    if (miss.length && has) out.push({id, name:c.name, all:parts.length, has, wish, miss, avg, s:(avg ? recWeight({rating:avg}) : .25) + .6 * has / parts.length});
+  });
+  return run === rec.run ? {list:out.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name)), low, full, show:RECS_MAX} : null;
+}
+async function runRecs() {
+  const run = ++rec.run, tab = rec.tab; rec.error = ''; rec.note = T('Empfehlungen werden zusammengestellt …'); drawRecs();
+  try {
+    await recLoad(); const r = tab === 'series' ? await recSeries(run) : await recTitles(tab, run);
+    persist(() => Storage.set('recCache', rec.cache)); if (run !== rec.run || !r) return;
+    rec.lists[tab] = r;
+  } catch (e) { if (run !== rec.run) return; rec.error = e.message; }
+  rec.note = ''; drawRecs();
+}
+const recFind = k => { for (const r of Object.values(rec.lists)) for (const x of r.list) { const it = x.it ? key(x.it) === k && x.it : x.miss.find(i => key(i) === k); if (it) return it; } };
+function recRow(r, why) {
+  const k = key(r), it = items.get(k) || r;
+  if (rec.gone.has(k)) return `<li class="gone"><span>${T('„{0}“ wird nicht mehr empfohlen.', esc(nameOf(it)))}</span><button class="btn" data-act="recback" data-k="${k}">${T('Rückgängig')}</button></li>`;
+  return `<li><a class="thumb" href="#t/${k}" tabindex="-1" aria-hidden="true">${it.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="" loading="lazy">` : ''}</a><div><a class="t" href="#t/${k}">${esc(nameOf(it))}</a><span class="sub">${esc(year(it))}</span>${why ? `<span class="why">${why}</span>` : ''}
+    <div class="row">${[['own', T('Sammlung')], ['wish', T('Wunschliste')]].map(([f, l]) => `<button class="btn${it[f] ? ' on' : ''}" aria-pressed="${it[f]}" data-act="quick" data-k="${k}" data-v="${f}">${l}</button>`).join('')}<button class="btn ico" data-act="rechide" data-k="${k}" title="${T('Nicht mehr empfehlen')}" aria-label="${esc(nameOf(it))}: ${T('Nicht mehr empfehlen')}">${ICON_X}</button></div></div></li>`;
+}
+function recWhy(c) {
+  const l = c.by.map(k => items.get(k)).filter(Boolean), n = l.map(i => `„${esc(nameOf(i))}“`); if (!n.length) return '';
+  const both = n.length > 1 ? T('{0} und {1}', n[0], n[1]) : n[0];
+  return l[0].rating >= 3.5 ? T('Weil du {0} gut bewertet hast', l[1] && !(l[1].rating >= 3.5) ? n[0] : both) : T('Ähnlich wie {0}', both);
+}
+const saveHide = () => persist(() => Storage.set('recHide', [...rec.hide])), $$ = q => document.querySelectorAll(q);
+function recTouch(b) { if (!b.closest('#recs')) return; drawRecs(); $(`#recs [data-act=quick][data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true}); }
+function renderRecs() {
+  if (!token) { $('#main').innerHTML = `<div class="top"><h1 class="long">${T('Empfehlungen')}</h1></div>${setupHtml()}`; return; }
+  $('#main').innerHTML = `<div class="top"><h1 class="long">${T('Empfehlungen')}</h1></div><div class="chips">${[['movie', T('Filme')], ['tv', T('Serien')], ['series', T('Filmreihen')]].map(([k, l]) => `<button class="chip" data-act="rectab" data-v="${k}" aria-pressed="${rec.tab === k}">${l}</button>`).join('')}</div><p class="muted" id="recnote" role="status"></p><div id="recs"></div>`;
+  if (rec.lists[rec.tab]) { rec.run++; rec.note = ''; drawRecs(); } else runRecs();
+}
+function drawRecNote() { const el = $('#recnote'); if (el) { el.textContent = rec.note; el.hidden = !rec.note; } }
+function drawRecs() {
+  const el = $('#recs'); if (!el) return; drawRecNote();
+  const r = rec.lists[rec.tab], hidden = rec.hide.size ? `<button class="btn" data-act="recall">${T('Ausgeblendete zurückholen ({0})', rec.hide.size)}</button>` : '';
+  if (rec.error) return void (el.innerHTML = `<p class="err" role="alert">${esc(rec.error)}</p><button class="btn" data-act="recretry">${T('Erneut versuchen')}</button>`);
+  if (!r) return void (el.innerHTML = '');
+  const more = r.list.length > r.show ? `<button class="btn" data-act="recmore">${T('Mehr zeigen')}</button>` : '';
+  if (rec.tab === 'series') {
+    el.innerHTML = `${r.list.length ? `<p class="muted">${T('Diese Reihen sind in deiner Sammlung noch nicht vollständig. Gut bewertete und fast vollständige stehen oben.')}</p>` : `<div class="empty"><h2>${T('Keine Lücken gefunden')}</h2><p>${T('In deinen Filmreihen fehlt nichts, was du nicht schon auf der Wunschliste hast.')}</p></div>`}
+      ${r.list.slice(0, r.show).map(s => { const all = rec.open.has(s.id), few = all ? s.miss : s.miss.slice(0, 3); return `<section class="reihe"><h2>${esc(s.name)}</h2><p class="muted">${[T('{0} von {1} in deiner Sammlung', s.has, s.all), s.wish ? T('{0} auf der Wunschliste', s.wish) : '', s.avg ? T('deine Bewertung im Schnitt {0}', String(Math.round(s.avg * 10) / 10).replace('.', COMMA)) : ''].filter(Boolean).join(', ')}</p><ul class="results">${few.map(i => recRow(i)).join('')}</ul>${few.length < s.miss.length ? `<button class="btn" data-act="recopen" data-v="${s.id}">${T('Alle {0} fehlenden Teile zeigen', s.miss.length)}</button>` : ''}</section>`; }).join('')}
+      ${r.low ? `<p class="muted">${r.low === 1 ? T('Eine Reihe mit höchstens 2 Sternen im Schnitt ist ausgelassen.') : T('{0} Reihen mit höchstens 2 Sternen im Schnitt sind ausgelassen.', r.low)}</p>` : ''}<div class="row">${more}${hidden}</div>`;
+    return;
+  }
+  el.innerHTML = r.list.length ? `${r.rated < 10 ? `<p class="muted">${T('Bewerte Titel mit Sternen, dann richten sich die Empfehlungen stärker nach deinem Geschmack.')}</p>` : ''}<ul class="results">${r.list.slice(0, r.show).map(c => recRow(c.it, recWhy(c))).join('')}</ul><div class="row">${more}<button class="btn" data-act="recnew">${T('Andere Vorschläge')}</button>${hidden}</div>`
+    : `<div class="empty"><h2>${T('Noch keine Empfehlungen')}</h2><p>${rec.tab === 'tv' ? T('Dafür braucht die App Serien in deiner Sammlung.') : T('Dafür braucht die App Filme in deiner Sammlung.')}</p>${hidden}</div>`;
+}
 function renderSearch() {
   if (!token) { $('#main').innerHTML = `<div class="top"><h1>${T('Suche')}</h1></div>${setupHtml()}`; return; }
   $('#main').innerHTML = `<div class="top"><div class="headline"><h1>${T('Suche')}</h1></div><div class="tools"><button class="btn scanbtn" data-act="scan">${SCAN_ICON}<span>${T('Barcode')}</span></button></div></div>
   <div class="sbox"><input type="search" id="sq" placeholder="${T('Film oder Serie')}" aria-label="${T('Bei TMDB suchen')}" value="${esc(search.q)}" autocomplete="off" autocorrect="off" enterkeyhint="search"><button type="button" data-act="clearq" aria-label="${T('Suchtext löschen')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
-  <div class="chips">${[['multi', T('Alles')], ['movie', T('Filme')], ['tv', T('Serien')]].map(([k, l]) => `<button class="chip" data-act="kind" data-v="${k}" aria-pressed="${search.kind === k}">${l}</button>`).join('')}</div><div id="results" aria-live="polite"></div>`;
+  <div class="chips">${[['multi', T('Alles')], ['movie', T('Filme')], ['tv', T('Serien')]].map(([k, l]) => `<button class="chip" data-act="kind" data-v="${k}" aria-pressed="${search.kind === k}">${l}</button>`).join('')}</div><a class="btn recbtn" href="#empfehlungen">${REC_ICON}<span>${T('Empfehlungen')}</span></a><div id="results" aria-live="polite"></div>`;
   renderResults();
 }
 function renderResults() {
@@ -1869,7 +2014,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.37</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.38</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -2412,7 +2557,7 @@ async function openDetail(k) {
   if (openKey === k) return;
   $('#toast').hidden = true; openKey = k; confirmDelete = false; editing = ''; detailError = ''; preview = null;
   const [type, id] = k.split('/');
-  if (!items.has(k)) preview = search.list.find(r => key(r) === k) || {...fromResult({id:+id}, type), title:''};
+  if (!items.has(k)) preview = search.list.find(r => key(r) === k) || recFind(k) || {...fromResult({id:+id}, type), title:''};
   const it = current();
   $('#detail').hidden = false; document.documentElement.classList.add('locked');
   renderDetail(); $('#detail').scrollTop = 0; $('.dbar button').focus({preventScroll:true});
@@ -2872,7 +3017,7 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, treffer:renderPicks})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
 // Jeder Reiter merkt sich, wie weit gescrollt war. Unterseiten beginnen immer oben.
 const spots = {}, TABS = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'];
 history.scrollRestoration = 'manual';
@@ -2886,9 +3031,10 @@ function route() {
   endSelect(); closeBulk(); askField = fieldError = '';
   const pick = h.match(/^statistik\/(all|movie|tv|wish)\/(\w+)\/(.+)$/), was = view;
   if (pick) try { statPick = {id:pick[2], label:decodeURIComponent(pick[3])}; statScope = pick[1]; } catch { location.hash = 'statistik'; return; }
-  const wasOpen = !!openKey, next = pick ? 'treffer' : ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'zuordnen', 'metadaten', 'statistik'].includes(h) ? h : 'filme', same = next === view;
+  const wasOpen = !!openKey, next = pick ? 'treffer' : ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'zuordnen', 'metadaten', 'statistik', 'empfehlungen'].includes(h) ? h : 'filme', same = next === view;
   const from = openKey; closeDetail(); if (!same) spots[view] = scrollY; view = next;
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (['zuordnen', 'metadaten', 'statistik', 'treffer'].includes(view) ? 'mehr' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (['zuordnen', 'metadaten', 'statistik', 'treffer'].includes(view) ? 'mehr' : view === 'empfehlungen' ? 'suche' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (view === 'empfehlungen' && !same) { rec.lists = {}; rec.gone.clear(); }
   const y = scrollY; renderView();
   scrollTo(0, wasOpen && same ? y : !same && (TABS.includes(view) || (view === 'statistik' && was === 'treffer')) ? spots[view] || 0 : 0);
   if (wasOpen && same) $(`#main a[href="#t/${from}"]:not([tabindex])`)?.focus({preventScroll:true});
@@ -3019,14 +3165,22 @@ const actions = {
   stackpick(b) { stackPick(stack.find(e => e.id === b.dataset.k)); },
   stackback() { Object.assign(scan, {step:'cam', entry:null, box:null, note:'', list:[], err:''}); renderScan(); startCam(); },
   stacktake(b) { const s = scan, e = s.entry; Object.assign(e, {it:s.list.find(r => key(r) === b.dataset.k), list:s.list, q:$('#scanq').value.trim(), formats:s.formats, state:'ok', note:''}); saveStack(); actions.stackback(); },
+  rectab(b) { rec.tab = b.dataset.v; rec.gone.clear(); renderRecs(); $('[data-act=rectab][aria-pressed=true]').focus({preventScroll:true}); },
+  recretry() { runRecs(); },
+  recnew() { rec.turn++; delete rec.lists[rec.tab]; rec.gone.clear(); scrollTo(0, 0); runRecs(); },
+  recmore() { const l = rec.lists[rec.tab], n = l.show; l.show += RECS_MAX; drawRecs(); $$('#recs .t')[n]?.focus?.({preventScroll:true}); },
+  recopen(b) { rec.open.add(+b.dataset.v); drawRecs(); },
+  rechide(b) { const k = b.dataset.k; rec.hide.add(k); rec.gone.add(k); saveHide(); drawRecs(); $(`[data-act=recback][data-k="${k}"]`)?.focus({preventScroll:true}); },
+  recback(b) { const k = b.dataset.k; rec.hide.delete(k); rec.gone.delete(k); saveHide(); drawRecs(); $(`[data-act=rechide][data-k="${k}"]`)?.focus({preventScroll:true}); },
+  recall() { rec.hide.clear(); rec.gone.clear(); saveHide(); delete rec.lists[rec.tab]; scrollTo(0, 0); runRecs(); },
   async quick(b) {
-    const k = b.dataset.k, it = items.get(k) || search.list.find(r => key(r) === k), f = b.dataset.v, fresh = !items.has(k);
+    const k = b.dataset.k, it = items.get(k) || search.list.find(r => key(r) === k) || recFind(k), f = b.dataset.v, fresh = !items.has(k);
     // Ein eben hinzugefügter Titel ohne weitere Angaben verschwindet beim Abwählen wieder
     setStatus(it, f);
     if (!it.own && !it.wish && !it.seen && !it.rating && !it.note && !hasCustom(it)) {
-      items.delete(k); await persist(() => Storage.del(k)); countChange(); renderResults(); return toast(`${T('„{0}“ entfernt.', nameOf(it))}`);
+      items.delete(k); await persist(() => Storage.del(k)); countChange(); renderResults(); recTouch(b); return toast(`${T('„{0}“ entfernt.', nameOf(it))}`);
     }
-    await touch(it); renderResults();
+    await touch(it); renderResults(); recTouch(b);
     if (it[f]) toast(f === 'own' ? `${T('„{0}“ ist in deiner Sammlung.', nameOf(it))}` : `${T('„{0}“ steht auf der Wunschliste.', nameOf(it))}`);
     if (fresh && !it.meta) refresh(it).then(() => openKey === k && renderDetail()).catch(() => {});
   },
