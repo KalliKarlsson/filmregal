@@ -153,7 +153,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .known{display:flex;align-items:center;gap:10px} .known svg{flex:none;width:30px;height:30px} .known .heart{fill:currentColor}
 .cam.low{aspect-ratio:auto;height:24dvh;min-height:130px} .cam.low i{top:14%;bottom:14%} .scan .multi{margin-bottom:12px} #last{min-height:62px;margin:10px 0 6px} #last strong{display:block;font-size:18px;line-height:1.25} #last .sub{display:block} #snote:empty{display:none} #stack>p:first-child{margin-top:12px}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px} .scan .shead h3{margin:0} .slim{margin:6px 0} .results.slim li{grid-template-columns:44px 1fr auto;align-items:center} .results.slim .thumb{width:44px;height:66px} .results.slim .sub{display:block} .acts{display:flex;gap:6px} .acts .ico{width:44px;padding:0} .acts .ico svg{width:20px;height:20px}
-:root[data-theme="bauhaus"] .have,:root[data-theme="brutal"] .have,:root[data-theme="16bit"] .have{border-radius:0} #sfoot{gap:8px} #sfoot .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 12px} .addto svg{flex:none;width:20px;height:20px}
+:root[data-theme="bauhaus"] .have,:root[data-theme="brutal"] .have,:root[data-theme="16bit"] .have{border-radius:0} #sfoot,#boxfoot{gap:8px} .scan .line+.row{margin-top:10px} .results.boxed li{display:block;padding:0} .boxed label{display:grid;grid-template-columns:26px 44px 1fr;gap:12px;align-items:center;padding:10px 0;margin:0;font-weight:400;cursor:pointer} #sfoot{gap:8px} #sfoot .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 12px} .addto svg{flex:none;width:20px;height:20px}
 @media (max-width:360px){.results.slim li{grid-template-columns:44px 1fr} .acts{grid-column:2}}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
@@ -355,6 +355,26 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Boxset: Wähle die enthaltenen Titel aus.': 'Box set: choose the titles it contains.',
+  'Aus: {0}': 'From: {0}',
+  'Boxset mit {0} Titeln': 'Box set with {0} titles',
+  'Alle in deiner Sammlung': 'All in your collection',
+  '{0} von {1} in deiner Sammlung': '{0} of {1} in your collection',
+  '{0} von {1} auf deiner Wunschliste': '{0} of {1} on your wishlist',
+  'Was steckt im Boxset?': 'What is in the box set?',
+  '{0} von {1} ausgewählt': '{0} of {1} selected',
+  'Alle abwählen': 'Deselect all',
+  'Alle auswählen': 'Select all',
+  'Suche die Filmreihe oder die einzelnen Titel und nimm sie auf.': 'Search for the film series or the individual titles and add them.',
+  'Filmreihe oder Titel suchen': 'Search for a film series or title',
+  'Filmreihe': 'Film series',
+  'Alle Teile': 'All parts',
+  'Dazu': 'Add',
+  'Einen Titel in die Liste': 'Put one title on the list',
+  '{0} Titel in die Liste': 'Put {0} titles on the list',
+  'Kein Boxset': 'Not a box set',
+  'Es ist ein Boxset': 'It is a box set',
+  'Boxset: Titel ergänzen': 'Box set: add titles',
   'In deiner Sammlung': 'In your collection',
   'Auf deiner Wunschliste': 'On your wishlist',
   'Mehr als sechs Titel pro Minute lassen sich nicht nachschlagen. Es geht gleich von selbst weiter, du kannst weiter scannen.': 'Only six titles can be looked up per minute. It will continue by itself shortly, you can keep scanning.',
@@ -1329,7 +1349,7 @@ let scan = null;
 const ean = c => c.length === 12 ? '0' + c : c;
 const eanOk = c => /^\d{13}$/.test(c) && [...c].reduce((a, x, i) => a + x * (i % 2 ? 3 : 1), 0) % 10 === 0;
 const byCode = c => [...items.values()].filter(it => inShelf(it) && (it.barcodes || []).some(b => ean(b) === c));
-function openScan() { scan = {step:'cam', code:'', camError:'', q:'', list:[], note:'', formats:[]}; if (stack.length) multi = true; openSheet(renderScan); startCam(); if (multi) runStack(); }
+function openScan() { scan = {step:'cam', code:'', camError:'', q:'', list:[], note:'', formats:[]}; multi = stack.length > 0 || multiPref; openSheet(renderScan); startCam(); if (multi) runStack(); }
 function stopCam() { if (!scan) return; clearTimeout(scan.timer); scan.stream?.getTracks().forEach(t => t.stop()); scan.stream = null; }
 function endScan() { stopCam(); scan = null; }
 async function startCam() {
@@ -1417,14 +1437,15 @@ async function gotCode(raw) {
   const me = scan; navigator.vibrate?.(60);
   if (multi && me.step === 'cam') { me.note = ''; if ($('#snote')) $('#snote').textContent = ''; stackAdd(ean(raw)); if (!me.stream && !me.camError) startCam(); return; }
   stopCam();
-  Object.assign(me, {code:ean(raw), step:'busy', note:'', q:'', list:[], product:'', formats:[], err:''}); renderScan();
+  Object.assign(me, {code:ean(raw), step:'busy', note:'', q:'', list:[], box:null, entry:null, product:'', formats:[], err:''}); renderScan();
   if (byCode(me.code).length) { me.step = 'known'; return renderScan(); }
   const {names, note} = await lookUp(me.code); me.note = note;
   if (scan !== me || me.step !== 'busy') return;
   if (names.length) {
     me.product = names[0]; me.formats = formatsIn(names[0]); me.q = cleanProduct(names[0]);
-    try { me.list = await guessTitle(me.q); } catch (e) { me.err = e.message; }
+    try { me.box = await findBox(me.product); if (!me.box) me.list = await guessTitle(me.q); } catch (e) { me.err = e.message; }
     if (scan !== me || me.step !== 'busy') return;
+    if (me.box) { me.step = 'box'; return renderScan(); }
     if (!me.list.length && !me.err) me.note = T('Zu diesem Produktnamen gab es keinen Treffer. Passe den Titel an.');
   }
   me.step = 'pick'; renderScan();
@@ -1432,10 +1453,10 @@ async function gotCode(raw) {
 const formatsIn = t => { const f = /4k|uhd|ultra ?hd/i.test(t) ? 'uhd' : /blu-? ?ray/i.test(t) ? 'blu' : /dvd/i.test(t) ? 'dvd' : ''; return formatList().some(x => x.id === f) ? [f] : []; };
 // Produktnamen sind mit Zusätzen gespickt: „Departed - Unter Feinden-blu-ray-dvd“
 function cleanProduct(t) {
-  const c = t.split('|')[0].replace(/\([^)]*\)?|\[[^\]]*\]?/g, ' ').replace(/\S*(\.{2,}|…)/g, ' ').replace(/\b[Bb]y (\p{Lu}\S+ )+\p{Lu}\S+.*$/u, ' ')
-    .replace(/\b(\d+[ -]?)?(dvds?|blu-? ?rays?|discs?|disks?)\b|\b(4k|uhd|ultra ?hd|full ?hd|steelbook|mediabook|digibook|ovp|fsk ?\d+|condition)\b/gi, ' ')
+  const c = t.split('|')[0].replace(/[:,-]?\s*\b(the |die )?(complete |komplette )?((seasons?|staffeln?)\s+\d+(\s*(-|–|&|\+|bis)\s*\d+)?|(complete|komplette)\s+(tv-?)?(serie|series))(?![\p{L}\d])/giu, ' ').replace(/\([^)]*\)?|\[[^\]]*\]?/g, ' ').replace(/\S*(\.{2,}|…)\s*$/, ' ').replace(/\.{2,}|…/g, ' ')
+    .replace(/\b\d[ -]?(dvds|blu-? ?rays|discs|disks)\b|\b(dvds?|blu-? ?rays?|discs?|disks?)\b|\b(4k|uhd|ultra ?hd|full ?hd|steelbook|mediabook|digibook|ovp|fsk ?\d+|condition)\b/gi, ' ')
     .replace(/\b(special|limited|limitierte|collector'?s|premium|deluxe|extended|focus|ultimate|gold|platinum|anniversary|remastered|uncut|kino)?[ -]*(edition|director'?s cut|fassung)\b/gi, ' ')
-    .replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '');
+    .replace(/\s+/g, ' ').replace(/ [Bb]y (\p{Lu}\S+ )+\p{Lu}\S+ *$/u, '').replace(/^[\s:\/+-]+|[\s:,\/&+-]+$/g, '');
   return c || t.trim();
 }
 async function guessTitle(q) {
@@ -1464,12 +1485,13 @@ function renderScan() {
   else if (s.step === 'busy') h = `<h2 tabindex="-1">${T('Barcode erkannt')}</h2><div class="srows">${code}<p role="status">${T('Titel wird gesucht …')}</p></div>${close}`;
   else if (s.step === 'known') {
     const l = byCode(s.code), own = l.some(i => i.own), wish = l.some(i => i.wish);
-    h = `<h2 tabindex="-1" class="known">${own ? ICONS.own : wish ? ICONS.wish : ''}${own ? T('Schon in deiner Sammlung') : wish ? T('Steht auf deiner Wunschliste') : T('Diesen Titel kennst du schon')}</h2><div class="srows">${code}<ul class="results">${l.map(it => scanTitle(it, `<div class="row"><a class="btn" href="#t/${key(it)}">${T('Titel ansehen')}</a>${it.own ? '' : `<button class="btn" data-act="scanown" data-k="${key(it)}">${T('In die Sammlung')}</button>`}<button class="btn" data-act="scanfree" data-k="${key(it)}">${T('Falscher Titel')}</button></div>`)).join('')}</ul></div>${again}`;
-  } else if (s.step === 'done') h = `<h2 tabindex="-1">${esc(s.done)}</h2><div class="srows"><ul class="results">${scanTitle(items.get(s.added), `<div class="row"><a class="btn" href="#t/${s.added}">${T('Titel ansehen')}</a></div>`)}</ul></div>${again}`;
+    h = `<h2 tabindex="-1" class="known">${own ? ICONS.own : wish ? ICONS.wish : ''}${own ? T('Schon in deiner Sammlung') : wish ? T('Steht auf deiner Wunschliste') : T('Diesen Titel kennst du schon')}</h2><div class="srows">${code}<ul class="results">${l.map(it => scanTitle(it, `<div class="row"><a class="btn" href="#t/${key(it)}">${T('Titel ansehen')}</a>${it.own ? '' : `<button class="btn" data-act="scanown" data-k="${key(it)}">${T('In die Sammlung')}</button>`}<button class="btn" data-act="scanfree" data-k="${key(it)}">${T('Falscher Titel')}</button></div>`)).join('')}</ul>${btn('scanbox', T('Boxset: Titel ergänzen'))}</div>${again}`;
+  } else if (s.step === 'box') h = boxHtml(s, code, note, btn);
+  else if (s.step === 'done') h = `<h2 tabindex="-1">${esc(s.done)}</h2><div class="srows"><ul class="results">${scanTitle(items.get(s.added), `<div class="row"><a class="btn" href="#t/${s.added}">${T('Titel ansehen')}</a></div>`)}</ul></div>${again}`;
   else {
     const fs = formatList();
     h = `<h2 tabindex="-1">${T('Welcher Titel ist es?')}</h2><div class="srows">${code}${s.product ? `<p class="muted">${T('Produktname: {0}', esc(s.product))}</p>` : ''}${note}${s.err ? `<p class="err" role="alert">${esc(s.err)}</p>` : ''}
-      <label for="scanq">${T('Titel')}</label><div class="line"><input type="text" id="scanq" value="${esc(s.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="scanfind">${T('Suchen')}</button></div>
+      <label for="scanq">${T('Titel')}</label><div class="line"><input type="text" id="scanq" value="${esc(s.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="scanfind">${T('Suchen')}</button></div><div class="row">${btn('scanbox', T('Es ist ein Boxset'))}</div>
       ${s.list.length ? `${fs.length ? `<div class="chips" role="group" aria-label="${T('Format')}">${fs.map(f => `<button class="chip" data-act="scanformat" data-v="${f.id}" aria-pressed="${s.formats.includes(f.id)}">${esc(f.name)}</button>`).join('')}</div>` : ''}<ul class="results">${s.list.map(r => { const it = items.get(key(r)) || r; return scanTitle(it, `<div class="row">${s.entry ? `<button class="btn" data-act="stacktake" data-k="${key(it)}">${T('Diesen Titel nehmen')}</button></div>` : `<button class="btn" data-act="scanadd" data-k="${key(it)}" data-v="own">${it.own ? T('Barcode merken') : T('Sammlung')}</button>${it.own || it.wish ? '' : `<button class="btn" data-act="scanadd" data-k="${key(it)}" data-v="wish">${T('Wunschliste')}</button>`}</div>`}`); }).join('')}</ul>` : ''}</div>${s.entry ? `<div class="row">${btn('stackback', T('Zurück'))}</div>` : again}`;
   }
   const y = $('#bulk .srows')?.scrollTop || 0; $('#bulk').innerHTML = `<div class="sheet scan">${h}</div>`; $('#bulk .srows').scrollTop = s.keep ? y : 0; s.keep = false;
@@ -1486,25 +1508,101 @@ async function scanSave(it, f) {
   if (scan !== s) return;
   Object.assign(s, {step:'done', added:k, note:'', done:had ? T('Barcode gemerkt') : f === 'own' ? T('Ist jetzt in deiner Sammlung') : T('Steht jetzt auf deiner Wunschliste')}); renderScan();
 }
+/* Boxsets: Der Produktname nennt eine Filmreihe („Trilogie“, „3-Movie Collection“) oder zählt Titel auf („A / B / C“).
+   Die enthaltenen Titel stehen danach einzeln in der Sammelliste, alle mit dem Barcode der Box. */
+const BOX_N = [[/\btrilog(ie|y|ia)\b/i, 3], [/\b(quadrilog|tetralog)(ie|y)\b/i, 4], [/\bpentalog(ie|y)\b/i, 5], [/\bhexalog(ie|y)\b/i, 6], [/\bdouble f/i, 2]];
+const BOX_WORDS = /\b(the |die |der |das |la )?(complete |komplette |ultimate )?(\d+[- ]?(movies?|films?|filme[nr]?)[- ]?)?(trilog(ie|y|ia)|(quadri|tetra|penta|hexa)log(ie|y)|double f\w*|box ?-?sets?|((dvd|blu-?ray|film|movie|fan|sammel|gesamt|kult|trilogie)-?)?box|collection|kollektion|film-?reihe|gesamtedition|antholog(ie|y)|saga|(movies?|films?|filme)[- ](set|pack))(?![\p{L}\d])/giu;
+const BOX_RANGE = /,?\s*\b(teile?|parts?|vol\.?|episoden?|episodes?)?\s*(\d)\s*(-|–|&|\+|und|and|bis)\s*(\d)(?![\d.])(\s*(teile?|parts?))?/i;
+function boxInfo(t) {
+  t = t.split('|')[0];
+  if (/\b(staffeln?|seasons?|tv-?serie|serie|series)\b/i.test(t) || /criterion/i.test(t)) return null;
+  const plain = t.replace(/\([^)]*\)?|\[[^\]]*\]?/g, ' '), tidy = x => cleanProduct(x.replace(/(\.{2,}|…)(?=.*\p{L})/gu, ' ').replace(BOX_RANGE, ' ').replace(BOX_WORDS, ' ').replace(/\b\d+[- ]?(movies?|films?|filme)\b/gi, ' ').replace(/[\s:,&+-]+$/, '')).replace(/[\s:,&+-]+$/, '');
+  const parts = plain.split(/\s[/+]\s/).map(x => ({x, q:tidy(x)})).filter(p => p.q && !cleanProduct(p.x).match(/^(\W*(digital|copy|uv|hd|bonus|cd|buch|dvd|blu-?ray))+\W*$/i)).map(p => p.q);
+  const range = plain.match(BOX_RANGE), num = plain.match(/\b(\d+)[- ]?(movies?|films?|filme)\b/i), from = range ? +range[2] : 1, to = range ? +range[4] : 0;
+  const n = parts.length > 1 ? parts.length : to > from ? to - from + 1 : num ? +num[1] : BOX_N.find(([r]) => r.test(t))?.[1] || 0;
+  return n > 1 || t.search(BOX_WORDS) >= 0 ? {q:tidy(plain), n, from:to > from ? from : 1, parts:parts.length > 1 ? parts : null} : null;
+}
+const seriesName = t => norm(t.replace(/\([^)]*\)/g, ' ').replace(/\b(filmreihe|collection|kollektion|sammlung|reihe|trilogie|trilogy|saga)\b/gi, ' ')).trim();
+async function searchSeries(q) {
+  const p = norm(q).split(' ').filter(Boolean), len = p.join('').length || 1;
+  const d = await api('/search/collection', {query:q, language:EN ? 'en-US' : 'de-DE', include_adult:'false'});
+  return (d.results || []).map(r => { const w = seriesName(r.name || '').split(' ').filter(Boolean); return {id:r.id, name:r.name || '', poster:r.poster_path || '', s:w.length && w.every(x => p.includes(x)) ? w.join('').length / len : similar(seriesName(r.name || ''), q) * .5}; }).sort((a, b) => b.s - a.s);
+}
+async function seriesParts(id) {
+  const d = await api('/collection/' + id, {language:EN ? 'en-US' : 'de-DE'}), today = new Date().toISOString().slice(0, 10);
+  return (d.parts || []).filter(r => r.release_date && r.release_date <= today).sort((a, b) => a.release_date.localeCompare(b.release_date)).map(r => fromResult(r, 'movie'));
+}
+// „force“: Die Person sagt, dass es ein Boxset ist, auch wenn der Name nichts verrät
+async function findBox(product, force) {
+  const i = boxInfo(product) || (force ? {q:cleanProduct(product), n:0, from:1, parts:null} : null); if (!i) return null;
+  const box = {name:cleanProduct(product), q:i.q, picks:[], series:[], titles:[], sure:false};
+  if (i.parts) {
+    let sure = true;
+    for (const q of i.parts) { const l = await guessTitle(q); if (l[0] && !box.picks.some(p => key(p.it) === key(l[0]))) box.picks.push({it:l[0], on:true}); if (!l.sure) sure = false; }
+    box.sure = sure && box.picks.length === i.n; return box;
+  }
+  if (i.q.length < 2) return force ? box : null;
+  const words = i.q.split(' '), head = i.q.split(/ - |: /)[0]; let hit = null;
+  for (const q of new Set([i.q, head, ...(words.length > 2 ? [words.slice(0, -1).join(' ')] : [])])) {
+    const l = await searchSeries(q); hit = l[0]?.s >= .6 ? l[0] : null; if (hit) break;
+  }
+  if (!hit) {
+    // Manche Reihen heißen anders als ihre Box. Dann führt der erste passende Film dorthin.
+    const l = await guessTitle(i.q);
+    if (l.sure && l[0].type === 'movie') { const c = (await api('/movie/' + l[0].id, {language:EN ? 'en-US' : 'de-DE'})).belongs_to_collection; if (c) hit = {id:c.id, name:c.name}; }
+  }
+  if (!hit) return force || i.n > 1 ? box : null;
+  const parts = await seriesParts(hit.id), base = seriesName(hit.name).split(' '), extra = norm(i.q).split(' ').filter(w => w && !base.includes(w));
+  // Nennt die Box ein Stichwort wie „Mockingjay“, zählen die Teile mit diesem Wort. Sonst Anzahl oder Bereich, sonst alle.
+  const named = extra.length ? parts.filter(it => { const w = norm([it.title, ...(it.alt || [])].join(' ')).split(' '); return extra.every(x => w.includes(x)); }) : [];
+  const chosen = named.length > 1 ? named : i.n > 1 ? parts.slice(i.from - 1, i.from - 1 + i.n) : parts;
+  box.picks = parts.map(it => ({it, on:chosen.includes(it)}));
+  box.sure = i.n > 1 && chosen.length === i.n && (chosen === named || !extra.length && parts.length === i.n);
+  return box;
+}
+// Aus einer Box werden einzelne Einträge der Sammelliste
+function unpackBox(code, list, name, formats, old) {
+  const add = list.map(it => ({id:`${code}:${key(it)}`, code, state:'ok', it, box:null, from:name, q:nameOf(it), list:[it], product:'', formats:[...formats]})), ids = new Set(add.map(e => e.id)), at = old ? stack.indexOf(old) : 0;
+  stack.splice(Math.max(0, at), old && at >= 0 ? 1 : 0, ...add.filter(e => !stack.some(x => x !== old && x.id === e.id)));
+  return ids;
+}
+async function openBox(product) {
+  const s = scan; stopCam(); Object.assign(s, {step:'busy', err:'', note:''}); renderScan();
+  let box; try { box = await findBox(product, true); } catch (e) { s.err = e.message; }
+  if (scan !== s || s.step !== 'busy') return;
+  s.box = box || {name:product, q:product, picks:[], series:[], titles:[]};
+  byCode(s.code).forEach(it => { const p = s.box.picks.find(p => key(p.it) === key(it)); p ? p.on = true : s.box.picks.unshift({it, on:true}); });
+  s.step = 'box'; renderScan();
+}
+function boxHtml(s, code, note, btn) {
+  const b = s.box, n = b.picks.filter(p => p.on).length, fs = formatList(), has = new Set(b.picks.map(p => key(p.it)));
+  const what = it => [it.type === 'tv' ? T('Serie') : T('Film'), year(it)].filter(Boolean).join(', '), img = p => `<span class="thumb">${p ? `<img src="${esc(poster(p, 154))}" alt="">` : ''}</span>`;
+  return `<h2 tabindex="-1">${T('Was steckt im Boxset?')}</h2><div class="srows">${code}${s.product ? `<p class="muted">${T('Produktname: {0}', esc(s.product))}</p>` : ''}
+    ${b.picks.length ? `<div class="shead"><h3>${T('{0} von {1} ausgewählt', n, b.picks.length)}</h3><button class="btn" data-act="boxall">${n === b.picks.length ? T('Alle abwählen') : T('Alle auswählen')}</button></div><ul class="results slim boxed">${b.picks.map((p, i) => { const it = items.get(key(p.it)) || p.it; return `<li><label><input type="checkbox" data-box="${i}"${p.on ? ' checked' : ''}>${img(it.poster)}<span><span class="t">${esc(nameOf(it))}</span>${stateTag(it)}<span class="sub">${esc(what(it))}</span></span></label></li>`; }).join('')}</ul>${fs.length ? `<div class="chips" role="group" aria-label="${T('Format')}">${fs.map(f => `<button class="chip" data-act="scanformat" data-v="${f.id}" aria-pressed="${s.formats.includes(f.id)}">${esc(f.name)}</button>`).join('')}</div>` : ''}` : `<p>${T('Suche die Filmreihe oder die einzelnen Titel und nimm sie auf.')}</p>`}
+    ${note}${s.err ? `<p class="err" role="alert">${esc(s.err)}</p>` : ''}<label for="scanq">${T('Filmreihe oder Titel suchen')}</label><div class="line"><input type="text" id="scanq" value="${esc(b.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="scanfind">${T('Suchen')}</button></div>
+    <ul class="results slim">${b.series.map(c => `<li>${img(c.poster)}<div><span class="t">${esc(c.name)}</span><span class="sub">${T('Filmreihe')}</span></div><div class="acts"><button class="btn" data-act="boxseries" data-k="${c.id}" aria-label="${esc(c.name)}: ${T('Alle Teile')}">${T('Alle Teile')}</button></div></li>`).join('')}${b.titles.filter(it => !has.has(key(it))).map(r => { const it = items.get(key(r)) || r; return `<li>${img(it.poster)}<div><span class="t">${esc(nameOf(it))}</span>${stateTag(it)}<span class="sub">${esc(what(it))}</span></div><div class="acts"><button class="btn" data-act="boxadd" data-k="${key(it)}" aria-label="${esc(nameOf(it))}: ${T('Dazu')}">${T('Dazu')}</button></div></li>`; }).join('')}</ul></div>
+    <div class="row" id="boxfoot"><button class="btn main" data-act="boxtake"${n ? '' : ' disabled'}>${n === 1 ? T('Einen Titel in die Liste') : T('{0} Titel in die Liste', n)}</button>${s.entry || s.list.length || s.product ? btn('boxsingle', T('Kein Boxset')) : ''}${btn('stackback', T('Zurück'))}</div>`;
+}
 /* Sammelscan: Die Kamera läuft weiter, erkannte Titel landen in einer Liste und werden am Ende gemeinsam übernommen.
    Die Liste bleibt gespeichert, bis sie übernommen oder geleert ist. */
-let stack = [], stackOld = null, stackMsg = '', stackRun = false, stackWait = 0, multi = false;
-try { multi = localStorage.getItem('sammelscan') === '1'; } catch {}
-const loadStack = async () => { stack = (await Storage.get('stack') || []).filter(e => eanOk(e?.code)); };
+let stack = [], stackOld = null, stackMsg = '', stackRun = false, stackWait = 0, multi = false, multiPref = false;
+try { multiPref = localStorage.getItem('sammelscan') === '1'; } catch {}
+const loadStack = async () => { stack = (await Storage.get('stack') || []).filter(e => eanOk(e?.code)).map(e => ({...e, id:e.id || e.code})); };
 const saveStack = () => persist(() => Storage.set('stack', stack));
-const pickOf = e => e.state === 'known' ? byCode(e.code)[0] : e.it && (items.get(key(e.it)) || e.it);
+const pickOf = e => e.state === 'known' ? items.get(e.k) || byCode(e.code)[0] : e.it && (items.get(key(e.it)) || e.it);
 const stackReady = f => stack.filter(e => { const it = pickOf(e); return it && e.state !== 'ask' && (f === 'own' ? !it.own || e.state === 'ok' : !it.own && !it.wish); });
 const stateTag = it => it?.own ? `<span class="have">${ICONS.own}${T('In deiner Sammlung')}</span>` : it?.wish ? `<span class="have">${ICONS.wish}${T('Auf deiner Wunschliste')}</span>` : '';
 function stackAdd(c) {
-  const old = stack.find(e => e.code === c); stackOld = null; stackMsg = '';
-  if (old) stack = [old, ...stack.filter(e => e !== old)];
-  else stack.unshift({code:c, state:byCode(c).length ? 'known' : 'wait', q:'', list:[], product:'', formats:[]});
-  scan.last = c; scan.twice = !!old; saveStack(); drawStack(); runStack();
+  const old = stack.filter(e => e.code === c), known = byCode(c), blank = {code:c, q:'', list:[], product:'', formats:[]}; stackOld = null; stackMsg = '';
+  if (old.length) stack = [...old, ...stack.filter(e => e.code !== c)];
+  else if (known.length) stack.unshift(...known.map(it => ({...blank, id:known.length > 1 ? `${c}:${key(it)}` : c, state:'known', k:key(it)})));
+  else stack.unshift({...blank, id:c, state:'wait'});
+  scan.last = c; scan.twice = old.length > 0; saveStack(); drawStack(); runStack();
 }
 async function runStack() {
   if (stackRun || stackWait) return; stackRun = true; let e, full = 0;
   while ((e = stack.findLast(x => x.state === 'wait'))) {
-    if (byCode(e.code).length) e.state = 'known';
+    if (byCode(e.code).length) { e.state = 'known'; e.k = key(byCode(e.code)[0]); }
     else {
       const r = await lookUp(e.code);
       if (r.limit || r.fail) {
@@ -1515,8 +1613,13 @@ async function runStack() {
       full = 0; Object.assign(e, {note:r.note, state:'ask'});
       if (r.names.length) {
         e.product = r.names[0]; e.formats = formatsIn(e.product); e.q = cleanProduct(e.product);
-        try { e.list = await guessTitle(e.q); e.it = e.list[0]; e.state = e.list.sure ? 'ok' : 'ask'; if (!e.it) e.note = T('Zu diesem Produktnamen gab es keinen Treffer. Passe den Titel an.'); }
-        catch (x) { e.state = 'wait'; stackMsg = x.message; break; }
+        try {
+          const box = await findBox(e.product);
+          if (box && !stack.includes(e)) continue;
+          if (box?.sure) { unpackBox(e.code, box.picks.filter(p => p.on).map(p => p.it), box.name, e.formats, e); saveStack(); drawStack(); continue; }
+          if (box) { e.box = box; e.note = T('Boxset: Wähle die enthaltenen Titel aus.'); saveStack(); drawStack(); continue; }
+          e.list = await guessTitle(e.q); e.it = e.list[0]; e.state = e.list.sure ? 'ok' : 'ask'; if (!e.it) e.note = T('Zu diesem Produktnamen gab es keinen Treffer. Passe den Titel an.');
+        } catch (x) { e.state = 'wait'; stackMsg = x.message; break; }
       }
     }
     saveStack(); drawStack();
@@ -1525,15 +1628,16 @@ async function runStack() {
 }
 function stackRow(e) {
   const it = pickOf(e), wait = e.state === 'wait', name = it ? nameOf(it) : e.product || T('Barcode {0}', e.code);
-  const sub = wait ? (stackRun ? T('Titel wird gesucht …') : T('Noch nicht nachgeschlagen')) : it ? [it.type === 'tv' ? T('Serie') : T('Film'), year(it), ...formatList(it.type).filter(f => (e.state === 'known' ? it.formats : e.formats).includes(f.id)).map(f => f.name)].filter(Boolean).join(', ') : e.note;
+  const sub = wait ? (stackRun ? T('Titel wird gesucht …') : T('Noch nicht nachgeschlagen')) : it ? [it.type === 'tv' ? T('Serie') : T('Film'), year(it), ...formatList(it.type).filter(f => (e.state === 'known' ? it.formats : e.formats).includes(f.id)).map(f => f.name)].filter(Boolean).join(', ') + (e.from ? `. ${T('Aus: {0}', e.from)}` : '') : e.note;
   const tag = e.state === 'ask' ? `<span class="check">${T('Bitte prüfen')}</span>` : stateTag(it) || (it ? `<span class="fresh">${T('Neu')}</span>` : '');
-  return `<li><span class="thumb">${it?.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="">` : ''}</span><div><span class="t">${esc(name)}</span>${tag}<span class="sub">${esc(sub)}</span></div><div class="acts">${wait || e.state === 'known' ? '' : `<button class="btn" data-act="stackpick" data-k="${e.code}" aria-label="${esc(name)}: ${e.state === 'ask' ? T('Prüfen') : T('Ändern')}">${e.state === 'ask' ? T('Prüfen') : T('Ändern')}</button>`}<button class="btn ico" data-act="stackdel" data-k="${e.code}" aria-label="${T('„{0}“ aus der Liste nehmen', esc(name))}">${ICON_X}</button></div></li>`;
+  return `<li><span class="thumb">${it?.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="">` : ''}</span><div><span class="t">${esc(name)}</span>${tag}<span class="sub">${esc(sub)}</span></div><div class="acts">${wait || e.state === 'known' ? '' : `<button class="btn" data-act="stackpick" data-k="${e.id}" aria-label="${esc(name)}: ${e.state === 'ask' ? T('Prüfen') : T('Ändern')}">${e.state === 'ask' ? T('Prüfen') : T('Ändern')}</button>`}<button class="btn ico" data-act="stackdel" data-k="${e.id}" aria-label="${T('„{0}“ aus der Liste nehmen', esc(name))}">${ICON_X}</button></div></li>`;
 }
 function drawStack() {
   if (scan?.step !== 'cam' || !multi || !$('#stack')) return;
-  const n = stack.length, last = stack.find(e => e.code === scan.last), it = last && pickOf(last), had = document.activeElement?.closest('#stack,#sfoot') && document.activeElement.dataset, ask = stack.filter(e => e.state === 'ask').length, idle = !stackRun && stack.some(e => e.state === 'wait');
+  const n = stack.length, all = stack.filter(e => e.code === scan.last), last = all[0], it = last && pickOf(last), had = document.activeElement?.closest('#stack,#sfoot') && document.activeElement.dataset, ask = stack.filter(e => e.state === 'ask').length, idle = !stackRun && stack.some(e => e.state === 'wait');
   // Der zuletzt gescannte Titel steht groß unter dem Kamerabild
   $('#last').innerHTML = !last ? `<p class="muted">${T('Halte einen Barcode nach dem anderen in den Rahmen.')}</p>` : `<strong>${esc(it ? nameOf(it) : last.product || T('Barcode {0}', last.code))}</strong>${last.state === 'ask' ? `<span class="check">${T('Bitte prüfen')}</span>` : last.state === 'wait' ? `<span class="sub">${stackRun && !stackWait ? T('Titel wird gesucht …') : T('Erfasst')}</span>` : stateTag(it) || `<span class="fresh">${T('Neu')}</span>`}${scan.twice ? `<span class="sub">${T('Schon in dieser Liste')}</span>` : ''}`;
+  if (all.length > 1) { const own = all.filter(e => pickOf(e)?.own).length, wish = all.filter(e => pickOf(e)?.wish).length; $('#last').innerHTML = `<strong>${T('Boxset mit {0} Titeln', all.length)}</strong>${own ? `<span class="have">${ICONS.own}${own === all.length ? T('Alle in deiner Sammlung') : T('{0} von {1} in deiner Sammlung', own, all.length)}</span>` : ''}${wish ? `<span class="have">${ICONS.wish}${T('{0} von {1} auf deiner Wunschliste', wish, all.length)}</span>` : ''}${own + wish ? '' : `<span class="fresh">${T('Neu')}</span>`}${last.from ? `<span class="sub">${esc(last.from)}</span>` : ''}${scan.twice ? `<span class="sub">${T('Schon in dieser Liste')}</span>` : ''}`; }
   $('#stack').innerHTML = `${stackMsg ? `<p role="status">${esc(stackMsg)}</p>` : ''}${idle ? `<div class="row"><button class="btn" data-act="stackretry">${T('Erneut nachschlagen')}</button></div>` : ''}${n ? `<div class="shead"><h3>${T('{0} gescannt', n)}</h3><button class="btn" data-act="stackclear">${T('Liste leeren')}</button></div>${ask ? `<p class="muted">${T('Titel mit „Bitte prüfen“ werden erst übernommen, wenn du sie ausgewählt hast.')}</p>` : ''}<ul class="results slim">${stack.map(stackRow).join('')}</ul>` : stackOld ? `<div class="row"><button class="btn" data-act="stackundo">${T('Rückgängig')}</button></div>` : ''}`;
   $('#sfoot').innerHTML = `${n ? [['own', T('Sammlung')], ['wish', T('Wunschliste')]].map(([f, l], i) => { const c = stackReady(f).length; return `<button class="btn addto${i ? '' : ' main'}" data-act="stacksave" data-v="${f}"${c ? '' : ' disabled'} aria-label="${f === 'own' ? T('{0} in die Sammlung', c) : T('{0} auf die Wunschliste', c)}">${ICONS[f]}${l} (${c})</button>`; }).join('') : ''}<button class="btn" data-act="bclose">${T('Schließen')}</button>`;
   if (had?.act) (document.querySelector(`#bulk [data-act="${had.act}"]${had.k ? `[data-k="${had.k}"]` : ''}`) || $('#bulk h2')).focus({preventScroll:true});
@@ -1553,7 +1657,7 @@ async function stackSave(f) {
   saveStack(); drawStack(); pool4([...fresh], it => refresh(it).catch(() => {}));
 }
 function stackPick(e) {
-  stopCam(); Object.assign(scan, {step:'pick', entry:e, code:e.code, product:e.product, q:e.q, list:e.list, formats:e.formats, note:e.note || '', err:''}); renderScan();
+  stopCam(); Object.assign(scan, {step:e.box ? 'box' : 'pick', box:e.box, entry:e, code:e.code, product:e.product, q:e.q, list:e.list, formats:e.formats, note:e.note || '', err:''}); renderScan();
 }
 function renderSearch() {
   if (!token) { $('#main').innerHTML = `<div class="top"><h1>${T('Suche')}</h1></div>${setupHtml()}`; return; }
@@ -1620,7 +1724,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.34</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.35</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -2725,8 +2829,31 @@ const actions = {
   scanagain() { Object.assign(scan, {step:'cam', code:'', note:'', list:[]}); renderScan(); startCam(); },
   scancode() { const v = $('#code').value, c = ean(v.replace(/\D/g, '')); if (eanOk(c)) { $('#code').value = ''; return gotCode(c); } scan.note = T('Diese Nummer stimmt nicht. Ein Barcode hat 12 oder 13 Ziffern.'); renderScan(); $('#code').value = v; $('#code').focus(); },
   async torch(b) { const on = b.getAttribute('aria-pressed') !== 'true'; try { await scan.stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]}); b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); } catch {} },
-  scanformat(b) { const v = b.dataset.v; scan.formats = scan.formats.includes(v) ? scan.formats.filter(x => x !== v) : [...scan.formats, v]; scan.q = $('#scanq').value; scan.keep = true; renderScan(); $(`#bulk [data-act=scanformat][data-v="${v}"]`).focus({preventScroll:true}); },
+  scanformat(b) { const v = b.dataset.v; scan.formats = scan.formats.includes(v) ? scan.formats.filter(x => x !== v) : [...scan.formats, v]; (scan.step === 'box' ? scan.box : scan).q = $('#scanq').value; scan.keep = true; renderScan(); $(`#bulk [data-act=scanformat][data-v="${v}"]`).focus({preventScroll:true}); },
+  scanbox() { const s = scan, q = $('#scanq')?.value.trim(); openBox(s.product && (!q || q === s.q) ? s.product : q || nameOf(byCode(s.code)[0] || {title:s.q})); },
+  boxall() { const l = scan.box.picks, on = l.some(p => !p.on); l.forEach(p => p.on = on); scan.box.q = $('#scanq').value; scan.keep = true; renderScan(); $('[data-act=boxall]').focus({preventScroll:true}); },
+  async boxseries(b) {
+    const s = scan; b.disabled = true;
+    try { (await seriesParts(b.dataset.k)).forEach(it => { const p = s.box.picks.find(p => key(p.it) === key(it)); p ? p.on = true : s.box.picks.push({it, on:true}); }); s.box.series = s.box.series.filter(c => c.id !== +b.dataset.k); s.err = ''; } catch (e) { s.err = e.message; }
+    if (scan === s && s.step === 'box') renderScan();
+  },
+  boxadd(b) { const s = scan; s.box.picks.push({it:items.get(b.dataset.k) || s.box.titles.find(r => key(r) === b.dataset.k), on:true}); s.box.q = $('#scanq').value; s.keep = true; renderScan(); $('#scanq').focus({preventScroll:true}); },
+  boxtake() {
+    const s = scan; multi = true; unpackBox(s.code, s.box.picks.filter(p => p.on).map(p => p.it), s.box.name, s.formats, s.entry); s.last = s.code; s.twice = false; stackMsg = ''; stackOld = null;
+    saveStack(); actions.stackback();
+  },
+  async boxsingle() {
+    const s = scan; s.box = null; if (s.entry) s.entry.box = null; s.q = s.q || cleanProduct(s.product); s.step = 'pick';
+    if (s.list.length) { s.note = ''; return renderScan(); }
+    renderScan(); await actions.scanfind(); if (s.entry) { s.entry.list = s.list; s.entry.note = ''; saveStack(); }
+  },
   async scanfind() {
+    if (scan.step === 'box') {
+      const s = scan, x = s.box; x.q = $('#scanq').value.trim(); if (x.q.length < 2) return $('#scanq').focus();
+      s.note = T('Titel wird gesucht …'); s.err = ''; s.keep = true; renderScan();
+      try { [x.series, x.titles] = await Promise.all([searchSeries(x.q).then(l => l.slice(0, 5)), guessTitle(x.q)]); s.note = x.series.length + x.titles.length ? '' : T('Keine Treffer'); } catch (e) { s.err = e.message; s.note = ''; }
+      if (scan === s && s.step === 'box') { s.keep = true; renderScan(); $('#scanq').scrollIntoView({block:'start'}); } return;
+    }
     const s = scan; s.q = $('#scanq').value.trim(); if (s.q.length < 2) return $('#scanq').focus();
     s.note = T('Titel wird gesucht …'); s.err = ''; renderScan();
     try { s.list = await guessTitle(s.q); s.note = s.list.length ? '' : T('Keine Treffer'); } catch (e) { s.err = e.message; s.note = ''; }
@@ -2739,12 +2866,12 @@ const actions = {
     if (scan === s) gotCode(s.code);
   },
   stackretry() { stackMsg = ''; runStack(); drawStack(); },
-  stackdel(b) { stack = stack.filter(e => e.code !== b.dataset.k); if (scan.last === b.dataset.k) scan.last = ''; saveStack(); drawStack(); },
+  stackdel(b) { stack = stack.filter(e => e.id !== b.dataset.k); saveStack(); drawStack(); },
   stackclear() { stackOld = stack; stack = []; stackMsg = T('Liste geleert.'); scan.last = ''; saveStack(); drawStack(); },
   stackundo() { stack = [...stack, ...stackOld]; stackOld = null; stackMsg = ''; saveStack(); drawStack(); runStack(); },
   async stacksave(b) { document.querySelectorAll('#sfoot button').forEach(x => x.disabled = true); await stackSave(b.dataset.v); },
-  stackpick(b) { stackPick(stack.find(e => e.code === b.dataset.k)); },
-  stackback() { Object.assign(scan, {step:'cam', entry:null, note:'', list:[], err:''}); renderScan(); startCam(); },
+  stackpick(b) { stackPick(stack.find(e => e.id === b.dataset.k)); },
+  stackback() { Object.assign(scan, {step:'cam', entry:null, box:null, note:'', list:[], err:''}); renderScan(); startCam(); },
   stacktake(b) { const s = scan, e = s.entry; Object.assign(e, {it:s.list.find(r => key(r) === b.dataset.k), list:s.list, q:$('#scanq').value.trim(), formats:s.formats, state:'ok', note:''}); saveStack(); actions.stackback(); },
   async quick(b) {
     const k = b.dataset.k, it = items.get(k) || search.list.find(r => key(r) === k), f = b.dataset.v, fresh = !items.has(k);
@@ -2872,7 +2999,8 @@ document.addEventListener('change', async e => {
   else if (t.id === 'lt') $('#lfbox').hidden = t.value === 'wish' || !formatList().length;
   else if (t.dataset.cnum && Number.isNaN(parseNum(t.value))) t.nextElementSibling.hidden = false;
   else if (t.id === 'note' || t.dataset.ctext || t.dataset.cnum) { const it = current(); if (t.dataset.cnum) t.value = numText(field(t.dataset.cnum), it?.custom?.[t.dataset.cnum]); if (it && inShelf(it)) await save(it); }
-  else if (t.id === 'multi') { multi = t.checked; try { localStorage.setItem('sammelscan', multi ? '1' : ''); } catch {} scan.note = ''; renderScan(); $('#multi').focus(); if (multi) runStack(); }
+  else if (t.dataset.box) { scan.box.picks[t.dataset.box].on = t.checked; scan.box.q = $('#scanq').value; scan.keep = true; renderScan(); $(`[data-box="${t.dataset.box}"]`).focus({preventScroll:true}); }
+  else if (t.id === 'multi') { multi = multiPref = t.checked; try { localStorage.setItem('sammelscan', multi ? '1' : ''); } catch {} scan.note = ''; renderScan(); $('#multi').focus(); if (multi) runStack(); }
   else if (t.id === 'shot' && t.files[0]) readPhoto(t.files[0]);
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
