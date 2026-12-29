@@ -149,6 +149,12 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .cam i{position:absolute;left:9%;right:9%;top:28%;bottom:28%;border:3px solid #fff;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .scan .line{display:flex;gap:8px} .scan .line input{flex:1;min-width:0;margin:0} .scan label.btn{display:inline-flex;align-items:center;margin:0;cursor:pointer} .scan label[for=code],.scan label[for=scanq]{display:block;margin:16px 0 6px;font-weight:600} .scan .srows p{margin:0 0 10px} .scan .cam+p{margin-top:10px} .scan .chips{margin:12px 0 4px;padding:0} .scan a.btn{text-decoration:none} .scan .srows{padding:3px}
 .scan #shot:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+.have,.fresh,.check{display:flex;align-items:center;gap:6px;width:fit-content;margin:4px 0 2px;font-size:14px;font-weight:700} .have{background:var(--mark);color:#14213d;padding:3px 9px 3px 7px;border-radius:6px} .have svg{flex:none;width:18px;height:18px} .have .heart{fill:currentColor} .fresh{color:var(--soft)} .check{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.known{display:flex;align-items:center;gap:10px} .known svg{flex:none;width:30px;height:30px} .known .heart{fill:currentColor}
+.cam.low{aspect-ratio:auto;height:24dvh;min-height:130px} .cam.low i{top:14%;bottom:14%} .scan .multi{margin-bottom:12px} #last{min-height:62px;margin:10px 0 6px} #last strong{display:block;font-size:18px;line-height:1.25} #last .sub{display:block} #snote:empty{display:none} #stack>p:first-child{margin-top:12px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px} .scan .shead h3{margin:0} .slim{margin:6px 0} .results.slim li{grid-template-columns:44px 1fr auto;align-items:center} .results.slim .thumb{width:44px;height:66px} .results.slim .sub{display:block} .acts{display:flex;gap:6px} .acts .ico{width:44px;padding:0} .acts .ico svg{width:20px;height:20px}
+:root[data-theme="bauhaus"] .have,:root[data-theme="brutal"] .have,:root[data-theme="16bit"] .have{border-radius:0} #sfoot{gap:8px} #sfoot .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 12px} .addto svg{flex:none;width:20px;height:20px}
+@media (max-width:360px){.results.slim li{grid-template-columns:44px 1fr} .acts{grid-column:2}}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
 .season .btn{min-height:44px;padding:8px 11px;font-size:14px}
@@ -349,6 +355,31 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'In deiner Sammlung': 'In your collection',
+  'Auf deiner Wunschliste': 'On your wishlist',
+  'Mehr als sechs Titel pro Minute lassen sich nicht nachschlagen. Es geht gleich von selbst weiter, du kannst weiter scannen.': 'Only six titles can be looked up per minute. It will continue by itself shortly, you can keep scanning.',
+  'Noch nicht nachgeschlagen': 'Not looked up yet',
+  'Bitte prüfen': 'Please check',
+  'Prüfen': 'Check',
+  'Neu': 'New',
+  '„{0}“ aus der Liste nehmen': 'Remove “{0}” from the list',
+  'Halte einen Barcode nach dem anderen in den Rahmen.': 'Hold one barcode after another inside the frame.',
+  'Erfasst': 'Captured',
+  'Schon in dieser Liste': 'Already in this list',
+  'Erneut nachschlagen': 'Look up again',
+  '{0} gescannt': '{0} scanned',
+  'Liste leeren': 'Clear list',
+  'Liste geleert.': 'List cleared.',
+  'Titel mit „Bitte prüfen“ werden erst übernommen, wenn du sie ausgewählt hast.': 'Titles marked “Please check” are only added once you have picked them.',
+  '{0} in die Sammlung': 'Add {0} to collection',
+  '{0} auf die Wunschliste': 'Add {0} to wishlist',
+  '{0} Titel neu in der Sammlung.': '{0} title added to your collection.|{0} titles added to your collection.',
+  '{0} Titel neu auf der Wunschliste.': '{0} title added to your wishlist.|{0} titles added to your wishlist.',
+  'Ein Titel war schon da.': 'One title was already there.',
+  '{0} Titel waren schon da.': '{0} was already there.|{0} were already there.',
+  'Diesen Titel nehmen': 'Use this title',
+  'Mehrere Titel nacheinander scannen': 'Scan several titles in a row',
+  'Erfassen': 'Add',
   'Barcode scannen': 'Scan a barcode',
   'Kamerabild': 'Camera view',
   'Der Browser darf die Kamera nicht benutzen. Erlaube den Zugriff oder nimm ein Foto auf.': 'The browser is not allowed to use the camera. Allow access or take a photo.',
@@ -1298,7 +1329,7 @@ let scan = null;
 const ean = c => c.length === 12 ? '0' + c : c;
 const eanOk = c => /^\d{13}$/.test(c) && [...c].reduce((a, x, i) => a + x * (i % 2 ? 3 : 1), 0) % 10 === 0;
 const byCode = c => [...items.values()].filter(it => inShelf(it) && (it.barcodes || []).some(b => ean(b) === c));
-function openScan() { scan = {step:'cam', code:'', camError:'', q:'', list:[], note:'', formats:[]}; openSheet(renderScan); startCam(); }
+function openScan() { scan = {step:'cam', code:'', camError:'', q:'', list:[], note:'', formats:[]}; if (stack.length) multi = true; openSheet(renderScan); startCam(); if (multi) runStack(); }
 function stopCam() { if (!scan) return; clearTimeout(scan.timer); scan.stream?.getTracks().forEach(t => t.stop()); scan.stream = null; }
 function endScan() { stopCam(); scan = null; }
 async function startCam() {
@@ -1349,8 +1380,10 @@ function watchCam(me) {
     // Nur der sichtbare Ausschnitt zählt, das Bild füllt ein Feld im Format 4:3
     const s = SHOTS[me.frame++ % SHOTS.length], w = Math.min(v.videoWidth, v.videoHeight * 4 / 3), code = grab(v, v.videoWidth, v.videoHeight, {...s, part:(s.part || 1) * w / v.videoWidth}), now = Date.now();
     // Erst zwei gleiche Lesungen zählen
-    if (code && code === me.seen.code && now - me.seen.at < 3000) return void gotCode(code);
-    if (code) me.seen = {code, at:now};
+    const same = code && code === me.seen.code && now - me.seen.at < 3000;
+    if (same && !multi) return void gotCode(code);
+    if (same && !me.seen.done) { me.seen.done = true; gotCode(code); }
+    if (code) me.seen = {code, at:now, done:same && me.seen.done};
   }
   me.timer = setTimeout(() => watchCam(me), 60);
 }
@@ -1370,16 +1403,23 @@ async function readPhoto(file) {
   if (code) return gotCode(code);
   me.note = T('Auf dem Foto war kein Barcode zu erkennen. Halte ihn gerade und möglichst groß ins Bild.'); renderScan(); if (!me.camError) startCam();
 }
+// Produktnamen zum Barcode; „limit“ und „fail“ lohnen einen zweiten Versuch
+async function lookUp(code) {
+  if (!Sync.on || !Sync.session) return {names:[], fail:true, note:T('Ohne angemeldetes Konto kann die App den Titel nicht nachschlagen.')};
+  try {
+    const d = await Sync.rpc('barcode', {p_code:code}), names = Array.isArray(d?.titles) ? d.titles.filter(x => typeof x === 'string') : [];
+    if (names.length) return {names, note:''};
+    if (d?.status === 429) return {names, limit:true, note:T('Für heute oder gerade eben waren es zu viele Abfragen. Versuche es später noch einmal.')};
+    return [200, 404].includes(d?.status) ? {names, note:T('Dieser Barcode ist in der Datenbank nicht verzeichnet.')} : {names, fail:true, note:T('Die Barcode-Datenbank antwortet gerade nicht.')};
+  } catch (e) { return {names:[], fail:true, note:e.code === 'PGRST202' ? T('Das Nachschlagen ist noch nicht eingerichtet. Führe dazu „barcode.sql“ im SQL Editor aus.') : e.message}; }
+}
 async function gotCode(raw) {
-  const me = scan; stopCam(); navigator.vibrate?.(60);
+  const me = scan; navigator.vibrate?.(60);
+  if (multi && me.step === 'cam') { me.note = ''; if ($('#snote')) $('#snote').textContent = ''; stackAdd(ean(raw)); if (!me.stream && !me.camError) startCam(); return; }
+  stopCam();
   Object.assign(me, {code:ean(raw), step:'busy', note:'', q:'', list:[], product:'', formats:[], err:''}); renderScan();
   if (byCode(me.code).length) { me.step = 'known'; return renderScan(); }
-  let names = [];
-  if (!Sync.on || !Sync.session) me.note = T('Ohne angemeldetes Konto kann die App den Titel nicht nachschlagen.');
-  else try {
-    const d = await Sync.rpc('barcode', {p_code:me.code}); names = Array.isArray(d?.titles) ? d.titles.filter(x => typeof x === 'string') : [];
-    me.note = names.length ? '' : d?.status === 429 ? T('Für heute oder gerade eben waren es zu viele Abfragen. Versuche es später noch einmal.') : [200, 404].includes(d?.status) ? T('Dieser Barcode ist in der Datenbank nicht verzeichnet.') : T('Die Barcode-Datenbank antwortet gerade nicht.');
-  } catch (e) { me.note = e.code === 'PGRST202' ? T('Das Nachschlagen ist noch nicht eingerichtet. Führe dazu „barcode.sql“ im SQL Editor aus.') : e.message; }
+  const {names, note} = await lookUp(me.code); me.note = note;
   if (scan !== me || me.step !== 'busy') return;
   if (names.length) {
     me.product = names[0]; me.formats = formatsIn(names[0]); me.q = cleanProduct(names[0]);
@@ -1408,28 +1448,32 @@ async function guessTitle(q) {
     (d.results || []).filter(r => ['movie', 'tv'].includes(r.media_type)).forEach(r => { const it = fromResult(r, r.media_type), k = key(it); if (!found.has(k)) found.set(k, {it, s:score(r), v:r.vote_count || 0}); });
     if ([...found.values()].some(x => x.s >= .7)) break;
   }
-  return [...found.values()].sort((a, b) => b.s - a.s || b.v - a.v).slice(0, 8).map(x => x.it);
+  const all = [...found.values()].sort((a, b) => b.s - a.s || b.v - a.v).slice(0, 8), [a, ...more] = all, out = all.map(x => x.it);
+  // Sicher ist ein Treffer nur, wenn kein ähnlich guter und kein weit bekannterer Titel mit ähnlichem Namen daneben steht
+  out.sure = !!a && a.s >= .7 && !more.some(b => a.s - b.s <= .1 ? a.v < 10 * (b.v + 1) : b.s >= .3 && b.v > 10 * (a.v + 1));
+  return out;
 }
-const scanTitle = (it, extra) => `<li><a class="thumb" href="#t/${key(it)}" tabindex="-1" aria-hidden="true">${it.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="">` : ''}</a><div><span class="t">${esc(nameOf(it))}</span><span class="sub">${[it.type === 'tv' ? T('Serie') : T('Film'), year(it), ...(it.own ? formatList(it.type).filter(f => it.formats.includes(f.id)).map(f => f.name) : [])].filter(Boolean).map(esc).join(', ')}</span>${extra}</div></li>`;
+const scanTitle = (it, extra) => `<li><a class="thumb" href="#t/${key(it)}" tabindex="-1" aria-hidden="true">${it.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="">` : ''}</a><div><span class="t">${esc(nameOf(it))}</span>${stateTag(it)}<span class="sub">${[it.type === 'tv' ? T('Serie') : T('Film'), year(it), ...(it.own ? formatList(it.type).filter(f => it.formats.includes(f.id)).map(f => f.name) : [])].filter(Boolean).map(esc).join(', ')}</span>${extra}</div></li>`;
 function renderScan() {
   const s = scan, btn = (act, l, main) => `<button class="btn${main ? ' main' : ''}" data-act="${act}">${l}</button>`, note = s.note ? `<p class="muted" role="status">${esc(s.note)}</p>` : '', code = `<p class="muted">${T('Barcode {0}', s.code)}</p>`;
   const again = `<div class="row">${btn('scanagain', T('Weiter scannen'), true)}${btn('bclose', T('Schließen'))}</div>`, close = `<div class="row">${btn('bclose', T('Schließen'))}</div>`;
   let h = '';
-  if (s.step === 'cam') h = `<h2 tabindex="-1">${T('Barcode scannen')}</h2><div class="srows">${s.camError ? `<p>${esc(s.camError)}</p>` : `<div class="cam"><video id="cam" playsinline muted autoplay aria-label="${T('Kamerabild')}"></video><i></i></div><p class="muted">${T('Halte den Barcode waagerecht in den Rahmen, etwa eine Handlänge entfernt.')}</p>`}${note}
-    <div class="row"><input class="sr" type="file" id="shot" accept="image/*" capture="environment"><label class="btn${s.camError ? ' main' : ''}" for="shot">${T('Foto aufnehmen')}</label><button class="btn" id="torch" data-act="torch" aria-pressed="false" hidden>${T('Licht')}</button></div>
-    <label for="code">${T('Oder Nummer eintippen')}</label><div class="line"><input type="text" id="code" inputmode="numeric" autocomplete="off" maxlength="17"><button class="btn" data-act="scancode">${T('Suchen')}</button></div></div>${close}`;
+  if (s.step === 'cam') h = `<h2 tabindex="-1">${T('Barcode scannen')}</h2><div class="srows"><label class="sw multi"><input type="checkbox" id="multi"${multi ? ' checked' : ''}>${T('Mehrere Titel nacheinander scannen')}</label>${s.camError ? `<p>${esc(s.camError)}</p>` : `<div class="cam${multi ? ' low' : ''}"><video id="cam" playsinline muted autoplay aria-label="${T('Kamerabild')}"></video><i></i></div>${multi ? '' : `<p class="muted">${T('Halte den Barcode waagerecht in den Rahmen, etwa eine Handlänge entfernt.')}</p>`}`}${multi ? `<div id="last" role="status"></div><p class="muted" id="snote" role="status">${esc(s.note)}</p>` : note}
+    <div class="row"><input class="sr" type="file" id="shot" accept="image/*" capture="environment"><label class="btn${s.camError ? ' main' : ''}" for="shot">${T('Foto aufnehmen')}</label><button class="btn" id="torch" data-act="torch" aria-pressed="false" hidden>${T('Licht')}</button></div>${multi ? '<div id="stack"></div>' : ''}
+    <label for="code">${T('Oder Nummer eintippen')}</label><div class="line"><input type="text" id="code" inputmode="numeric" autocomplete="off" maxlength="17"><button class="btn" data-act="scancode">${multi ? T('Erfassen') : T('Suchen')}</button></div></div>${multi ? '<div class="row" id="sfoot"></div>' : close}`;
   else if (s.step === 'busy') h = `<h2 tabindex="-1">${T('Barcode erkannt')}</h2><div class="srows">${code}<p role="status">${T('Titel wird gesucht …')}</p></div>${close}`;
   else if (s.step === 'known') {
     const l = byCode(s.code), own = l.some(i => i.own), wish = l.some(i => i.wish);
-    h = `<h2 tabindex="-1">${own ? T('Schon in deiner Sammlung') : wish ? T('Steht auf deiner Wunschliste') : T('Diesen Titel kennst du schon')}</h2><div class="srows">${code}<ul class="results">${l.map(it => scanTitle(it, `<div class="row"><a class="btn" href="#t/${key(it)}">${T('Titel ansehen')}</a>${it.own ? '' : `<button class="btn" data-act="scanown" data-k="${key(it)}">${T('In die Sammlung')}</button>`}<button class="btn" data-act="scanfree" data-k="${key(it)}">${T('Falscher Titel')}</button></div>`)).join('')}</ul></div>${again}`;
+    h = `<h2 tabindex="-1" class="known">${own ? ICONS.own : wish ? ICONS.wish : ''}${own ? T('Schon in deiner Sammlung') : wish ? T('Steht auf deiner Wunschliste') : T('Diesen Titel kennst du schon')}</h2><div class="srows">${code}<ul class="results">${l.map(it => scanTitle(it, `<div class="row"><a class="btn" href="#t/${key(it)}">${T('Titel ansehen')}</a>${it.own ? '' : `<button class="btn" data-act="scanown" data-k="${key(it)}">${T('In die Sammlung')}</button>`}<button class="btn" data-act="scanfree" data-k="${key(it)}">${T('Falscher Titel')}</button></div>`)).join('')}</ul></div>${again}`;
   } else if (s.step === 'done') h = `<h2 tabindex="-1">${esc(s.done)}</h2><div class="srows"><ul class="results">${scanTitle(items.get(s.added), `<div class="row"><a class="btn" href="#t/${s.added}">${T('Titel ansehen')}</a></div>`)}</ul></div>${again}`;
   else {
     const fs = formatList();
     h = `<h2 tabindex="-1">${T('Welcher Titel ist es?')}</h2><div class="srows">${code}${s.product ? `<p class="muted">${T('Produktname: {0}', esc(s.product))}</p>` : ''}${note}${s.err ? `<p class="err" role="alert">${esc(s.err)}</p>` : ''}
       <label for="scanq">${T('Titel')}</label><div class="line"><input type="text" id="scanq" value="${esc(s.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" data-act="scanfind">${T('Suchen')}</button></div>
-      ${s.list.length ? `${fs.length ? `<div class="chips" role="group" aria-label="${T('Format')}">${fs.map(f => `<button class="chip" data-act="scanformat" data-v="${f.id}" aria-pressed="${s.formats.includes(f.id)}">${esc(f.name)}</button>`).join('')}</div>` : ''}<ul class="results">${s.list.map(r => { const it = items.get(key(r)) || r; return scanTitle(it, `${it.own ? `<span class="sub">${T('Schon in deiner Sammlung')}</span>` : it.wish ? `<span class="sub">${T('Steht auf deiner Wunschliste')}</span>` : ''}<div class="row"><button class="btn" data-act="scanadd" data-k="${key(it)}" data-v="own">${it.own ? T('Barcode merken') : T('Sammlung')}</button>${it.own || it.wish ? '' : `<button class="btn" data-act="scanadd" data-k="${key(it)}" data-v="wish">${T('Wunschliste')}</button>`}</div>`); }).join('')}</ul>` : ''}</div>${again}`;
+      ${s.list.length ? `${fs.length ? `<div class="chips" role="group" aria-label="${T('Format')}">${fs.map(f => `<button class="chip" data-act="scanformat" data-v="${f.id}" aria-pressed="${s.formats.includes(f.id)}">${esc(f.name)}</button>`).join('')}</div>` : ''}<ul class="results">${s.list.map(r => { const it = items.get(key(r)) || r; return scanTitle(it, `<div class="row">${s.entry ? `<button class="btn" data-act="stacktake" data-k="${key(it)}">${T('Diesen Titel nehmen')}</button></div>` : `<button class="btn" data-act="scanadd" data-k="${key(it)}" data-v="own">${it.own ? T('Barcode merken') : T('Sammlung')}</button>${it.own || it.wish ? '' : `<button class="btn" data-act="scanadd" data-k="${key(it)}" data-v="wish">${T('Wunschliste')}</button>`}</div>`}`); }).join('')}</ul>` : ''}</div>${s.entry ? `<div class="row">${btn('stackback', T('Zurück'))}</div>` : again}`;
   }
   const y = $('#bulk .srows')?.scrollTop || 0; $('#bulk').innerHTML = `<div class="sheet scan">${h}</div>`; $('#bulk .srows').scrollTop = s.keep ? y : 0; s.keep = false;
+  if (s.step === 'cam') drawStack();
   if (s.step === 'cam' && s.stream && $('#cam')) { $('#cam').srcObject = s.stream; $('#cam').play().catch(() => {}); if (s.stream.getVideoTracks()[0].getCapabilities?.().torch) $('#torch').hidden = false; }
   if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
@@ -1441,6 +1485,75 @@ async function scanSave(it, f) {
   await touch(it); if (fresh || !it.meta) refresh(it).then(() => scan === s && s.step === 'done' && renderScan()).catch(() => {});
   if (scan !== s) return;
   Object.assign(s, {step:'done', added:k, note:'', done:had ? T('Barcode gemerkt') : f === 'own' ? T('Ist jetzt in deiner Sammlung') : T('Steht jetzt auf deiner Wunschliste')}); renderScan();
+}
+/* Sammelscan: Die Kamera läuft weiter, erkannte Titel landen in einer Liste und werden am Ende gemeinsam übernommen.
+   Die Liste bleibt gespeichert, bis sie übernommen oder geleert ist. */
+let stack = [], stackOld = null, stackMsg = '', stackRun = false, stackWait = 0, multi = false;
+try { multi = localStorage.getItem('sammelscan') === '1'; } catch {}
+const loadStack = async () => { stack = (await Storage.get('stack') || []).filter(e => eanOk(e?.code)); };
+const saveStack = () => persist(() => Storage.set('stack', stack));
+const pickOf = e => e.state === 'known' ? byCode(e.code)[0] : e.it && (items.get(key(e.it)) || e.it);
+const stackReady = f => stack.filter(e => { const it = pickOf(e); return it && e.state !== 'ask' && (f === 'own' ? !it.own || e.state === 'ok' : !it.own && !it.wish); });
+const stateTag = it => it?.own ? `<span class="have">${ICONS.own}${T('In deiner Sammlung')}</span>` : it?.wish ? `<span class="have">${ICONS.wish}${T('Auf deiner Wunschliste')}</span>` : '';
+function stackAdd(c) {
+  const old = stack.find(e => e.code === c); stackOld = null; stackMsg = '';
+  if (old) stack = [old, ...stack.filter(e => e !== old)];
+  else stack.unshift({code:c, state:byCode(c).length ? 'known' : 'wait', q:'', list:[], product:'', formats:[]});
+  scan.last = c; scan.twice = !!old; saveStack(); drawStack(); runStack();
+}
+async function runStack() {
+  if (stackRun || stackWait) return; stackRun = true; let e, full = 0;
+  while ((e = stack.findLast(x => x.state === 'wait'))) {
+    if (byCode(e.code).length) e.state = 'known';
+    else {
+      const r = await lookUp(e.code);
+      if (r.limit || r.fail) {
+        // Die Datenbank erlaubt sechs Abfragen in der Minute. Hilft eine Minute Warten nicht, ist das Tageslimit erreicht.
+        if (r.limit && !full++) { stackMsg = T('Mehr als sechs Titel pro Minute lassen sich nicht nachschlagen. Es geht gleich von selbst weiter, du kannst weiter scannen.'); drawStack(); await new Promise(f => stackWait = setTimeout(f, 62000)); stackWait = 0; stackMsg = ''; continue; }
+        stackMsg = r.note; break;
+      }
+      full = 0; Object.assign(e, {note:r.note, state:'ask'});
+      if (r.names.length) {
+        e.product = r.names[0]; e.formats = formatsIn(e.product); e.q = cleanProduct(e.product);
+        try { e.list = await guessTitle(e.q); e.it = e.list[0]; e.state = e.list.sure ? 'ok' : 'ask'; if (!e.it) e.note = T('Zu diesem Produktnamen gab es keinen Treffer. Passe den Titel an.'); }
+        catch (x) { e.state = 'wait'; stackMsg = x.message; break; }
+      }
+    }
+    saveStack(); drawStack();
+  }
+  stackRun = false; saveStack(); drawStack();
+}
+function stackRow(e) {
+  const it = pickOf(e), wait = e.state === 'wait', name = it ? nameOf(it) : e.product || T('Barcode {0}', e.code);
+  const sub = wait ? (stackRun ? T('Titel wird gesucht …') : T('Noch nicht nachgeschlagen')) : it ? [it.type === 'tv' ? T('Serie') : T('Film'), year(it), ...formatList(it.type).filter(f => (e.state === 'known' ? it.formats : e.formats).includes(f.id)).map(f => f.name)].filter(Boolean).join(', ') : e.note;
+  const tag = e.state === 'ask' ? `<span class="check">${T('Bitte prüfen')}</span>` : stateTag(it) || (it ? `<span class="fresh">${T('Neu')}</span>` : '');
+  return `<li><span class="thumb">${it?.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="">` : ''}</span><div><span class="t">${esc(name)}</span>${tag}<span class="sub">${esc(sub)}</span></div><div class="acts">${wait || e.state === 'known' ? '' : `<button class="btn" data-act="stackpick" data-k="${e.code}" aria-label="${esc(name)}: ${e.state === 'ask' ? T('Prüfen') : T('Ändern')}">${e.state === 'ask' ? T('Prüfen') : T('Ändern')}</button>`}<button class="btn ico" data-act="stackdel" data-k="${e.code}" aria-label="${T('„{0}“ aus der Liste nehmen', esc(name))}">${ICON_X}</button></div></li>`;
+}
+function drawStack() {
+  if (scan?.step !== 'cam' || !multi || !$('#stack')) return;
+  const n = stack.length, last = stack.find(e => e.code === scan.last), it = last && pickOf(last), had = document.activeElement?.closest('#stack,#sfoot') && document.activeElement.dataset, ask = stack.filter(e => e.state === 'ask').length, idle = !stackRun && stack.some(e => e.state === 'wait');
+  // Der zuletzt gescannte Titel steht groß unter dem Kamerabild
+  $('#last').innerHTML = !last ? `<p class="muted">${T('Halte einen Barcode nach dem anderen in den Rahmen.')}</p>` : `<strong>${esc(it ? nameOf(it) : last.product || T('Barcode {0}', last.code))}</strong>${last.state === 'ask' ? `<span class="check">${T('Bitte prüfen')}</span>` : last.state === 'wait' ? `<span class="sub">${stackRun && !stackWait ? T('Titel wird gesucht …') : T('Erfasst')}</span>` : stateTag(it) || `<span class="fresh">${T('Neu')}</span>`}${scan.twice ? `<span class="sub">${T('Schon in dieser Liste')}</span>` : ''}`;
+  $('#stack').innerHTML = `${stackMsg ? `<p role="status">${esc(stackMsg)}</p>` : ''}${idle ? `<div class="row"><button class="btn" data-act="stackretry">${T('Erneut nachschlagen')}</button></div>` : ''}${n ? `<div class="shead"><h3>${T('{0} gescannt', n)}</h3><button class="btn" data-act="stackclear">${T('Liste leeren')}</button></div>${ask ? `<p class="muted">${T('Titel mit „Bitte prüfen“ werden erst übernommen, wenn du sie ausgewählt hast.')}</p>` : ''}<ul class="results slim">${stack.map(stackRow).join('')}</ul>` : stackOld ? `<div class="row"><button class="btn" data-act="stackundo">${T('Rückgängig')}</button></div>` : ''}`;
+  $('#sfoot').innerHTML = `${n ? [['own', T('Sammlung')], ['wish', T('Wunschliste')]].map(([f, l], i) => { const c = stackReady(f).length; return `<button class="btn addto${i ? '' : ' main'}" data-act="stacksave" data-v="${f}"${c ? '' : ' disabled'} aria-label="${f === 'own' ? T('{0} in die Sammlung', c) : T('{0} auf die Wunschliste', c)}">${ICONS[f]}${l} (${c})</button>`; }).join('') : ''}<button class="btn" data-act="bclose">${T('Schließen')}</button>`;
+  if (had?.act) (document.querySelector(`#bulk [data-act="${had.act}"]${had.k ? `[data-k="${had.k}"]` : ''}`) || $('#bulk h2')).focus({preventScroll:true});
+}
+async function stackSave(f) {
+  const list = stackReady(f), fresh = new Set(); let added = 0, had = 0;
+  for (const e of list) {
+    const it = pickOf(e); if (!it) continue;
+    if (it[f] || f === 'wish' && it.own) had++; else { setStatus(it, f); added++; }
+    if (!(it.barcodes || []).some(b => ean(b) === e.code)) it.barcodes = [...(it.barcodes || []), e.code];
+    if (it.own) it.formats = [...new Set([...it.formats, ...e.formats])];
+    await touch(it); if (!it.meta) fresh.add(it);
+  }
+  const rest = stack.filter(e => e.state === 'ask' || e.state === 'wait'), skip = stack.length - rest.length - list.length;
+  stack = rest; stackOld = null; if (scan) scan.last = '';
+  stackMsg = [f === 'own' ? T('{0} Titel neu in der Sammlung.', added) : T('{0} Titel neu auf der Wunschliste.', added), had + skip ? (had + skip === 1 ? T('Ein Titel war schon da.') : T('{0} Titel waren schon da.', had + skip)) : ''].filter(Boolean).join(' ');
+  saveStack(); drawStack(); pool4([...fresh], it => refresh(it).catch(() => {}));
+}
+function stackPick(e) {
+  stopCam(); Object.assign(scan, {step:'pick', entry:e, code:e.code, product:e.product, q:e.q, list:e.list, formats:e.formats, note:e.note || '', err:''}); renderScan();
 }
 function renderSearch() {
   if (!token) { $('#main').innerHTML = `<div class="top"><h1>${T('Suche')}</h1></div>${setupHtml()}`; return; }
@@ -1507,7 +1620,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.33</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.34</p></section></div>`;
 }
 function importHtml() {
   if (pendingImport) {
@@ -2610,7 +2723,7 @@ const actions = {
   retry() { runSearch(search.page > 0); }, more() { runSearch(true); },
   scan() { openScan(); },
   scanagain() { Object.assign(scan, {step:'cam', code:'', note:'', list:[]}); renderScan(); startCam(); },
-  scancode() { const v = $('#code').value, c = ean(v.replace(/\D/g, '')); if (eanOk(c)) return gotCode(c); scan.note = T('Diese Nummer stimmt nicht. Ein Barcode hat 12 oder 13 Ziffern.'); renderScan(); $('#code').value = v; $('#code').focus(); },
+  scancode() { const v = $('#code').value, c = ean(v.replace(/\D/g, '')); if (eanOk(c)) { $('#code').value = ''; return gotCode(c); } scan.note = T('Diese Nummer stimmt nicht. Ein Barcode hat 12 oder 13 Ziffern.'); renderScan(); $('#code').value = v; $('#code').focus(); },
   async torch(b) { const on = b.getAttribute('aria-pressed') !== 'true'; try { await scan.stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]}); b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); } catch {} },
   scanformat(b) { const v = b.dataset.v; scan.formats = scan.formats.includes(v) ? scan.formats.filter(x => x !== v) : [...scan.formats, v]; scan.q = $('#scanq').value; scan.keep = true; renderScan(); $(`#bulk [data-act=scanformat][data-v="${v}"]`).focus({preventScroll:true}); },
   async scanfind() {
@@ -2625,6 +2738,14 @@ const actions = {
     const it = items.get(b.dataset.k), s = scan; it.barcodes = it.barcodes.filter(c => ean(c) !== s.code); await touch(it);
     if (scan === s) gotCode(s.code);
   },
+  stackretry() { stackMsg = ''; runStack(); drawStack(); },
+  stackdel(b) { stack = stack.filter(e => e.code !== b.dataset.k); if (scan.last === b.dataset.k) scan.last = ''; saveStack(); drawStack(); },
+  stackclear() { stackOld = stack; stack = []; stackMsg = T('Liste geleert.'); scan.last = ''; saveStack(); drawStack(); },
+  stackundo() { stack = [...stack, ...stackOld]; stackOld = null; stackMsg = ''; saveStack(); drawStack(); runStack(); },
+  async stacksave(b) { document.querySelectorAll('#sfoot button').forEach(x => x.disabled = true); await stackSave(b.dataset.v); },
+  stackpick(b) { stackPick(stack.find(e => e.code === b.dataset.k)); },
+  stackback() { Object.assign(scan, {step:'cam', entry:null, note:'', list:[], err:''}); renderScan(); startCam(); },
+  stacktake(b) { const s = scan, e = s.entry; Object.assign(e, {it:s.list.find(r => key(r) === b.dataset.k), list:s.list, q:$('#scanq').value.trim(), formats:s.formats, state:'ok', note:''}); saveStack(); actions.stackback(); },
   async quick(b) {
     const k = b.dataset.k, it = items.get(k) || search.list.find(r => key(r) === k), f = b.dataset.v, fresh = !items.has(k);
     // Ein eben hinzugefügter Titel ohne weitere Angaben verschwindet beim Abwählen wieder
@@ -2751,6 +2872,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'lt') $('#lfbox').hidden = t.value === 'wish' || !formatList().length;
   else if (t.dataset.cnum && Number.isNaN(parseNum(t.value))) t.nextElementSibling.hidden = false;
   else if (t.id === 'note' || t.dataset.ctext || t.dataset.cnum) { const it = current(); if (t.dataset.cnum) t.value = numText(field(t.dataset.cnum), it?.custom?.[t.dataset.cnum]); if (it && inShelf(it)) await save(it); }
+  else if (t.id === 'multi') { multi = t.checked; try { localStorage.setItem('sammelscan', multi ? '1' : ''); } catch {} scan.note = ''; renderScan(); $('#multi').focus(); if (multi) runStack(); }
   else if (t.id === 'shot' && t.files[0]) readPhoto(t.files[0]);
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
@@ -2781,6 +2903,7 @@ addEventListener('hashchange', route);
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => items.set(key(i), i));
     token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
+    await loadStack();
     await Sync.load();
   } catch {
     $('#main').innerHTML = `<div class="empty"><h2>${T('Speicher nicht verfügbar')}</h2><p>${T('Dieser Browser erlaubt der Seite nicht, Daten zu speichern. Öffne sie in einem normalen Tab statt in einem privaten oder Fire Tab.')}</p></div>`;
