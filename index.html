@@ -388,7 +388,8 @@ const WORDS = {en:{
   'und {0} weitere': 'and {0} more',
   'Film- und Fernsehpreise': 'Film and TV awards',
   'Film- und Fernsehpreise:': 'Film and TV awards:',
-  'Gezählt werden Titel, die den Preis gewonnen haben.': 'Counts titles that have won the award.',
+  'Gezählt werden Filme, die den Preis gewonnen haben. Der Anteil bezieht sich auf alle Filme der Liste.': 'Counts films that won the award. The percentage is of all films in this list.',
+  'Gezählt werden Serien, die den Preis gewonnen haben. Der Anteil bezieht sich auf alle Serien der Liste.': 'Counts series that won the award. The percentage is of all series in this list.',
   'Zeigt bei Filmen Oscar, Golden Globe, BAFTA, Goldene Palme, Goldenen Löwen und Goldenen Bären, bei Serien Emmy, Golden Globe, BAFTA TV, Critics’ Choice und Screen Actors Guild Award. Die Angaben kommen automatisch von Wikidata.': 'For films, shows Academy Award, Golden Globe, BAFTA, Palme d’Or, Golden Lion and Golden Bear; for series, Emmy, Golden Globe, BAFTA TV, Critics’ Choice and Screen Actors Guild Award. The data comes from Wikidata automatically.',
   'Der Academy Award wird seit 1929 von der Academy of Motion Picture Arts and Sciences in Los Angeles verliehen.': 'The Academy Award has been presented by the Academy of Motion Picture Arts and Sciences in Los Angeles since 1929.',
   'Der Golden Globe wird seit 1944 in Los Angeles für Filme und Fernsehsendungen verliehen.': 'The Golden Globe has been presented in Los Angeles for films and television since 1944.',
@@ -2282,7 +2283,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.46</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.47</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -2814,7 +2815,11 @@ function statGroups(list) {
     scoreStat('rt', 'Rotten Tomatoes', list, i => i.ext?.rt, pct.map(([l, ...x]) => [l + (EN ? '%' : '\u00a0%'), ...x]), v => whole(v) + (EN ? '%' : '\u00a0%')), scoreStat('mc', 'Metacritic', list, i => i.ext?.mc, pct, whole));
   const genres = tally(list, i => tmdbText(i, 'genres') || []); if (genres.length) out.push({id:'genre', title:T('Genre'), top:true, rows:genres.map(([g]) => row(g, i => (tmdbText(i, 'genres') || []).includes(g))), note:T('Titel mit mehreren Genres zählen mehrfach.')});
   fields.filter(f => vis(f) && !['format', 'rating', 'note'].includes(f.id)).forEach(f => {
-    if (f.id === 'awards') { const w = AWARDS.filter(a => list.some(i => i.type === 'tv' ? a.tv : a.re)).map(a => row(a.name, i => hasValue(i, 'awards:' + a.id))); if (list.some(i => AWARDS.some(a => hasValue(i, 'awards:' + a.id)))) out.push({id:f.id, title:f.name, rows:w, note:T('Gezählt werden Titel, die den Preis gewonnen haben.')}); }
+    // Filme und Serien getrennt, der Anteil bezieht sich jeweils nur auf die eigene Art
+    if (f.id === 'awards') [['movie', T('Filmpreise'), 're', T('Gezählt werden Filme, die den Preis gewonnen haben. Der Anteil bezieht sich auf alle Filme der Liste.')], ['tv', T('Fernsehpreise'), 'tv', T('Gezählt werden Serien, die den Preis gewonnen haben. Der Anteil bezieht sich auf alle Serien der Liste.')]].forEach(([type, title, k, note]) => {
+      const own = list.filter(i => i.type === type), l = AWARDS.filter(a => a[k]);
+      if ((statScope !== 'all' || showsOn(f, type)) && own.some(i => l.some(a => hasValue(i, 'awards:' + a.id)))) out.push({id:'awards' + type, title, total:own.length, rows:l.map(a => row(a.name, i => i.type === type && hasValue(i, 'awards:' + a.id))), note});
+    });
     else if (f.type === 'list' && active(f).length) out.push(listStat(f));
     else if (f.type === 'bool') out.push({id:f.id, title:f.name, rows:[row(T('Ja'), i => hasValue(i, f.id)), row(T('Nein'), i => !hasValue(i, f.id))]});
     else if (f.type === 'num') {
@@ -2844,7 +2849,7 @@ function renderPicks() {
 function renderStats() {
   const list = statList(), seen = list.filter(i => i.seen).length, hours = list.filter(i => i.type === 'movie').reduce((a, i) => a + (i.runtime || 0), 0) / 60;
   $('#main').innerHTML = `<div class="top"><h1>${T('Statistik')}</h1></div><div class="chips">${[['all', T('Sammlung')], ...LISTS].map(([k, l]) => `<button class="chip" data-act="statscope" data-v="${k}" aria-pressed="${statScope === k}">${l}</button>`).join('')}</div><div class="fillinfo">${fillHtml()}</div>
-  ${list.length ? `<p class="lead">${T('{0} Titel, davon {1} gesehen.', list.length, whole(seen))}${hours >= 1 ? ` ${T('Alle Filme zusammen dauern rund {0} Stunden.', whole(hours))}` : ''}</p><p class="muted">${T('Tippe auf eine Zeile, um die Titel zu sehen.')}</p><div class="settings stats">${statGroups(list).map(g => statHtml(g, list.length)).join('')}</div>` : `<div class="empty"><h2>${T('Hier steht noch nichts')}</h2></div>`}`;
+  ${list.length ? `<p class="lead">${T('{0} Titel, davon {1} gesehen.', list.length, whole(seen))}${hours >= 1 ? ` ${T('Alle Filme zusammen dauern rund {0} Stunden.', whole(hours))}` : ''}</p><p class="muted">${T('Tippe auf eine Zeile, um die Titel zu sehen.')}</p><div class="settings stats">${statGroups(list).map(g => statHtml(g, g.total || list.length)).join('')}</div>` : `<div class="empty"><h2>${T('Hier steht noch nichts')}</h2></div>`}`;
 }
 
 /* ---------- Metadaten anpassen ---------- */
