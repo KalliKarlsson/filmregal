@@ -161,7 +161,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .rate>span{margin-left:10px;white-space:nowrap} .rate strong{color:var(--ink)}
 .why{display:block;font-size:14px;margin-top:4px;line-height:1.35} .results .gone{display:flex;align-items:center;justify-content:space-between;gap:12px} #recs .results .ico{width:46px;padding:0} #recs .results .ico svg{width:20px;height:20px} #recs>.row{margin:18px 0;flex-wrap:wrap} .reihe{margin:26px 0 0} .reihe h2{margin:0} .reihe>.muted{margin:4px 0 0} .reihe .results{margin:4px 0 12px}
 .awards{display:flex;flex-wrap:wrap;gap:10px} .award{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:2px dashed var(--line);color:var(--soft);text-decoration:none;flex:none} .award svg{width:30px;height:30px} .award.won{background:var(--mark);border:2px solid var(--mark);color:#14213d} .award .i{stroke-width:1.700}
-.ahead{display:flex;align-items:center;gap:16px;margin-bottom:6px} .ahead h1{margin:0 0 2px;font-size:30px} .award.big{width:76px;height:76px} .award.big svg{width:44px;height:44px} .wins{list-style:none;margin:0;padding:0} .wins li{padding:12px 0;border-bottom:1px solid var(--line)} .wins li>*{display:block;line-height:1.35} .wins li:last-child{border:0}
+.ahead{display:flex;align-items:center;gap:16px;margin-bottom:6px} .ahead h1{margin:0 0 2px;font-size:30px} .award.big{width:76px;height:76px} .award.big svg{width:44px;height:44px} .wins{list-style:none;margin:0;padding:0} .wins li{padding:12px 0;border-bottom:1px solid var(--line)} .wins li>*{display:block;line-height:1.35} .wins li:last-child{border:0} .wins .yr{margin-top:5px} .wins .yr>span{display:block}
 :root[data-theme="16bit"] .award,:root[data-theme="brutal"] .award{border-radius:0} :root[data-theme="16bit"] .award svg{width:36px;height:36px} :root[data-theme="16bit"] .award.big svg{width:48px;height:48px} :root[data-theme="brutal"] .award.won{border-color:#000;color:#000} :root[data-theme="brutal"] .award{border-width:3px;border-color:#000;color:inherit}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
@@ -363,6 +363,16 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Der Emmy ist der bekannteste Fernsehpreis der USA und wird seit 1949 verliehen.': 'The Emmy is the best-known television award in the United States and has been presented since 1949.',
+  'Der Fernsehpreis der British Academy of Film and Television Arts wird seit 1955 verliehen.': 'The television award of the British Academy of Film and Television Arts has been presented since 1955.',
+  'Der Fernsehpreis der US-amerikanischen und kanadischen Kritikervereinigung wird seit 2011 verliehen.': 'The television award of the American and Canadian critics’ association has been presented since 2011.',
+  'Der Preis der US-amerikanischen Schauspielgewerkschaft wird seit 1995 verliehen. Es stimmen ihre Mitglieder ab.': 'The award of the US actors’ union has been presented since 1995 and is voted on by its members.',
+  'Fernsehpreise': 'Television awards',
+  'und {0} weitere': 'and {0} more',
+  'Film- und Fernsehpreise': 'Film and TV awards',
+  'Film- und Fernsehpreise:': 'Film and TV awards:',
+  'Gezählt werden Titel, die den Preis gewonnen haben.': 'Counts titles that have won the award.',
+  'Zeigt bei Filmen Oscar, Golden Globe, BAFTA, Goldene Palme, Goldenen Löwen und Goldenen Bären, bei Serien Emmy, Golden Globe, BAFTA TV, Critics’ Choice und Screen Actors Guild Award. Die Angaben kommen automatisch von Wikidata.': 'For films, shows Academy Award, Golden Globe, BAFTA, Palme d’Or, Golden Lion and Golden Bear; for series, Emmy, Golden Globe, BAFTA TV, Critics’ Choice and Screen Actors Guild Award. The data comes from Wikidata automatically.',
   'Der Academy Award wird seit 1929 von der Academy of Motion Picture Arts and Sciences in Los Angeles verliehen.': 'The Academy Award has been presented by the Academy of Motion Picture Arts and Sciences in Los Angeles since 1929.',
   'Der Golden Globe wird seit 1944 in Los Angeles für Filme und Fernsehsendungen verliehen.': 'The Golden Globe has been presented in Los Angeles for films and television since 1944.',
   'Der Preis der British Academy of Film and Television Arts wird seit 1949 in London verliehen.': 'The award of the British Academy of Film and Television Arts has been presented in London since 1949.',
@@ -381,11 +391,8 @@ const WORDS = {en:{
   'Gewonnen': 'Won',
   'Nominiert': 'Nominated',
   'Über den Preis': 'About the award',
-  'Quelle: {0}, Stand {1}. Einzelne Einträge können fehlen, die Jahreszahl ist das Jahr der Verleihung oder das Filmjahr.': 'Source: {0}, as of {1}. Some entries may be missing. The year is that of the ceremony or of the film.',
+  'Quelle: {0}, Stand {1}. Einzelne Einträge können fehlen, die Jahreszahl ist das Jahr der Verleihung oder das Produktionsjahr.': 'Source: {0}, as of {1}. Some entries may be missing. The year is that of the ceremony or of production.',
   '{0} gewonnen': 'Won: {0}',
-  'Gezählt werden Filme, die den Preis gewonnen haben.': 'Counts films that have won the award.',
-  'Zeigt bei Filmen Oscar, Golden Globe, BAFTA, Goldene Palme, Goldenen Löwen und Goldenen Bären. Die Angaben kommen automatisch von Wikidata.': 'Shows Academy Award, Golden Globe, BAFTA, Palme d’Or, Golden Lion and Golden Bear for films. The data comes from Wikidata automatically.',
-  'Filmpreise:': 'Film awards:',
   'Empfehlungen': 'Recommendations',
   'Filmreihen': 'Film series',
   '{0} von {1} Titeln ausgewertet …': '{0} of {1} titles analysed …',
@@ -977,13 +984,13 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
    on: sichtbar und auswählbar, filter: im Filter angeboten, lists: auf welchen Listen. Ausblenden löscht nie Werte. */
 const LISTS = [['movie', T('Filme')], ['tv', T('Serien')], ['wish', T('Wunschliste')]];
 // Format und Digitalisiert beschreiben die eigene Ausgabe, auf der Wunschliste gibt es sie nicht
-const listsFor = id => LISTS.map(l => l[0]).filter(l => id === 'awards' ? l !== 'tv' : l !== 'wish' || !['format', 'ripped'].includes(id));
+const listsFor = id => LISTS.map(l => l[0]).filter(l => l !== 'wish' || !['format', 'ripped'].includes(id));
 const cleanLists = (id, v) => { const all = listsFor(id), l = Array.isArray(v) ? all.filter(x => v.includes(x)) : all; return l.length ? l : all; };
 const BASE = [
   {id:'ripped', name:T('Digitalisiert'), type:'bool', on:true, filter:true},
   {id:'format', name:T('Format'), type:'list', on:true, filter:false, options:[['dvd', 'DVD'], ['blu', 'Blu-ray'], ['uhd', '4K'], ['dig', T('Digital')]].map(([id, name]) => ({id, name, on:true}))},
   {id:'seen', name:T('Gesehen'), type:'bool', on:true, filter:true},
-  {id:'awards', name:T('Filmpreise'), type:'awards', on:true, filter:true}, {id:'rating', name:T('Bewertung'), type:'fixed', on:true}, {id:'note', name:T('Notiz'), type:'fixed', on:true}];
+  {id:'awards', name:T('Film- und Fernsehpreise'), type:'awards', on:true, filter:true}, {id:'rating', name:T('Bewertung'), type:'fixed', on:true}, {id:'note', name:T('Notiz'), type:'fixed', on:true}];
 const cleanName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
 function cleanFields(raw) {
   const list = Array.isArray(raw) ? raw.filter(f => f && typeof f.id === 'string') : [], seenIds = new Set();
@@ -998,7 +1005,7 @@ function cleanFields(raw) {
   };
   const out = BASE.map(b => {
     const f = list.find(x => x.id === b.id) || {};
-    return {...b, on:f.on !== false, lists:cleanLists(b.id, f.lists), ...(b.type === 'fixed' ? {} : {filter:typeof f.filter === 'boolean' ? f.filter : b.filter}), ...(b.options ? {options:opts(f.options, b.options)} : {})};
+    return {...b, on:f.on !== false, lists:cleanLists(b.id, b.id === 'awards' && f.lists && !f.tv ? [...f.lists, 'tv'] : f.lists), ...(b.id === 'awards' ? {tv:true} : {}), ...(b.type === 'fixed' ? {} : {filter:typeof f.filter === 'boolean' ? f.filter : b.filter}), ...(b.options ? {options:opts(f.options, b.options)} : {})};
   });
   list.forEach(f => {
     if (!/^k\w{1,30}$/.test(f.id) || !cleanName(f.name) || seenIds.has(f.id)) return;
@@ -1021,8 +1028,8 @@ const active = f => f.options.filter(o => o.on);
 const formatList = m => isOn('format', m) ? active(field('format')) : [];
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 // Zeilen für Filter und Mehrfachänderung. Schlüssel: „seen“, „format:dvd“, „k…:o…“
-function rowsFor(list) {
-  return list.map(f => f.type === 'awards' ? {title:f.name, rows:AWARDS.map(a => ['awards:' + a.id, T('{0} gewonnen', a.name)])} : f.type !== 'list' ? {title:'', rows:[[f.id, f.type === 'bool' ? f.name : T('{0} eingetragen', f.name)]]} : {title:f.name, rows:active(f).map(o => [f.id + ':' + o.id, o.name])}).filter(g => g.rows.length);
+function rowsFor(list, m) {
+  return list.map(f => f.type === 'awards' ? {title:f.name, rows:awardsFor(m).map(a => ['awards:' + a.id, T('{0} gewonnen', a.name)])} : f.type !== 'list' ? {title:'', rows:[[f.id, f.type === 'bool' ? f.name : T('{0} eingetragen', f.name)]]} : {title:f.name, rows:active(f).map(o => [f.id + ':' + o.id, o.name])}).filter(g => g.rows.length);
 }
 function hasValue(it, k) {
   const [f, o] = k.split(':');
@@ -1311,7 +1318,7 @@ function tile(it) {
   return `<li><a class="tile" href="#t/${key(it)}"${pick}>${caseHtml(it, layout ? 154 : 342)}<span class="info"><span class="name">${esc(nameOf(it))}</span><span class="sub">${it.own ? info : esc(info)}</span>${it.wish ? priceText(it, true).map(t => `<span class="sub price">${esc(t.replace(' €', '\u00a0€'))}</span>`).join('') : ''}${extLine(it)}</span></a></li>`;
 }
 // Alle gesetzten Filter müssen zutreffen
-const filterGroups = m => [...(m === 'wish' && pool('wish').some(i => i.price) ? priceGroups() : []), ...rowsFor(fields.filter(f => showsOn(f, m) && f.filter))];
+const filterGroups = m => [...(m === 'wish' && pool('wish').some(i => i.price) ? priceGroups() : []), ...rowsFor(fields.filter(f => showsOn(f, m) && f.filter), m)];
 const priceGroups = () => MEDIA.map(([k, l]) => ({title:`${T('Preis {0}', l)}`, any:true, rows:[...[1, 2, 3, 4, 5, 6, 0].map(b => [`price:${k}${b}`, BANDS[b]]), [`price:${k}x`, T('Ohne Angabe')]], pre:l + ' '}));
 // Je Medium genügt eine der gewählten Preisstufen, sonst muss alles zutreffen
 function passes(it, on) {
@@ -2068,7 +2075,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Filmpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.41</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.42</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -2526,7 +2533,7 @@ function statGroups(list) {
     scoreStat('rt', 'Rotten Tomatoes', list, i => i.ext?.rt, pct.map(([l, ...x]) => [l + (EN ? '%' : '\u00a0%'), ...x]), v => whole(v) + (EN ? '%' : '\u00a0%')), scoreStat('mc', 'Metacritic', list, i => i.ext?.mc, pct, whole));
   const genres = tally(list, i => tmdbText(i, 'genres') || []); if (genres.length) out.push({id:'genre', title:T('Genre'), top:true, rows:genres.map(([g]) => row(g, i => (tmdbText(i, 'genres') || []).includes(g))), note:T('Titel mit mehreren Genres zählen mehrfach.')});
   fields.filter(f => vis(f) && !['format', 'rating', 'note'].includes(f.id)).forEach(f => {
-    if (f.id === 'awards') { const w = AWARDS.map(a => row(a.name, i => hasValue(i, 'awards:' + a.id))); if (list.some(i => AWARDS.some(a => hasValue(i, 'awards:' + a.id)))) out.push({id:f.id, title:f.name, rows:w, note:T('Gezählt werden Filme, die den Preis gewonnen haben.')}); }
+    if (f.id === 'awards') { const w = AWARDS.filter(a => list.some(i => i.type === 'tv' ? a.tv : a.re)).map(a => row(a.name, i => hasValue(i, 'awards:' + a.id))); if (list.some(i => AWARDS.some(a => hasValue(i, 'awards:' + a.id)))) out.push({id:f.id, title:f.name, rows:w, note:T('Gezählt werden Titel, die den Preis gewonnen haben.')}); }
     else if (f.type === 'list' && active(f).length) out.push(listStat(f));
     else if (f.type === 'bool') out.push({id:f.id, title:f.name, rows:[row(T('Ja'), i => hasValue(i, f.id)), row(T('Nein'), i => !hasValue(i, f.id))]});
     else if (f.type === 'num') {
@@ -2572,7 +2579,7 @@ function renderFields() {
   };
   $('#main').innerHTML = `<div class="top"><h1>${T('Metadaten')}</h1></div><div class="settings fields"><p>${T('Unter „Anzeigen bei“ legst du fest, auf welchen Listen eine Angabe vorkommt. Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.')}</p>
   ${fields.map((f, i) => `<section data-field="${f.id}"><div class="fhead">${f.own ? `<h2><label class="sr" for="n-${f.id}">${T('Name der Klasse')}</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}${mv(f, '', f.name, i, fields.length)}</div>
-    ${f.id === 'seen' || f.id === 'ripped' ? `<p class="muted">${T('Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.')}</p>` : ''}${f.id === 'awards' ? `<p class="muted">${T('Zeigt bei Filmen Oscar, Golden Globe, BAFTA, Goldene Palme, Goldenen Löwen und Goldenen Bären. Die Angaben kommen automatisch von Wikidata.')}</p>` : ''}${sw(T('Anzeigen'), 'on', f, f.on)}${f.on ? `<div class="where" role="group" aria-label="${T('{0} anzeigen bei', esc(f.name))}"><span>${T('Anzeigen bei')}</span><div class="row">${LISTS.filter(l => listsFor(f.id).includes(l[0])).map(([k, l]) => `<button class="chip" data-act="flist" data-k="${f.id}" data-v="${k}" aria-pressed="${f.lists.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}${f.type === 'fixed' ? '' : sw(T('Danach filtern können'), 'filter', f, f.filter)}
+    ${f.id === 'seen' || f.id === 'ripped' ? `<p class="muted">${T('Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.')}</p>` : ''}${f.id === 'awards' ? `<p class="muted">${T('Zeigt bei Filmen Oscar, Golden Globe, BAFTA, Goldene Palme, Goldenen Löwen und Goldenen Bären, bei Serien Emmy, Golden Globe, BAFTA TV, Critics’ Choice und Screen Actors Guild Award. Die Angaben kommen automatisch von Wikidata.')}</p>` : ''}${sw(T('Anzeigen'), 'on', f, f.on)}${f.on ? `<div class="where" role="group" aria-label="${T('{0} anzeigen bei', esc(f.name))}"><span>${T('Anzeigen bei')}</span><div class="row">${LISTS.filter(l => listsFor(f.id).includes(l[0])).map(([k, l]) => `<button class="chip" data-act="flist" data-k="${f.id}" data-v="${k}" aria-pressed="${f.lists.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}${f.type === 'fixed' ? '' : sw(T('Danach filtern können'), 'filter', f, f.filter)}
     ${f.options ? `<h3>${T('Einträge')}</h3>${f.options.map((o, j) => `<div class="opt">${o.own ? `<input type="text" aria-label="${T('Name des Eintrags')}" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger ib" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${T('{0} löschen', esc(o.name))}">${ICON_X}</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${T('{0} anzeigen', esc(o.name))}" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}>${mv(f, o.id, o.name, j, f.options.length)}</div>${del(f, o.id, o.name)}`).join('')}
       <div class="opt"><input type="text" id="a-${f.id}" aria-label="${T('Neuer Eintrag für {0}', esc(f.name))}" placeholder="${T('Neuer Eintrag')}" maxlength="40"><button class="btn" data-act="oadd" data-k="${f.id}">${T('Hinzufügen')}</button></div>` : ''}
     ${fieldError && fieldError[0] === f.id ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
@@ -2613,22 +2620,32 @@ let detailError = '';
 /* ---------- Filmpreise ----------
    Quelle ist Wikidata: frei nutzbar und ohne Schlüssel. Ein Preis steht dort beim Film oder bei der ausgezeichneten Person („für das Werk“), beides wird abgefragt.
    Alle Titel werden in Gruppen geholt. Die Symbole sind eigene, allgemeine Zeichen, denn die Statuetten sind geschützt. */
-const AWARD_PX = {oscar:'M4 0h3v1h-3zM4 1h3v1h-3zM4 2h3v1h-3zM3 3h5v1h-5zM2 4h7v1h-7zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM4 6h3v1h-3zM4 7h3v1h-3zM4 8h3v1h-3zM4 9h3v1h-3zM3 10h5v1h-5zM2 11h7v1h-7z', globe:'M4 0h4v1h-4zM2 1h2v1h-2zM5 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM1 3h10v1h-10zM1 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM1 6h10v1h-10zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM4 8h4v1h-4zM5 9h2v1h-2zM3 10h6v1h-6zM2 11h8v1h-8z', bafta:'M1 1h10v1h-10zM1 2h10v1h-10zM1 3h1v1h-1zM4 3h4v1h-4zM10 3h1v1h-1zM1 4h1v1h-1zM4 4h4v1h-4zM10 4h1v1h-1zM1 5h10v1h-10zM1 6h4v1h-4zM7 6h4v1h-4zM1 7h10v1h-10zM1 8h2v1h-2zM9 8h2v1h-2zM2 9h2v1h-2zM8 9h2v1h-2zM3 10h6v1h-6zM4 11h4v1h-4z', palme:'M6 0h2v1h-2zM2 1h2v1h-2zM6 1h2v1h-2zM9 1h2v1h-2zM3 2h2v1h-2zM6 2h1v1h-1zM8 2h2v1h-2zM1 3h1v1h-1zM4 3h3v1h-3zM10 3h1v1h-1zM1 4h4v1h-4zM6 4h4v1h-4zM4 5h3v1h-3zM2 6h2v1h-2zM5 6h1v1h-1zM7 6h3v1h-3zM1 7h2v1h-2zM5 7h1v1h-1zM9 7h2v1h-2zM5 8h1v1h-1zM4 9h2v1h-2zM3 10h2v1h-2zM2 11h2v1h-2z', loewe:'M3 0h6v1h-6zM2 1h8v1h-8zM1 2h2v1h-2zM9 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM0 4h2v1h-2zM3 4h1v1h-1zM8 4h1v1h-1zM10 4h2v1h-2zM0 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM1 7h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM1 8h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM2 9h2v1h-2zM8 9h2v1h-2zM3 10h6v1h-6zM4 11h4v1h-4z', baer:'M1 0h2v1h-2zM9 0h2v1h-2zM0 1h4v1h-4zM8 1h4v1h-4zM0 2h12v1h-12zM1 3h10v1h-10zM1 4h2v1h-2zM4 4h4v1h-4zM9 4h2v1h-2zM1 5h2v1h-2zM4 5h4v1h-4zM9 5h2v1h-2zM1 6h10v1h-10zM1 7h3v1h-3zM8 7h3v1h-3zM1 8h3v1h-3zM5 8h2v1h-2zM8 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2zM3 10h6v1h-6z'};
+const AWARD_PX = {emmy:'M4 0h4v1h-4zM3 1h1v1h-1zM8 1h1v1h-1zM1 2h4v1h-4zM7 2h4v1h-4zM0 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM1 5h1v1h-1zM3 5h2v1h-2zM7 5h2v1h-2zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h2v1h-2zM7 6h2v1h-2zM10 6h1v1h-1zM0 7h1v1h-1zM4 7h4v1h-4zM11 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM5 8h2v1h-2zM8 8h1v1h-1zM11 8h1v1h-1zM1 9h4v1h-4zM7 9h4v1h-4zM3 10h1v1h-1zM8 10h1v1h-1zM4 11h4v1h-4z', critics:'M1 1h10v1h-10zM0 2h5v1h-5zM7 2h5v1h-5zM0 3h5v1h-5zM7 3h5v1h-5zM0 4h3v1h-3zM9 4h3v1h-3zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h3v1h-3zM5 6h2v1h-2zM9 6h3v1h-3zM0 7h12v1h-12zM1 8h10v1h-10zM2 9h3v1h-3zM2 10h2v1h-2zM2 11h1v1h-1z', sag:'M5 0h2v1h-2zM4 1h4v1h-4zM4 2h4v1h-4zM1 3h2v1h-2zM5 3h2v1h-2zM9 3h2v1h-2zM0 4h4v1h-4zM8 4h4v1h-4zM0 5h4v1h-4zM5 5h2v1h-2zM8 5h4v1h-4zM1 6h2v1h-2zM4 6h4v1h-4zM9 6h2v1h-2zM3 7h6v1h-6zM0 8h2v1h-2zM3 8h6v1h-6zM10 8h2v1h-2zM0 9h2v1h-2zM3 9h6v1h-6zM10 9h2v1h-2zM0 10h2v1h-2zM3 10h6v1h-6zM10 10h2v1h-2z', oscar:'M4 0h3v1h-3zM4 1h3v1h-3zM4 2h3v1h-3zM3 3h5v1h-5zM2 4h7v1h-7zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM4 6h3v1h-3zM4 7h3v1h-3zM4 8h3v1h-3zM4 9h3v1h-3zM3 10h5v1h-5zM2 11h7v1h-7z', globe:'M4 0h4v1h-4zM2 1h2v1h-2zM5 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM1 3h10v1h-10zM1 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM1 6h10v1h-10zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM4 8h4v1h-4zM5 9h2v1h-2zM3 10h6v1h-6zM2 11h8v1h-8z', bafta:'M1 1h10v1h-10zM1 2h10v1h-10zM1 3h1v1h-1zM4 3h4v1h-4zM10 3h1v1h-1zM1 4h1v1h-1zM4 4h4v1h-4zM10 4h1v1h-1zM1 5h10v1h-10zM1 6h4v1h-4zM7 6h4v1h-4zM1 7h10v1h-10zM1 8h2v1h-2zM9 8h2v1h-2zM2 9h2v1h-2zM8 9h2v1h-2zM3 10h6v1h-6zM4 11h4v1h-4z', palme:'M6 0h2v1h-2zM2 1h2v1h-2zM6 1h2v1h-2zM9 1h2v1h-2zM3 2h2v1h-2zM6 2h1v1h-1zM8 2h2v1h-2zM1 3h1v1h-1zM4 3h3v1h-3zM10 3h1v1h-1zM1 4h4v1h-4zM6 4h4v1h-4zM4 5h3v1h-3zM2 6h2v1h-2zM5 6h1v1h-1zM7 6h3v1h-3zM1 7h2v1h-2zM5 7h1v1h-1zM9 7h2v1h-2zM5 8h1v1h-1zM4 9h2v1h-2zM3 10h2v1h-2zM2 11h2v1h-2z', loewe:'M3 0h6v1h-6zM2 1h8v1h-8zM1 2h2v1h-2zM9 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM0 4h2v1h-2zM3 4h1v1h-1zM8 4h1v1h-1zM10 4h2v1h-2zM0 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM1 7h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM1 8h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM2 9h2v1h-2zM8 9h2v1h-2zM3 10h6v1h-6zM4 11h4v1h-4z', baer:'M1 0h2v1h-2zM9 0h2v1h-2zM0 1h4v1h-4zM8 1h4v1h-4zM0 2h12v1h-12zM1 3h10v1h-10zM1 4h2v1h-2zM4 4h4v1h-4zM9 4h2v1h-2zM1 5h2v1h-2zM4 5h4v1h-4zM9 5h2v1h-2zM1 6h10v1h-10zM1 7h3v1h-3zM8 7h3v1h-3zM1 8h3v1h-3zM5 8h2v1h-2zM8 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2zM3 10h6v1h-6z'};
 const AWARD_SVG = {
+  emmy:'<ellipse cx="12" cy="12" rx="9.500" ry="3.800"/><ellipse cx="12" cy="12" rx="9.500" ry="3.800" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.500" ry="3.800" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r=".8"/>',
+  critics:'<path d="M4 4h16v12.500h-9L6.500 21v-4.500H4z"/><path d="m12 6.300 1.200 2.500 2.700.3-2 1.900.5 2.700-2.400-1.300-2.400 1.300.5-2.700-2-1.900 2.700-.3z"/>',
+  sag:'<circle cx="12" cy="7" r="3"/><path d="M6.500 20v-3a5.500 5.500 0 0 1 11 0v3z"/><circle cx="4.800" cy="9.300" r="2"/><circle cx="19.200" cy="9.300" r="2"/><path d="M2 18v-2.200a3 3 0 0 1 3-3M22 18v-2.200a3 3 0 0 0-3-3"/>',
   oscar:'<circle cx="12" cy="4.600" r="2.100"/><path d="M9 8.500h6l-1.200 6.500h-3.600zM10.500 15v3M13.500 15v3M8.500 18h7v3h-7z"/>',
   globe:'<circle cx="12" cy="9" r="6.500"/><path d="M5.500 9h13M12 2.500c-3.500 3.800-3.500 9.200 0 13 3.500-3.800 3.500-9.200 0-13M12 15.500V18M8 21l1.200-3h5.600L16 21z"/>',
   bafta:'<path d="M4.500 4.500c5 1.300 10 1.300 15 0V11c0 5-3.300 8.300-7.500 10-4.200-1.700-7.500-5-7.500-10zM7.800 10h2.700M13.500 10h2.700M9 15c1.800 1.400 4.200 1.400 6 0"/>',
   palme:'<path d="M10.500 21.500C11 14.500 13 8 19 3M12 14.500C8.800 14 6 12 4.500 8.500M13.600 10.500C11.300 9.300 10 7 10 4M11.600 16c3 .8 6-.2 8-2.800M13.500 11c2.600.5 5-.5 6.800-2.500M10.900 18.500c-2.200-.2-4.400-1.300-6-3"/>',
   loewe:'<path d="m12 2 2.300 2 3-.5.900 2.900 2.800 1.200-.8 3 1.600 2.600-2.300 2-.3 3-3 .3-1.800 2.500-2.400-1.500L9.600 21l-1.800-2.500-3-.3-.3-3-2.300-2 1.600-2.600-.8-3 2.800-1.200.9-2.900 3 .5z"/><circle cx="12" cy="12" r="4.800"/><path d="M10.200 11.200v.1M13.800 11.200v.1M11 13.700h2l-1 1.200z"/>',
   baer:'<path d="M6.800 7.200A2.700 2.700 0 1 1 9 5M17.200 7.200A2.700 2.700 0 1 0 15 5"/><circle cx="12" cy="12.500" r="8"/><ellipse cx="12" cy="15.600" rx="3.300" ry="2.600"/><path d="M8.700 11v.1M15.300 11v.1M11.300 14.600h1.400"/>'};
+AWARD_SVG.baftatv = AWARD_SVG.bafta; AWARD_PX.baftatv = AWARD_PX.bafta;
 const awardIcon = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${AWARD_SVG[p]}</svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="${AWARD_PX[p]}"/></svg>`;
+// „tv“ nennt das Muster für Serien, „re“ das für Filme
 const AWARDS = [
+  {id:'emmy', name:'Emmy', tv:/Emmy Award/, text:T('Der Emmy ist der bekannteste Fernsehpreis der USA und wird seit 1949 verliehen.')},
   {id:'oscar', name:'Oscar', re:/^Academy Awards?\b/, text:T('Der Academy Award wird seit 1929 von der Academy of Motion Picture Arts and Sciences in Los Angeles verliehen.')},
-  {id:'globe', name:'Golden Globe', re:/^Golden Globe/, text:T('Der Golden Globe wird seit 1944 in Los Angeles für Filme und Fernsehsendungen verliehen.')},
+  {id:'globe', name:'Golden Globe', re:/^Golden Globe/, tv:/^Golden Globe/, text:T('Der Golden Globe wird seit 1944 in Los Angeles für Filme und Fernsehsendungen verliehen.')},
   {id:'bafta', name:'BAFTA Award', re:/^(BAFTA|British Academy Film)/, text:T('Der Preis der British Academy of Film and Television Arts wird seit 1949 in London verliehen.')},
   {id:'palme', name:T('Goldene Palme'), re:/^Palme d/, text:T('Die Goldene Palme ist der Hauptpreis der Filmfestspiele von Cannes und wird seit 1955 verliehen.')},
   {id:'loewe', name:T('Goldener Löwe'), re:/^Golden Lion/, text:T('Der Goldene Löwe ist der Hauptpreis der Filmfestspiele von Venedig, benannt nach dem Wappentier der Stadt.')},
-  {id:'baer', name:T('Goldener Bär'), re:/^Golden Bear/, text:T('Der Goldene Bär ist der Hauptpreis der Berlinale und wird seit 1951 verliehen.')}];
+  {id:'baer', name:T('Goldener Bär'), re:/^Golden Bear/, text:T('Der Goldene Bär ist der Hauptpreis der Berlinale und wird seit 1951 verliehen.')},
+  {id:'baftatv', name:'BAFTA TV Award', tv:/^(BAFTA|British Academy)/, text:T('Der Fernsehpreis der British Academy of Film and Television Arts wird seit 1955 verliehen.')},
+  {id:'critics', name:'Critics’ Choice Award', tv:/^Critics.{0,2} Choice/, text:T('Der Fernsehpreis der US-amerikanischen und kanadischen Kritikervereinigung wird seit 2011 verliehen.')},
+  {id:'sag', name:'Screen Actors Guild Award', tv:/^(Screen Actors Guild|Actor) Award/, text:T('Der Preis der US-amerikanischen Schauspielgewerkschaft wird seit 1995 verliehen. Es stimmen ihre Mitglieder ab.')}];
+const awardsFor = m => AWARDS.filter(a => m === 'wish' || (m === 'tv' ? a.tv : a.re));
 const award = id => AWARDS.find(a => a.id === id);
 // Deutsche Namen der Kategorien. Was hier fehlt, erscheint auf Englisch.
 const AWARD_CAT = [
@@ -2639,7 +2656,24 @@ const AWARD_CAT = [
   [/direct(or|ion|ing)$/, 'Beste Regie'], [/cinematography$/, 'Beste Kamera'], [/sound editing/, 'Bester Tonschnitt'], [/sound/, 'Bester Ton'], [/editing/, 'Bester Schnitt'], [/visual effects/, 'Beste visuelle Effekte'],
   [/production design|art direction/, 'Bestes Szenenbild'], [/costume/, 'Bestes Kostümdesign'], [/make-?up/, 'Bestes Make-up und beste Frisuren'], [/original song|best song/, 'Bester Filmsong'], [/score|music(?!al)/, 'Beste Filmmusik'], [/casting/, 'Bestes Casting'],
   [/box office/, 'Filmischer und kommerzieller Erfolg'], [/(motion )?picture|best film$/, 'Bester Film']];
-function awardCat(c) {
+// Serien: erst die Aufgabe, dann die Gattung. Nennt die Kategorie nur eine Gattung, ist die Serie selbst gemeint.
+const AWARD_TV = [
+  [/stunt ensemble|stunt performance/, 'Bestes Stunt-Ensemble'], [/ensemble|\bcast\b/, 'Bestes Schauspielensemble'], [/guest (actor|performer)/, 'Bester Gastdarsteller'], [/guest actress/, 'Beste Gastdarstellerin'],
+  [/supporting actress/, 'Beste Nebendarstellerin'], [/supporting actor/, 'Bester Nebendarsteller'], [/female actor/, 'Beste Darstellerin'], [/male actor/, 'Bester Darsteller'], [/actress/, 'Beste Hauptdarstellerin'], [/actor/, 'Bester Hauptdarsteller'],
+  [/direct(ing|or|ion)\b(?!.*art)|director: /, 'Beste Regie'], [/art direction|production design/, 'Bestes Szenenbild'], [/writ(ing|er)|screenplay/, 'Bestes Drehbuch'], [/casting/, 'Bestes Casting'], [/cinematography|photography/, 'Beste Kamera'],
+  [/sound editing/, 'Bester Tonschnitt'], [/sound/, 'Bester Ton'], [/editing/, 'Bester Schnitt'], [/visual effects/, 'Beste visuelle Effekte'], [/costume/, 'Bestes Kostümdesign'], [/hairstyl|make-?up/, 'Bestes Make-up und beste Frisuren'],
+  [/title design/, 'Bester Vorspann'], [/theme music/, 'Beste Titelmusik'], [/music composition|score|original music/, 'Beste Musik'], [/stunt/, 'Beste Stunts'], [/voice-?over|voice performance/, 'Beste Sprechrolle']];
+const AWARD_KIND = [[/animated/, 'Beste Animationsserie'], [/documentary|nonfiction|factual/, 'Beste Dokumentation'], [/talk series/, 'Beste Talkshow'], [/reality/, 'Beste Realityshow'], [/variety|entertainment/, 'Beste Unterhaltungssendung'], [/children/, 'Beste Kindersendung'], [/limited|mini-?series|anthology/, 'Beste Miniserie'],
+  [/television (movie|film)|made for television/, 'Bester Fernsehfilm'], [/musical or comedy/, 'Beste Serie (Musical oder Komödie)'], [/comedy/, 'Beste Comedyserie'], [/drama/, 'Beste Dramaserie'], [/foreign|international/, 'Beste internationale Serie'], [/new series/, 'Beste neue Serie']];
+function awardCatTv(c) {
+  const [, t, kind = ''] = c.match(/^(.*?)(?: \[(\w+)\])?$/), l = t.toLowerCase().replace('art direction', 'production design'), hit = AWARD_TV.find(([re]) => re.test(l)), more = kind ? ` – ${kind} Emmy` : '';
+  if (EN || !t) return t + more;
+  if (!hit) return (AWARD_KIND.find(([re]) => re.test(l)) || [0, t])[1] + more;
+  const what = /series, mini/.test(l) ? '' : /limited|mini-?series|anthology|movie|special\b(?! visual)/.test(l) ? 'Miniserie oder Film' : /musical( or |\/|-)comedy(?! or drama)/.test(l) ? 'Musical oder Komödie' : /comedy/.test(l) && !/drama/.test(l) ? 'Comedy' : /drama/.test(l) && !/comedy/.test(l) ? 'Drama' : '';
+  return hit[1] + (what ? ` (${what})` : '') + more;
+}
+function awardCat(c, tv) {
+  if (tv) return awardCatTv(c);
   if (EN || !c) return c;
   const l = c.toLowerCase(), hit = AWARD_CAT.find(([re]) => re.test(l)); if (!hit) return c;
   return hit[1] + (/musical or comedy/.test(l) ? ' (Musical oder Komödie)' : /\bdrama$/.test(l) ? ' (Drama)' : '');
@@ -2647,11 +2681,11 @@ function awardCat(c) {
 function cleanAw(x) {
   if (!x || typeof x !== 'object' || !Array.isArray(x.l)) return null;
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', arr = v => Array.isArray(v) ? v.filter(y => typeof y === 'string').slice(0, 30).map(y => y.slice(0, 120)) : [];
-  return {at:Number.isFinite(x.at) ? x.at : 0, q:/^Q\d{1,12}$/.test(x.q) ? x.q : '', l:x.l.filter(a => a && award(a.p)).slice(0, 120).map(a => ({p:a.p, w:a.w ? 1 : 0, c:str(a.c, 150), y:Number.isInteger(a.y) && a.y > 1900 && a.y < 2200 ? a.y : 0, n:arr(a.n)}))};
+  return {at:Number.isFinite(x.at) ? x.at : 0, q:/^Q\d{1,12}$/.test(x.q) ? x.q : '', l:x.l.filter(a => a && award(a.p)).slice(0, 300).map(a => ({p:a.p, w:a.w ? 1 : 0, c:str(a.c, 150), y:Number.isInteger(a.y) && a.y > 1900 && a.y < 2200 ? a.y : 0, n:arr(a.n)}))};
 }
 const awAt = it => it.aw?.at || 0, awOf = (it, p) => (it.aw?.l || []).filter(a => a.p === p);
 // Neuere Filme öfter nachsehen, weil Preise noch dazukommen können
-const awDue = it => it.type === 'movie' && Date.now() - awAt(it) > (it.date && Date.now() - new Date(it.date) < 730 * 864e5 ? 14 : 120) * 864e5;
+const awDue = it => Date.now() - awAt(it) > (it.date && Date.now() - new Date(it.date) < (it.type === 'tv' ? 3650 : 730) * 864e5 ? 14 : 120) * 864e5;
 const SPARQL = ['https://query-next.wikidata.org/sparql', 'https://query.wikidata.org/sparql'];
 let awRun = false, awTimer = 0, awPause = 0, awLast = 0;
 async function askWiki(q) {
@@ -2668,17 +2702,44 @@ async function askWiki(q) {
   throw err;
 }
 const PRE = 'PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX p: <http://www.wikidata.org/prop/> PREFIX ps: <http://www.wikidata.org/prop/statement/> PREFIX pq: <http://www.wikidata.org/prop/qualifier/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> ';
-const awardQuery = ids => `${PRE}SELECT DISTINCT ?id ?f ?k ?en ?d ?n WHERE { VALUES ?id { ${ids.map(i => `"${i}"`).join(' ')} } ?f wdt:P4947 ?id .
-{ ?f p:P166 ?s . ?s ps:P166 ?a . BIND("w" AS ?k) OPTIONAL { ?s pq:P1346 ?n } } UNION { ?f p:P1411 ?s . ?s ps:P1411 ?a . BIND("n" AS ?k) OPTIONAL { ?s pq:P2453 ?n } }
-UNION { ?s pq:P1686 ?f . ?n p:P166 ?s . ?s ps:P166 ?a . BIND("w" AS ?k) } UNION { ?s pq:P1686 ?f . ?n p:P1411 ?s . ?s ps:P1411 ?a . BIND("n" AS ?k) }
-?a rdfs:label ?en . FILTER(LANG(?en) = "en") FILTER(REGEX(STR(?en), "^(Academy Award|Golden Globe|BAFTA|British Academy Film|Palme d|Golden Lion|Golden Bear)")) OPTIONAL { ?s pq:P585 ?d } }`;
+const awardQuery = (ids, tv) => {
+  const at = (x, k, person) => `{ ${x}?s pq:P1686 ${person} . ?n p:${k} ?s . ?s ps:${k} ?a . BIND("${k === 'P166' ? 'w' : 'n'}" AS ?k) }`;
+  const own = (x, f, k, q) => `{ ${x}${f} p:${k} ?s . ?s ps:${k} ?a . BIND("${k === 'P166' ? 'w' : 'n'}" AS ?k) OPTIONAL { ?s pq:${q} ?n } }`;
+  // Bei Serien zählen auch Staffeln und Folgen, Ableger mit eigenem Eintrag aber nicht
+  const part = '?e wdt:P179 ?f . MINUS { ?e wdt:P4983 ?o } ', all = [own('', '?f', 'P166', 'P1346'), own('', '?f', 'P1411', 'P2453'), at('', 'P166', '?f'), at('', 'P1411', '?f'),
+    ...(tv ? [own(part, '?e', 'P166', 'P1346'), own(part, '?e', 'P1411', 'P2453'), at(part, 'P166', '?e'), at(part, 'P1411', '?e')] : [])];
+  return `${PRE}SELECT DISTINCT ?id ?f ?k ?en ?d ?n WHERE { VALUES ?id { ${ids.map(i => `"${i}"`).join(' ')} } ?f wdt:${tv ? 'P4983' : 'P4947'} ?id .
+${all.join(' UNION ')}
+?a rdfs:label ?en . FILTER(LANG(?en) = "en") FILTER(REGEX(STR(?en), "${tv ? 'Emmy Award|^Golden Globe|^BAFTA|^British Academy|^Critics.{0,2} Choice|^Screen Actors Guild Award|^Actor Award' : '^(Academy Award|Golden Globe|BAFTA|British Academy Film|Palme d|Golden Lion|Golden Bear)'}")) OPTIONAL { ?s pq:P585 ?d } }`;
+};
 const nameQuery = l => `${PRE}SELECT ?n ?l WHERE { VALUES ?n { ${l.map(q => 'wd:' + q).join(' ')} } ${['en', 'de', 'mul'].map(x => `{ ?n rdfs:label ?l . FILTER(LANG(?l) = "${x}") }`).join(' UNION ')} }`;
 /* Aus den Einzelangaben wird je Preis und Kategorie ein Eintrag. Wikidata nennt Gewinn und Nominierung oft doppelt und mit verschiedenen Daten,
    ein Gewinn schluckt deshalb die Nominierung. Nur bei Darstellerpreisen bleiben weitere Nominierte stehen, das sind andere Rollen im selben Film. */
+function sortTvAwards(rows, names) {
+  const g = new Map(), out = [];
+  for (const r of rows) {
+    const a = AWARDS.find(a => a.tv?.test(r.en)); if (!a || /honou?rary|lifetime|career|fellowship|hall of fame/i.test(r.en)) continue;
+    const kind = a.id === 'emmy' ? (r.en.match(/^(International|Daytime|Sports|News)/) || [])[1] : '', c = ((r.en.match(/ for (.+)$/) || [])[1] || '') + (kind ? ` [${kind}]` : ''), k = a.id + '|' + c, y = +String(r.d || '').slice(0, 4) || 0;
+    const years = g.get(k) || {p:a.id, c, y:new Map()}, e = years.y.get(y) || {w:new Set(), n:new Set(), won:false, nom:false}; e[r.k === 'w' ? 'won' : 'nom'] = true;
+    if (r.n && r.n !== r.f && names.has(r.n)) e[r.k].add(names.get(r.n)); years.y.set(y, e); g.set(k, years);
+  }
+  g.forEach(({p, c, y:years}) => {
+    // Eine Angabe ohne Jahr oder ohne Person meint meist dieselbe Verleihung wie eine genauere aus dem gleichen oder benachbarten Jahr
+    const list = [...years].map(([y, e]) => ({y, ...e})), acting = /act(or|ress)|performance/i.test(c), named = k => list.filter(e => e[k].size);
+    for (const e of list) for (const [k, f] of [['w', 'won'], ['n', 'nom']]) if (e[f] && !e[k].size && list.some(o => o !== e && o[f] && (!e.y || k === 'w' && acting && Math.abs(o.y - e.y) === 1 && named(k).includes(o)))) e[f] = false;
+    for (const e of list) {
+      if (e.won) out.push({p, w:1, c, y:e.y, n:[...e.w].slice(0, 12)});
+      const rest = [...e.n].filter(x => !e.w.has(x));
+      if (e.nom && (!e.won || acting && e.w.size && rest.length)) out.push({p, w:0, c, y:e.y, n:rest.slice(0, 12)});
+    }
+  });
+  // „Golden Globe“ ohne Kategorie nur zeigen, wenn es nichts Genaueres gibt
+  return out.filter(a => a.c && a.c[0] !== ' ' || !out.some(b => b !== a && b.p === a.p && b.c)).sort((a, b) => b.w - a.w || b.y - a.y);
+}
 function sortAwards(rows, names) {
   const g = new Map();
   for (const r of rows) {
-    const a = AWARDS.find(a => a.re.test(r.en)); if (!a || /honou?rary|lifetime|career/i.test(r.en)) continue;
+    const a = AWARDS.find(a => a.re?.test(r.en)); if (!a || /honou?rary|lifetime|career/i.test(r.en)) continue;
     const c = (r.en.match(/ for (.+)$/) || [])[1] || '', k = a.id + '|' + c, e = g.get(k) || {p:a.id, c, y:0, w:new Set(), n:new Set(), won:false};
     const y = +String(r.d || '').slice(0, 4) || 0; if (r.k === 'w') e.won = true; e.y = Math.max(e.y, y);
     if (r.n && r.n !== r.f && names.has(r.n)) e[r.k].add(names.get(r.n)); g.set(k, e);
@@ -2692,10 +2753,10 @@ function sortAwards(rows, names) {
   return out;
 }
 async function loadAwards(list) {
-  const rows = await askWiki(awardQuery(list.map(i => i.id))), people = [...new Set(rows.map(r => r.n).filter(n => /^Q\d+$/.test(n || '')))], names = new Map();
+  const tv = list[0].type === 'tv', rows = await askWiki(awardQuery(list.map(i => i.id), tv)), people = [...new Set(rows.map(r => r.n).filter(n => /^Q\d+$/.test(n || '')))], names = new Map();
   for (let i = 0; i < people.length; i += 150) (await askWiki(nameQuery(people.slice(i, i + 150)))).forEach(r => { if (!names.has(r.n)) names.set(r.n, r.l); });
   const at = Date.now();
-  return new Map(list.map(it => { const mine = rows.filter(r => r.id === String(it.id)); return [key(it), cleanAw({at, q:mine[0]?.f || it.aw?.q || '', l:sortAwards(mine, names)})]; }));
+  return new Map(list.map(it => { const mine = rows.filter(r => r.id === String(it.id)); return [key(it), cleanAw({at, q:mine[0]?.f || it.aw?.q || '', l:(tv ? sortTvAwards : sortAwards)(mine, names)})]; }));
 }
 function awSoon() { clearTimeout(awTimer); awTimer = setTimeout(fillAwards, 2500); }
 async function fillAwards() {
@@ -2703,7 +2764,7 @@ async function fillAwards() {
   awRun = true; let n = 0;
   try {
     for (;;) {
-      const part = [...items.values()].filter(i => (i.own || i.wish) && awDue(i)).slice(0, 40); if (!part.length) break;
+      const todo = [...items.values()].filter(i => (i.own || i.wish) && awDue(i)), part = todo.filter(i => i.type === todo[0].type).slice(0, todo[0]?.type === 'tv' ? 20 : 40); if (!part.length) break;
       const got = await loadAwards(part), put = [];
       part.forEach(p => { const it = items.get(key(p)); if (it) { it.aw = got.get(key(p)); put.push(it); } });
       if (!await persist(() => Storage.putMany(put))) break;
@@ -2715,7 +2776,7 @@ async function fillAwards() {
 }
 // Auf der Titelseite gleich nachsehen, auch bei Titeln, die noch in keiner Liste stehen
 async function peekAwards(it) {
-  if (it.type !== 'movie' || !awDue(it) || !field('awards').on || Date.now() < awPause) return;
+  if (!awDue(it) || !field('awards').on || Date.now() < awPause) return;
   try {
     const x = (await loadAwards([it])).get(key(it)), now = items.get(key(it)); (now || it).aw = x; if (now) await Storage.putMany([now]);
     if (openKey === key(it)) drawAwards();
@@ -2727,18 +2788,18 @@ function awardSum(it, p) {
 }
 function awardHtml(it) {
   const l = AWARDS.filter(a => awOf(it, a.id).length); if (!l.length) return '';
-  return `<h2>${T('Filmpreise')}</h2><div class="awards">${l.map(a => { const won = awOf(it, a.id).some(x => x.w), t = `${a.name}: ${awardSum(it, a.id)}`; return `<a class="award${won ? ' won' : ''}" href="#t/${key(it)}/${a.id}" title="${t}" aria-label="${t}">${awardIcon(a.id)}</a>`; }).join('')}</div>`;
+  return `<h2>${it.type === 'tv' ? T('Fernsehpreise') : T('Filmpreise')}</h2><div class="awards">${l.map(a => { const won = awOf(it, a.id).some(x => x.w), t = `${a.name}: ${awardSum(it, a.id)}`; return `<a class="award${won ? ' won' : ''}" href="#t/${key(it)}/${a.id}" title="${t}" aria-label="${t}">${awardIcon(a.id)}</a>`; }).join('')}</div>`;
 }
 function drawAwards() { if (awView) return renderDetail(); const el = $('#awbox'); if (el) { el.innerHTML = awardHtml(current()); el.hidden = !el.innerHTML; } }
 let awView = '', awTop = 0, awFromApp = false;
 function awardPage(it) {
-  const a = award(awView), l = awOf(it, a.id).sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0) || awRank(x) - awRank(y) || awardCat(x.c).localeCompare(awardCat(y.c), LANG));
-  const part = (w, t) => { const p = l.filter(x => !!x.w === w); return p.length ? `<div class="sec"><h2>${t}</h2><ul class="wins">${p.map(x => `<li><strong>${esc(awardCat(x.c) || a.name)}</strong>${x.n.length ? `<span>${esc(x.n.join(', '))}</span>` : ''}${x.y ? `<span class="sub">${x.y}</span>` : ''}</li>`).join('')}</ul></div>` : ''; };
+  const tv = it.type === 'tv', a = award(awView), l = awOf(it, a.id).sort((x, y) => (x.c ? 1 : 0) - (y.c ? 1 : 0) || awRank(x) - awRank(y) || awardCat(x.c, tv).localeCompare(awardCat(y.c, tv), LANG) || y.y - x.y);
+  const part = (w, t) => { const p = l.filter(x => !!x.w === w); return p.length ? `<div class="sec"><h2>${t}</h2><ul class="wins">${tv ? Object.entries(p.reduce((o, x) => { (o[awardCat(x.c, tv) || a.name] ||= []).push(x); return o; }, {})).map(([c, e]) => `<li><strong>${esc(c)}</strong>${Object.entries(e.sort((x, y) => x.y - y.y).reduce((o, x) => { const n = x.n.length > 5 ? `${x.n.slice(0, 4).join(', ')} ${T('und {0} weitere', x.n.length - 4)}` : x.n.join(', '); (o[n] ||= []).push(x.y); return o; }, {})).map(([n, ys]) => `<span class="yr">${n ? `<span>${esc(n)}</span>` : ''}${ys.some(Boolean) ? `<span class="sub">${ys.filter(Boolean).join(', ')}</span>` : ''}</span>`).join('')}</li>`).join('') : p.map(x => `<li><strong>${esc(awardCat(x.c) || a.name)}</strong>${x.n.length ? `<span>${esc(x.n.join(', '))}</span>` : ''}${x.y ? `<span class="sub">${x.y}</span>` : ''}</li>`).join('')}</ul></div>` : ''; };
   return `<div class="ahead"><span class="award big${l.some(x => x.w) ? ' won' : ''}">${awardIcon(a.id)}</span><div><h1>${a.name}</h1><span class="sub">${esc(nameOf(it))}${year(it) ? ', ' + esc(year(it)) : ''}</span></div></div>
     ${l.length ? `<p class="lead">${awardSum(it, a.id).replace(/^./, c => c.toUpperCase())}.</p>` : `<p>${T('Zu diesem Preis ist nichts verzeichnet.')}</p>`}${part(true, T('Gewonnen'))}${part(false, T('Nominiert'))}
-    <div class="sec"><h2>${T('Über den Preis')}</h2><p>${a.text}</p>${it.aw ? `<p class="muted">${T('Quelle: {0}, Stand {1}. Einzelne Einträge können fehlen, die Jahreszahl ist das Jahr der Verleihung oder das Filmjahr.', it.aw.q ? `<a href="https://www.wikidata.org/wiki/${it.aw.q}" target="_blank" rel="noopener noreferrer">Wikidata</a>` : 'Wikidata', new Date(it.aw.at).toLocaleDateString(LOCALE))}</p>` : ''}</div>`;
+    <div class="sec"><h2>${T('Über den Preis')}</h2><p>${a.text}</p>${it.aw ? `<p class="muted">${T('Quelle: {0}, Stand {1}. Einzelne Einträge können fehlen, die Jahreszahl ist das Jahr der Verleihung oder das Produktionsjahr.', it.aw.q ? `<a href="https://www.wikidata.org/wiki/${it.aw.q}" target="_blank" rel="noopener noreferrer">Wikidata</a>` : 'Wikidata', new Date(it.aw.at).toLocaleDateString(LOCALE))}</p>` : ''}</div>`;
 }
-const awRank = x => { const l = x.c.toLowerCase(), i = [/(motion )?picture( –|$)|^best film$/, /direct(or|ion|ing)$/, /lead|^best act(or|ress)/, /supporting/, /screenplay|writing/].findIndex(re => re.test(l)); return i < 0 ? 9 : i; };
+const awRank = x => { const l = x.c.toLowerCase(), i = [/(motion )?picture( –|$)|^best film$|^(best|outstanding) ((limited|drama|comedy|television|anthology|or|movie|animated)[ /-]*)*(mini)?series( –|$)/, /^(best |outstanding )?direct(or|ion|ing)\b/, /lead|male actor|ensemble|^best act(or|ress)/, /supporting/, /screenplay|writing/].findIndex(re => re.test(l)); return i < 0 ? 9 : i; };
 const current = () => items.get(openKey) || preview;
 async function openDetail(k) {
   if (openKey === k) return;
