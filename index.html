@@ -2040,7 +2040,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.39</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.40</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -3334,7 +3334,10 @@ document.addEventListener('change', async e => {
   if (t.id === 'oshow') { omdb.show = t.value; return void saveOmdb(); }
   if (t.dataset.price) {
     const it = current(), p = {dvd:null, blu:null, ...it.price, own:true, date:today()}; p[t.dataset.price] = t.value === '' ? null : +t.value;
-    it.price = cleanPrice(p); await touch(it); renderDetail(); $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true}); return;
+    it.price = cleanPrice(p); await touch(it); renderDetail();
+    // Auf dem iPhone würde der Fokus die Auswahl gleich noch einmal öffnen
+    if (!matchMedia('(pointer:coarse)').matches) $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true});
+    return;
   }
   if (t.dataset.pdf) { pdfPick[t.dataset.pdf] = t.checked; Storage.set('pdfPick', pdfPick).catch(() => {}); return; }
   if (t.dataset.fset) return setField(t);
