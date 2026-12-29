@@ -155,6 +155,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px} .scan .shead h3{margin:0} .slim{margin:6px 0} .results.slim li{grid-template-columns:44px 1fr auto;align-items:center} .results.slim .thumb{width:44px;height:66px} .results.slim .sub{display:block} .acts{display:flex;gap:6px} .acts .ico{width:44px;padding:0} .acts .ico svg{width:20px;height:20px}
 :root[data-theme="bauhaus"] .have,:root[data-theme="brutal"] .have,:root[data-theme="16bit"] .have{border-radius:0} #sfoot,#boxfoot{gap:8px} .scan .line+.row{margin-top:10px} .results.boxed li{display:block;padding:0} .boxed label{display:grid;grid-template-columns:26px 44px 1fr;gap:12px;align-items:center;padding:10px 0;margin:0;font-weight:400;cursor:pointer} #sfoot{gap:8px} #sfoot .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 12px} .addto svg{flex:none;width:20px;height:20px}
 @media (max-width:360px){.results.slim li{grid-template-columns:44px 1fr} .acts{grid-column:2}}
+.autos textarea{min-height:120px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto} .autos .steps .row{margin:8px 0 6px} .autos .srows{padding:3px} .autos .srows p{margin:0 0 12px} .autos .chips{padding:0;margin:6px 0 12px}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
 .season .btn{min-height:44px;padding:8px 11px;font-size:14px}
@@ -355,6 +356,40 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Täglich': 'Daily',
+  'Wöchentlich': 'Weekly',
+  'Monatlich': 'Monthly',
+  'Automatisches Backup': 'Automatic backup',
+  'Legt regelmäßig ein Backup in deinem Google Drive ab, auch wenn die App geschlossen ist. Gesichert wird der Stand in der Datenbank.': 'Regularly saves a backup to your Google Drive, even when the app is closed. It contains what is stored in the database.',
+  'Zuletzt in Google Drive abgelegt: {0}, {1} Titel.': 'Last saved to Google Drive: {0}, {1} titles.',
+  'Eingerichtet, aber es ist noch kein Backup angekommen.': 'Set up, but no backup has arrived yet.',
+  'Das nächste Backup ist überfällig. Sieh in deinem Google-Konto unter script.google.com nach, ob das Skript einen Fehler meldet.': 'The next backup is overdue. Check script.google.com in your Google account to see whether the script reports an error.',
+  'Noch nicht eingerichtet.': 'Not set up yet.',
+  'Neu einrichten': 'Set up again',
+  'Einrichten': 'Set up',
+  'Abschalten': 'Turn off',
+  'Automatisches Backup abschalten?': 'Turn off automatic backup?',
+  'Das Skript bekommt dann keine Daten mehr. Vorhandene Backups in Google Drive bleiben liegen. Lösche danach auch das Skript unter script.google.com, sonst schickt dir Google Fehlermeldungen.': 'The script will no longer receive data. Existing backups stay in Google Drive. Also delete the script at script.google.com, otherwise Google will send you error messages.',
+  'Automatisches Backup abgeschaltet.': 'Automatic backup turned off.',
+  'Backup in Google Drive': 'Backup to Google Drive',
+  'Am einfachsten geht das am Computer.': 'This is easiest on a computer.',
+  'Kopiere das Skript. Es enthält deinen persönlichen Schlüssel, gib es nicht weiter.': 'Copy the script. It contains your personal key, do not share it.',
+  'Kopiert': 'Copied',
+  'Skript kopieren': 'Copy script',
+  'Öffne {0}, melde dich mit deinem Google-Konto an und lege ein neues Projekt an.': 'Open {0}, sign in with your Google account and create a new project.',
+  'Ersetze den vorhandenen Text durch das Skript und speichere.': 'Replace the existing text with the script and save.',
+  'Wähle oben die Funktion „einrichten“ und klicke auf „Ausführen“.': 'Choose the function “einrichten” at the top and click “Run”.',
+  'Bestätige den Zugriff. Google warnt vor einer nicht überprüften App, weil es dein eigenes Skript ist. Öffne „Erweitert“ und fahre fort.': 'Confirm access. Google warns about an unverified app because it is your own script. Open “Advanced” and continue.',
+  'Danach liegt das erste Backup im Ordner „Filmregal-Backups“.': 'The first backup is then in the folder “Filmregal-Backups”.',
+  'Skript': 'Script',
+  'Ein kleines Skript in deinem Google-Konto holt das Backup ab und legt es in Google Drive ab. Die App muss dafür nicht laufen.': 'A small script in your Google account fetches the backup and saves it to Google Drive. The app does not need to be running.',
+  'Führe zuerst einmal „backup.sql“ im SQL Editor von Supabase aus.': 'First run “backup.sql” once in the Supabase SQL Editor.',
+  'Wie oft?': 'How often?',
+  'Die letzten 30 Backups bleiben liegen.': 'The last 30 backups are kept.',
+  'Die letzten 12 Backups bleiben liegen.': 'The last 12 backups are kept.',
+  'Dein bisheriges Skript wird damit ungültig. Ersetze seinen Text durch den neuen und führe „einrichten“ erneut aus.': 'Your previous script will stop working. Replace its text with the new one and run “einrichten” again.',
+  'Skript erstellen': 'Create script',
+  'Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn selbst.': 'Copying did not work. Select the text below and copy it yourself.',
   'Boxset: Wähle die enthaltenen Titel aus.': 'Box set: choose the titles it contains.',
   'Aus: {0}': 'From: {0}',
   'Boxset mit {0} Titeln': 'Box set with {0} titles',
@@ -1708,6 +1743,97 @@ async function runSearch(more) {
 // Überschrift mit „i“. Der Text erscheint beim Antippen, mit der Maus schon beim Zeigen.
 const openInfo = new Set();
 const infoHead = (id, title, text) => `<div class="ihead"><h2>${title}</h2><button class="ibtn" data-act="info" data-v="${id}" aria-expanded="${openInfo.has(id)}" aria-controls="info-${id}" aria-label="${T('Hinweis zu {0}', title)}"><span aria-hidden="true">i</span></button></div><p class="info" id="info-${id}"${openInfo.has(id) ? '' : ' hidden'}>${text}</p>`;
+/* ---------- Automatisches Backup ----------
+   Google Drive holt sich das Backup selbst ab: Ein Skript im eigenen Google-Konto fragt die Datenbank, die App muss nicht laufen. */
+const EVERY = [[1, T('Täglich')], [7, T('Wöchentlich')], [30, T('Monatlich')]];
+let auto = null, autoSet = null;
+const driveScript = (k, days) => `// Filmregal: automatisches Backup nach Google Drive
+// Dieses Skript enthält deinen persönlichen Schlüssel. Gib es nicht weiter.
+const ADRESSE = '${CLOUD.url}/rest/v1/rpc/';
+const ZUGANG = '${CLOUD.key}';
+const SCHLUESSEL = '${k}';
+const TAGE = ${days};          // 1 = täglich, 7 = wöchentlich, 30 = monatlich
+const BEHALTEN = ${days === 1 ? 30 : 12};     // so viele Backups bleiben liegen, ältere kommen in den Papierkorb
+const ORDNER = 'Filmregal-Backups';
+
+// Einmal ausführen: legt den Zeitplan an und macht das erste Backup
+function einrichten() {
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  const zeit = ScriptApp.newTrigger('sichern').timeBased();
+  (TAGE === 1 ? zeit.everyDays(1) : TAGE === 7 ? zeit.onWeekDay(ScriptApp.WeekDay.SUNDAY) : zeit.onMonthDay(1)).atHour(4).create();
+  sichern();
+}
+
+function sichern() {
+  const backup = frage('filmregal_backup', {p_key: SCHLUESSEL});
+  if (!backup || backup.app !== 'filmregal' || !Array.isArray(backup.items) || !backup.items.length) throw new Error('Das Backup ist leer oder unvollständig. Es wurde nichts gespeichert.');
+  const text = JSON.stringify(backup), tag = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), name = 'filmregal-backup-' + tag + '.json';
+  const ordner = holeOrdner(), gleiche = ordner.getFilesByName(name);
+  if (gleiche.hasNext()) gleiche.next().setContent(text); else ordner.createFile(name, text, 'application/json');
+  aufraeumen(ordner, backup.items.length);
+  frage('filmregal_backup_done', {p_key: SCHLUESSEL, p_items: backup.items.length});
+  console.log(backup.items.length + ' Titel gesichert: ' + ORDNER + '/' + name);
+}
+
+function frage(funktion, daten) {
+  const r = UrlFetchApp.fetch(ADRESSE + funktion, {method: 'post', contentType: 'application/json', headers: {apikey: ZUGANG}, payload: JSON.stringify(daten), muteHttpExceptions: true});
+  const code = r.getResponseCode(), text = r.getContentText();
+  if (code >= 300) throw new Error('Die Datenbank meldet Fehler ' + code + ': ' + text.slice(0, 200));
+  return text ? JSON.parse(text) : null;
+}
+
+function holeOrdner() {
+  const merker = PropertiesService.getScriptProperties(), id = merker.getProperty('ordner');
+  if (id) try { const o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) {}
+  const neu = DriveApp.createFolder(ORDNER);
+  merker.setProperty('ordner', neu.getId());
+  return neu;
+}
+
+// Alte Backups nur wegräumen, wenn die Sammlung nicht plötzlich stark geschrumpft ist
+function aufraeumen(ordner, anzahl) {
+  const merker = PropertiesService.getScriptProperties(), vorher = Number(merker.getProperty('anzahl') || 0);
+  if (anzahl < vorher * 0.8) { console.warn('Deutlich weniger Titel als beim letzten Mal (' + vorher + '). Alte Backups bleiben liegen.'); return; }
+  merker.setProperty('anzahl', String(anzahl));
+  const alle = [], liste = ordner.getFiles();
+  while (liste.hasNext()) { const f = liste.next(); if (/^filmregal-backup-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(f.getName())) alle.push(f); }
+  alle.sort((a, b) => a.getName() < b.getName() ? 1 : -1).slice(BEHALTEN).forEach(f => f.setTrashed(true));
+}
+`;
+async function loadAuto() {
+  if (!Sync.on || !Sync.session || !Sync.info.owner) return;
+  try { auto = {state:await Sync.rpc('backup_state', {p_collection:Sync.info.col})}; }
+  catch (e) { auto = e.code === 'PGRST202' ? {missing:true} : auto; }
+  const el = $('#auto'); if (el) el.innerHTML = autoHtml();
+}
+const autoLate = s => s && Date.now() - (s.last || s.since) > ((s.days || 7) + 2) * 864e5;
+function autoHtml() {
+  const s = auto?.state, when = t => new Date(t).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'});
+  return `${infoHead('auto', T('Automatisches Backup'), T('Legt regelmäßig ein Backup in deinem Google Drive ab, auch wenn die App geschlossen ist. Gesichert wird der Stand in der Datenbank.'))}
+  ${s ? `<p>${s.last ? T('Zuletzt in Google Drive abgelegt: {0}, {1} Titel.', esc(when(s.last)), whole(s.items)) : T('Eingerichtet, aber es ist noch kein Backup angekommen.')}</p>${autoLate(s) ? `<p class="err">${T('Das nächste Backup ist überfällig. Sieh in deinem Google-Konto unter script.google.com nach, ob das Skript einen Fehler meldet.')}</p>` : ''}` : `<p class="muted">${T('Noch nicht eingerichtet.')}</p>`}
+  <div class="row"><button class="btn" data-act="autoopen">${s ? T('Neu einrichten') : T('Einrichten')}</button>${s ? `<button class="btn" data-act="autooff">${T('Abschalten')}</button>` : ''}</div>`;
+}
+function renderAuto() {
+  const a = autoSet, old = auto?.state;
+  const h = a.off ? `<h2 tabindex="-1">${T('Automatisches Backup abschalten?')}</h2><div class="srows"><p>${T('Das Skript bekommt dann keine Daten mehr. Vorhandene Backups in Google Drive bleiben liegen. Lösche danach auch das Skript unter script.google.com, sonst schickt dir Google Fehlermeldungen.')}</p>${a.err ? `<p class="err" role="alert">${esc(a.err)}</p>` : ''}</div><div class="row"><button class="btn main" data-act="autooffyes">${T('Abschalten')}</button><button class="btn" data-act="bclose">${T('Abbrechen')}</button></div>`
+  : `<h2 tabindex="-1">${T('Backup in Google Drive')}</h2><div class="srows">${a.code ? `
+    <p>${T('Am einfachsten geht das am Computer.')}</p><ol class="steps">
+    <li>${T('Kopiere das Skript. Es enthält deinen persönlichen Schlüssel, gib es nicht weiter.')}<div class="row"><button class="btn main" data-act="autocopy">${a.copied ? T('Kopiert') : T('Skript kopieren')}</button></div></li>
+    <li>${T('Öffne {0}, melde dich mit deinem Google-Konto an und lege ein neues Projekt an.', '<a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com</a>')}</li>
+    <li>${T('Ersetze den vorhandenen Text durch das Skript und speichere.')}</li>
+    <li>${T('Wähle oben die Funktion „einrichten“ und klicke auf „Ausführen“.')}</li>
+    <li>${T('Bestätige den Zugriff. Google warnt vor einer nicht überprüften App, weil es dein eigenes Skript ist. Öffne „Erweitert“ und fahre fort.')}</li></ol>
+    <p>${T('Danach liegt das erste Backup im Ordner „Filmregal-Backups“.')}</p>
+    <textarea id="autocode" readonly aria-label="${T('Skript')}" spellcheck="false">${esc(a.code)}</textarea>`
+  : `<p>${T('Ein kleines Skript in deinem Google-Konto holt das Backup ab und legt es in Google Drive ab. Die App muss dafür nicht laufen.')}</p>
+    ${auto?.missing || a.missing ? `<p><strong>${T('Führe zuerst einmal „backup.sql“ im SQL Editor von Supabase aus.')}</strong></p>` : ''}
+    <h3>${T('Wie oft?')}</h3><div class="chips" role="group" aria-label="${T('Wie oft?')}">${EVERY.map(([d, l]) => `<button class="chip" data-act="autodays" data-v="${d}" aria-pressed="${a.days === d}">${l}</button>`).join('')}</div>
+    <p class="muted">${a.days === 1 ? T('Die letzten 30 Backups bleiben liegen.') : T('Die letzten 12 Backups bleiben liegen.')}</p>
+    ${old ? `<p>${T('Dein bisheriges Skript wird damit ungültig. Ersetze seinen Text durch den neuen und führe „einrichten“ erneut aus.')}</p>` : ''}`}
+    ${a.err ? `<p class="err" role="alert">${esc(a.err)}</p>` : ''}</div>
+    <div class="row">${a.code ? '' : `<button class="btn main" data-act="automake"${a.busy ? ' disabled' : ''}>${T('Skript erstellen')}</button>`}<button class="btn" data-act="bclose">${T('Schließen')}</button></div>`;
+  $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
+}
 function renderMore() {
   const last = lastBackup ? new Date(lastBackup).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}) : T('noch keins');
   $('#main').innerHTML = `<div class="top"><h1>${T('Mehr')}</h1></div><div class="fillinfo">${fillHtml()}</div><div class="settings">
@@ -1715,6 +1841,7 @@ function renderMore() {
   <section>${Sync.on && Sync.info.owner ? infoHead('backup', T('Backup'), T('Die Datenbank hat im kostenlosen Tarif keine eigene Sicherung. Sichere deshalb ab und zu ein Backup.')) : `<h2>${T('Backup')}</h2><p>${T('Deine Sammlung liegt nur in diesem Browser. Der Fire Button von DuckDuckGo kann sie löschen. Markiere diese Seite im Browser-Menü als „Fireproof“ und sichere regelmäßig.')}</p>`}
   <p class="muted">${T('Letztes Backup: {0}. Änderungen seitdem: {1}.', esc(last), changes)}</p>
   <div class="row"><button class="btn main" data-act="export">${T('Backup sichern')}</button><button class="btn" data-act="copy">${T('Als Text kopieren')}</button></div></section>
+  ${Sync.on && Sync.session && Sync.info.owner ? `<section id="auto">${autoHtml()}</section>` : ''}
   <section>${infoHead('statistik', T('Statistik'), T('Zeigt, wie sich deine Titel auf Formate, Länder, Jahrzehnte, Bewertungen und deine eigenen Klassen verteilen.'))}<div class="row"><a href="#statistik"><button class="btn" tabindex="-1">${T('Statistik ansehen')}</button></a></div></section>
   <section>${infoHead('metadaten', T('Metadaten'), T('Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.'))}<div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">${T('Metadaten anpassen')}</button></a></div></section>
   <section><h2>Sprache / Language</h2><div class="designs" role="group" aria-label="Sprache / Language">${[['de', 'Deutsch'], ['en', 'English']].map(([k, l]) => `<button class="btn${LANG === k ? ' main' : ''}" data-act="language" data-v="${k}" lang="${k}" aria-pressed="${LANG === k}">${l}</button>`).join('')}</div></section>
@@ -1724,7 +1851,8 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.35</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.36</p></section></div>`;
+  loadAuto();
 }
 function importHtml() {
   if (pendingImport) {
@@ -1754,7 +1882,7 @@ function toggleTile(a) {
   selecting.has(k) ? selecting.delete(k) : selecting.add(k);
   a.setAttribute('aria-checked', selecting.has(k)); drawSelection();
 }
-function closeBulk() { endScan(); pdf.run++; pdf.file = null; $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; document.documentElement.classList.remove('locked'); }
+function closeBulk() { autoSet = null; endScan(); pdf.run++; pdf.file = null; $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; document.documentElement.classList.remove('locked'); }
 function openSheet(draw) {
   $('#toast').hidden = true;
   draw(); $('#bulk').hidden = false; $('#main').inert = $('#selbar').inert = $('nav').inert = true;
@@ -2922,7 +3050,7 @@ const actions = {
   },
   async linkmerge() { const c = Sync.choice; await Sync.link(c.uid, c.col, true); renderView(); },
   async linkreplace() { const c = Sync.choice; await Sync.link(c.uid, c.col, false); renderView(); },
-  async logout() { await Sync.logout(); toast(T('Abgemeldet. Die Titel bleiben auf diesem Gerät.')); renderView(); },
+  async logout() { auto = null; await Sync.logout(); toast(T('Abgemeldet. Die Titel bleiben auf diesem Gerät.')); renderView(); },
   syncnow() { Sync.run(); },
   async omdbkey(b) {
     // Auch der ganze Link aus der E-Mail von OMDb ist recht
@@ -2948,6 +3076,17 @@ const actions = {
   },
   async askip() { queue.items[assignAt].st = 'skip'; await saveQueue(); renderAssign(); scrollTo(0, 0); },
   export: exportBackup, copy: copyBackup,
+  autoopen() { autoSet = {days:auto?.state?.days || 7, code:'', err:''}; openSheet(renderAuto); },
+  autooff() { autoSet = {off:true, err:''}; openSheet(renderAuto); },
+  async autooffyes(b) { const a = autoSet; b.disabled = true; try { await Sync.rpc('backup_off', {p_collection:Sync.info.col}); auto = {state:null}; closeBulk(); if ($('#auto')) $('#auto').innerHTML = autoHtml(); toast(T('Automatisches Backup abgeschaltet.')); } catch (e) { a.err = e.message; renderAuto(); } },
+  autodays(b) { autoSet.days = +b.dataset.v; renderAuto(); $(`#bulk [data-v="${b.dataset.v}"]`).focus(); },
+  async automake() {
+    const a = autoSet; a.busy = true; a.err = ''; renderAuto();
+    try { a.code = driveScript(await Sync.rpc('backup_key', {p_collection:Sync.info.col, p_days:a.days}), a.days); loadAuto(); }
+    catch (e) { if (e.code === 'PGRST202') a.missing = true; else a.err = e.message; }
+    a.busy = false; if (autoSet === a && !$('#bulk').hidden) renderAuto();
+  },
+  async autocopy(b) { const t = $('#autocode'); try { await navigator.clipboard.writeText(autoSet.code); autoSet.copied = true; b.textContent = T('Kopiert'); } catch { t.focus(); t.select(); autoSet.err = T('Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn selbst.'); renderAuto(); $('#autocode').select(); } },
   paste() { readImport($('#paste').value); }, imerge() { finishImport(false); }, ireplace() { finishImport(true); }, icancel() { pendingImport = null; renderMore(); }
 };
 function refocus(b) {
