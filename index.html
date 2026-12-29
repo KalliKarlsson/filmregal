@@ -223,45 +223,57 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 @media (min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}
 /* ---------- Design „16-Bit“ ---------- */
 .px{display:none;fill:currentColor;shape-rendering:crispEdges}
-:root[data-theme="16bit"]{--bg:#120e33;--surface:#2b379c;--ink:#fbf7e6;--soft:#c3caf6;--line:#5f6cd0;--action:#ffd23f;--on-action:#1a1240;--mark:#ffd23f;--danger:#ffb0a3;
-  --edge:#f0ebd2;--deep:#0a0822;--panel:linear-gradient(#3441b3 0 25%,#2d39a3 25% 50%,#263192 50% 75%,#202a80 75%);
-  --frame:0 -3px 0 0 var(--edge),0 3px 0 0 var(--edge),-3px 0 0 0 var(--edge),3px 0 0 0 var(--edge);
+:root[data-theme="16bit"]{--bg:#252b45;--win:#3a4570;--win2:#303a61;--lit:#7181b5;--line:#6675a6;--tone:#9dbbe8;--ink:#f3ecdb;--soft:#c8cfe4;--surface:var(--win);--mark:#e9c573;--action:#e9c573;--on-action:#2b2740;--danger:#f5b3a4;
+  --edge:#d6c8a6;--deep:#1a1f35;--good:#8ccf9a;--panel:linear-gradient(var(--win),var(--win2));
+  --gold:inset 3px 3px 0 #f6e0a8,inset -3px -3px 0 #bd9148;--frame:0 -3px 0 0 var(--edge),0 3px 0 0 var(--edge),-3px 0 0 0 var(--edge),3px 0 0 0 var(--edge);
   --head:"Jersey 10",monospace;--body:"Jersey 10",monospace;color-scheme:dark}
-:root[data-theme="16bit"] body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Cpath fill='%23261f5c' d='M12 16h3v3h-3zM9 19h3v3h-3zM15 19h3v3h-3zM12 22h3v3h-3zM69 60h3v3h-3zM36 81h3v3h-3zM84 27h3v3h-3zM45 39h3v3h-3z'/%3E%3C/svg%3E") 0 0/96px;-webkit-font-smoothing:none}
+/* Jeder Bereich ist eine Gegend mit eigener Fensterfarbe: Wiese, Küste, Kristallhöhle, Wüste, Dorf */
+:root[data-theme="16bit"]:has(nav a[href="#serien"][aria-current]){--bg:#1f3040;--win:#2f5262;--win2:#274453;--lit:#6699a8;--line:#5b8796;--tone:#8fd3cf;--soft:#c3d8dd;--deep:#15222e}
+:root[data-theme="16bit"]:has(nav a[href="#wunschliste"][aria-current]){--bg:#2b2743;--win:#4e4370;--win2:#40375f;--lit:#8a7bb8;--line:#7d70a8;--tone:#f0adc0;--soft:#d6cee8;--deep:#1e1a30}
+:root[data-theme="16bit"]:has(nav a[href="#suche"][aria-current]){--bg:#352b3b;--win:#604553;--win2:#503a47;--lit:#a67f8a;--line:#957080;--tone:#f0c48f;--soft:#e2d0d0;--deep:#251d2a}
+:root[data-theme="16bit"]:has(nav a[href="#mehr"][aria-current]){--bg:#22322f;--win:#34524b;--win2:#2c4640;--lit:#72998c;--line:#66897d;--tone:#a5d6a0;--soft:#c9dbd2;--deep:#172421}
+:root[data-theme="16bit"] body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' fill-opacity='.035' d='M12 6h3v3h-3zM9 9h9v3H9zM12 12h3v3h-3zM36 30h3v3h-3zM33 33h9v3h-9zM36 36h3v3h-3z'/%3E%3C/svg%3E") 0 0/48px}
+:root[data-theme="16bit"] main{padding-top:0} :root[data-theme="16bit"] .top{align-items:flex-end;margin:0 calc(50% - 50vw) 20px;min-height:calc(150px + env(safe-area-inset-top));padding:calc(16px + env(safe-area-inset-top)) max(19px,calc(50vw - 431px)) 17px;border-bottom:3px solid var(--edge);box-shadow:0 3px 0 var(--deep);background:var(--moon,none) no-repeat calc(50% + 74px) 100%/54px 162px,var(--scene,none) calc(51vw - var(--at,0px)) 100%/960px 162px repeat-x var(--sky,var(--win))}
+:root[data-theme="16bit"] .headline,:root[data-theme="16bit"] .top>h1{flex:0 1 auto;padding:5px 12px 7px;background:var(--panel);box-shadow:var(--frame),0 0 0 6px var(--deep)} :root[data-theme="16bit"] .top .tools{margin-left:auto;align-self:flex-end} :root[data-theme="16bit"] .top .count{color:var(--ink)} :root[data-theme="16bit"] .top .headline h1{font-size:min(32px,8.4vw)}
 :root[data-theme="16bit"] *,:root[data-theme="16bit"] *::before,:root[data-theme="16bit"] *::after{border-radius:0!important}
 :root[data-theme="16bit"] .i{display:none} :root[data-theme="16bit"] .px{display:block}
-:root[data-theme="16bit"] h1{color:var(--mark);text-shadow:3px 3px 0 var(--deep)} :root[data-theme="16bit"] h2{text-shadow:2px 2px 0 var(--deep)}
-:root[data-theme="16bit"] .btn,:root[data-theme="16bit"] .chip{border:0;margin:3px;background:var(--surface);box-shadow:var(--frame),inset 3px 3px 0 #5663d2,inset -3px -3px 0 #1a2270}
-:root[data-theme="16bit"] .btn.main,:root[data-theme="16bit"] .chip[aria-pressed=true]{background:var(--mark);color:var(--on-action);box-shadow:var(--frame),inset 3px 3px 0 #fff0a8,inset -3px -3px 0 #c98a12}
-:root[data-theme="16bit"] .on{box-shadow:var(--frame),inset 3px 3px 0 #fff0a8,inset -3px -3px 0 #c98a12!important}
-:root[data-theme="16bit"] .btn:active,:root[data-theme="16bit"] .chip:active{transform:translate(1px,1px);box-shadow:var(--frame),inset 3px 3px 0 #0a0822}
+:root[data-theme="16bit"] h1{color:var(--mark);text-shadow:2px 2px 0 var(--deep)} :root[data-theme="16bit"] h2{color:var(--tone);text-shadow:2px 2px 0 var(--deep)}
+:root[data-theme="16bit"] .btn,:root[data-theme="16bit"] .chip{border:0;margin:3px;background:var(--surface);box-shadow:var(--frame),inset 3px 3px 0 var(--lit),inset -3px -3px 0 var(--deep)}
+:root[data-theme="16bit"] .btn.main,:root[data-theme="16bit"] .chip[aria-pressed=true]{background:var(--mark);color:var(--on-action);box-shadow:var(--frame),var(--gold)}
+:root[data-theme="16bit"] .on{box-shadow:var(--frame),var(--gold)!important}
+:root[data-theme="16bit"] .btn:active,:root[data-theme="16bit"] .chip:active{transform:translate(1px,1px);box-shadow:var(--frame),inset 3px 3px 0 var(--deep)}
 :root[data-theme="16bit"] input[type=search],:root[data-theme="16bit"] input[type=password],:root[data-theme="16bit"] input[type=email],:root[data-theme="16bit"] input[type=text],:root[data-theme="16bit"] textarea,:root[data-theme="16bit"] select{border:0;background-color:var(--deep);box-shadow:inset 0 0 0 3px var(--line);color:var(--ink)}
-:root[data-theme="16bit"] ::placeholder{color:#a5aee6;opacity:1}
+:root[data-theme="16bit"] ::placeholder{color:var(--soft);opacity:1}
 :root[data-theme="16bit"] .list li{border-bottom:2px solid var(--line)} :root[data-theme="16bit"] .list .tile{padding-top:14px;padding-bottom:14px;padding-left:8px} :root[data-theme="16bit"] .tools{gap:3px}
 :root[data-theme="16bit"] .chips{padding:3px 16px} :root[data-theme="16bit"] .chips .chip{margin:3px 1px}
 :root[data-theme="16bit"] .case,:root[data-theme="16bit"] .results .thumb{box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--deep);background:var(--surface)}
 :root[data-theme="16bit"] .grid{gap:24px 18px;padding:0 5px} :root[data-theme="16bit"] .name{margin-top:12px}
 :root[data-theme="16bit"] .cover img,:root[data-theme="16bit"] .thumb img{image-rendering:pixelated}
-:root[data-theme="16bit"] .eyes{height:20px;padding:0 4px;border-radius:0;box-shadow:0 0 0 2px var(--deep)} :root[data-theme="16bit"] .eyes .px{width:34px;height:12px;stroke:none}
+:root[data-theme="16bit"] .eyes{height:20px;padding:0 4px;border-radius:0;box-shadow:0 0 0 2px var(--deep)} :root[data-theme="16bit"] .eyes .px{width:34px;height:12px;stroke:none} :root[data-theme="16bit"] .eyes.s2{background:var(--good)}
 :root[data-theme="16bit"] .tile[aria-checked] .case::after{border:3px solid var(--edge);background-color:var(--deep);box-shadow:none}
 :root[data-theme="16bit"] .tile[aria-checked=true] .case{outline-offset:3px} :root[data-theme="16bit"] .tile[aria-checked=true] .case::after{background-color:var(--mark)}
 :root[data-theme="16bit"] nav,:root[data-theme="16bit"] #selbar{background:var(--panel);border-top:3px solid var(--edge);box-shadow:0 -3px 0 var(--deep)}
-:root[data-theme="16bit"] nav a{color:var(--soft);border-top:0;margin:0;padding-top:10px} :root[data-theme="16bit"] nav a[aria-current]{color:var(--mark)}
+:root[data-theme="16bit"] nav a{color:var(--soft);border-top:0;margin:0;padding-top:14px} :root[data-theme="16bit"] nav a[aria-current]{color:var(--mark);position:relative} :root[data-theme="16bit"] nav a[href="#filme"] .px{color:#9dbbe8} :root[data-theme="16bit"] nav a[href="#serien"] .px{color:#8fd3cf} :root[data-theme="16bit"] nav a[href="#wunschliste"] .px{color:#f0a0a8} :root[data-theme="16bit"] nav a[href="#suche"] .px{color:#f0c48f} :root[data-theme="16bit"] nav a[href="#mehr"] .px{color:#a5d6a0} :root[data-theme="16bit"] nav a[aria-current]::before{content:"";position:absolute;top:2px;left:50%;margin-left:-9px;width:6px;height:3px;background:var(--mark);box-shadow:3px 0 var(--mark),6px 0 var(--mark),12px 0 var(--mark),3px 3px var(--mark),6px 3px var(--mark),9px 3px var(--mark),6px 6px var(--mark);clip-path:none}
 :root[data-theme="16bit"] .sec,:root[data-theme="16bit"] .settings section{background:var(--panel);border:0;box-shadow:var(--frame),0 0 0 6px var(--deep);padding:16px;margin:0 6px 24px}
 :root[data-theme="16bit"] .season,:root[data-theme="16bit"] .brow,:root[data-theme="16bit"] .results li,:root[data-theme="16bit"] .settings label.sw,:root[data-theme="16bit"] .sheet label.sw,:root[data-theme="16bit"] .opt,:root[data-theme="16bit"] .ask{border-bottom:2px solid var(--line)}
 :root[data-theme="16bit"] .season .btn{margin:3px 2px} :root[data-theme="16bit"] .ico .px{width:24px;height:24px} :root[data-theme="16bit"] .ico .px[viewBox="0 0 17 6"]{width:34px;height:12px}
 :root[data-theme="16bit"] .settings,:root[data-theme="16bit"] .dbody{padding-top:6px} :root[data-theme="16bit"] .dbar{background:var(--bg)} :root[data-theme="16bit"] .dbar .px{width:20px;height:20px}
-:root[data-theme="16bit"] #bulk{background:rgba(10,8,34,.78)} :root[data-theme="16bit"] .sheet{background:var(--panel);box-shadow:0 -3px 0 var(--edge),0 -6px 0 var(--deep)}
+:root[data-theme="16bit"] #bulk{background:rgba(20,24,42,.72)} :root[data-theme="16bit"] .sheet{background:var(--panel);box-shadow:0 -3px 0 var(--edge),0 -6px 0 var(--deep)}
 :root[data-theme="16bit"] .note,:root[data-theme="16bit"] #toast{background:var(--panel);border:0;box-shadow:var(--frame),0 0 0 6px var(--deep);color:var(--ink)}
 :root[data-theme="16bit"] .note{margin:6px 6px 22px} :root[data-theme="16bit"] #toast{left:22px;right:22px}
-:root[data-theme="16bit"] #totop{border:0;background:var(--mark);color:var(--on-action);box-shadow:var(--frame),inset 3px 3px 0 #fff0a8,inset -3px -3px 0 #c98a12}
+:root[data-theme="16bit"] #totop{border:0;background:var(--mark);color:var(--on-action);box-shadow:var(--frame),var(--gold)}
 :root[data-theme="16bit"] .bar{height:18px;background:var(--deep);box-shadow:var(--frame);margin:15px 3px}
-:root[data-theme="16bit"] .bar i{background:repeating-linear-gradient(90deg,#5ee07a 0 8px,#2f9c4c 8px 10px)}
-:root[data-theme="16bit"] .star{color:#0f0c38} :root[data-theme="16bit"] .star .px{flex:none;width:54px;height:54px;padding:7px;stroke:none;fill:currentColor} :root[data-theme="16bit"] .star .fill .px{fill:var(--mark);stroke:none}
+:root[data-theme="16bit"] .bar i{background:linear-gradient(#fff6 0 3px,#0000 3px 13px,#0003 13px),repeating-linear-gradient(90deg,#7cc48d 0 9px,#5da673 9px 12px)}
+:root[data-theme="16bit"] .star{color:var(--deep)} :root[data-theme="16bit"] .star .px{flex:none;width:54px;height:54px;padding:7px;stroke:none;fill:currentColor} :root[data-theme="16bit"] .star .fill .px{fill:var(--mark);stroke:none}
 :root[data-theme="16bit"] .sbox button .px{width:18px;height:18px}
 :root[data-theme="16bit"] input[type=checkbox]{-webkit-appearance:none;appearance:none;background:var(--deep);box-shadow:inset 0 0 0 3px var(--edge);display:grid;place-items:center}
 :root[data-theme="16bit"] input[type=checkbox]:checked::before{content:"";width:12px;height:12px;background:var(--mark)}
 :root[data-theme="16bit"] .on .sub{color:inherit}
+/* Lebensbalken in der Statistik, je Abschnitt eine andere Farbe */
+:root[data-theme="16bit"] .stat .track{background:var(--deep);box-shadow:0 0 0 2px var(--deep)} :root[data-theme="16bit"] .stat i{background:linear-gradient(#fff6 0 3px,#0000 3px 9px,#0003 9px),var(--chart)}
+:root[data-theme="16bit"] .stats section:nth-of-type(5n+1){--chart:#8ccf9a;--tone:#a5d6a0} :root[data-theme="16bit"] .stats section:nth-of-type(5n+2){--chart:#e9a07f;--tone:#f2b594} :root[data-theme="16bit"] .stats section:nth-of-type(5n+3){--chart:#8fb2e6;--tone:#a9c5ee} :root[data-theme="16bit"] .stats section:nth-of-type(5n+4){--chart:#e9c573;--tone:#e9c573} :root[data-theme="16bit"] .stats section:nth-of-type(5n){--chart:#c3a4e6;--tone:#d1b9ee}
+:root[data-theme="16bit"] .sec:nth-of-type(5n+2){--tone:#f2b594} :root[data-theme="16bit"] .sec:nth-of-type(5n+3){--tone:#a5d6a0} :root[data-theme="16bit"] .sec:nth-of-type(5n+4){--tone:#d1b9ee} :root[data-theme="16bit"] .sec:nth-of-type(5n){--tone:#f0adc0}
+:root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+2){--tone:#a9c5ee} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+3){--tone:#f0c48f} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+4){--tone:#d1b9ee} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n){--tone:#f0adc0}
 @media (prefers-reduced-motion:no-preference){:root[data-theme="16bit"] nav a[aria-current] .px{animation:hop 1s steps(1) infinite}}
 @keyframes hop{50%{transform:translateY(-2px)}}
 :root[data-theme="16bit"] .three{gap:6px;margin:0 -6px} :root[data-theme="16bit"] .three .btn{padding:10px 0;font-size:15px;min-width:0}
@@ -1300,6 +1312,107 @@ async function api(path, params = {}, tk = token, tries = 0) {
 const DESIGNS = [['', 'Standard'], ['16bit', '16-Bit'], ['brutal', 'Brutalismus'], ['bauhaus', 'Bauhaus']];
 const design = () => document.documentElement.dataset.theme || '';
 // Das 16-Bit-Design nimmt kleine Poster und vergrößert sie in sichtbaren Pixeln
+/* Pixel-Landschaften für das 16-Bit-Design. Jeder Bereich ist eine eigene Gegend, alle sind selbst gezeichnet:
+   Hügelzüge als Wellen, darauf kleine Figuren aus Zeichen. Ein Bild ist 320 × 54 Punkte groß und lässt sich nahtlos wiederholen. */
+const SCENE_W = 320, SCENE_H = 54;
+const SPRITES = {
+  baum:['..aaa..', '.abbba.', 'abbbbca', 'abbbcca', '.accca.', '..ddd..', '...d...', '...d...'],
+  tanne:['...a...', '..aba..', '..abc..', '.abbca.', '..abc..', '.abbcc.', 'abbbcca', '...d...'],
+  burg:['.........e.......', '.........ee......', '.........a.......', '........aaa......', '.......aaaaa.....', 'a.a.a..abbba.....', 'aaaaa..abbba.a.a.', '.bbb...abbba.aaa.', '.bcb...bbbbb.bbb.', '.bbbaabbbcbbabbb.', '.bbbbbbbbbbbbbcb.', '.bbbbbbbddbbbbbb.', '.bbbbbbbddbbbbbb.'],
+  blume:['.a.', 'aba', '.c.'], blume2:['a.', 'c.'],
+  boot:['.....a....', '....ab....', '...aab....', '..aaab....', '.aaaab....', 'aaaaab....', '.....c....', 'cccccccccc', '.dddddddd.', '..dddddd..'],
+  palme:['..aa.aaa..', '.abbabbba.', 'ab.abb..ba', 'a..bca...a', '....c.....', '....c.....', '...cc.....', '...c......', '...c......', '..cc......'],
+  leuchtturm:['...d...', '..aaa..', '..ebe..', '..aaa..', '..aba..', '..ccc..', '..aaa..', '..aba..', '..ccc..', '.aaaba.', '.aaaba.', '.ccccc.'],
+  kristall:['...a....', '..aba...', '..abc...', '.aabc.a.', '.abbcaba', 'aabbcabc', 'abbbcabc', 'abbccbbc'], zapfen:['abbc', 'abc.', '.bc.', '.b..'], zapfen2:['.abbcab', 'aabbcab', 'abbc.bc', '.abc.c.', '.abc...', '..b....'], klein:['.a..', 'abc.', 'abca', 'abcb'],
+  kaktus:['...aa...', '...ab...', 'a..ab.a.', 'aa.ab.ab', '.aaab.ab', '...abaab', '...aba..', '...ab...', '...ab...'],
+  tempel:['........aa........', '......aabbbb......', '....aaaabbbbbb....', '..aaaaaabbbbbbbb..', '.cccccccccccccccc.', '..ab..ab..ab..ab..', '..ab..ab..ab..ab..', '..ab..ab..ab..ab..', '..ab..ab..ab..ab..', '.aaaaaaaabbbbbbbb.', 'aaaaaaaaabbbbbbbbb'],
+  haus:['.........gg...', '....aa...gg...', '...aaaa..gg...', '..aaaaaaaagg..', '.aaaaaaaaaaa..', 'aaaaabbbbbbbb.', '.cccccccccccc.', '.ceecccddceec.', '.ceecccddceec.', '.ccccccddcccc.', '.ccccccddcccc.'],
+  haus2:['....a....', '...aaa...', '..aaaaa..', '.aaaabbb.', 'aaaabbbbb', '.ccccccc.', '.ceecddc.', '.ceecddc.', '.ccccddc.'],
+  zaun:['a..a..a..a..', 'aaaaaaaaaaaa', 'a..a..a..a..', 'aaaaaaaaaaaa', 'a..a..a..a..'],
+  mond:['...bbbb...', '.bbbbbbbb.', '.bbabbbbb.', 'bbbbbbbabb', 'bbbbbbaaab', 'bbabbbbabb', 'baaabbbbbb', '.babbbbba.', '.bbbbbbaa.', '...aaaa...'],
+  wolke:['....aaaa........', '..aaaaaaaa.aaa..', '.aaaaaaaaaaaaaa.', 'aaaaaaaaaaaaaaaa', '.bbbbbbbbbbbbbb.']
+};
+const wave = (x, base, ...w) => Math.round(w.reduce((a, [n, amp, p]) => a + amp * Math.sin(2 * Math.PI * n * x / 160 + p + (n % 2 ? Math.sin(Math.PI * x / 160) * 1.2 : 0)), base));
+const SCENES = {
+  // Filme: Wiesen mit Burg
+  filme(s) {
+    s.sky(['#2c3558', '#364268', '#475377', '#66668a', '#8d7894'], 40); s.stars('#7d88b0', '#e9dcc0');
+    s.put('wolke', 214, 24, {a:'#7f7796', b:'#6d6a8c'}); s.put('wolke', 18, 26, {a:'#7f7796', b:'#6d6a8c'}); s.put('wolke', 128, 23, {a:'#6f6c8f', b:'#5f6085'});
+    s.hill(x => wave(x, 37, [2, 2.6, 0], [5, 1, 1]), '#55618a', '#6573a0'); s.put('burg', 60, 25, {a:'#7a83ab', b:'#6a749e', c:'#ecc477', d:'#434d74', e:'#d98a78'});
+    s.hill(x => wave(x, 42, [1, 2.4, 2], [3, 1.2, 0]), '#4d7a72', '#66968a'); for (const x of [6, 24, 43, 92, 119, 146]) s.stand(x % 2 ? 'baum' : 'tanne', x, {a:'#33584f', b:'#42705f', c:'#568a70', d:'#5a4a48'}, 1);
+    s.hill(x => wave(x, 47, [2, 1.6, 1], [5, .6, 0]), '#3d6455', '#7cab7d'); s.grass('#53836a');
+    [[12, '#e08f7e'], [31, '#ecc477'], [55, '#b79ad6'], [83, '#e08f7e'], [101, '#ecc477'], [133, '#b79ad6'], [152, '#f0e6d0']].forEach(([x, c], i) => s.stand(i % 2 ? 'blume' : 'blume2', x, {a:c, b:'#f0e6d0', c:'#7cab7d'}));
+  },
+  // Serien: Küste mit Leuchtturm
+  serien(s) {
+    s.sky(['#28405c', '#32506d', '#46697f', '#6b8a92', '#a3a59a'], 38); s.stars('#7398a6', '#e9dcc0'); s.put('wolke', 84, 21, {a:'#8fa8a8', b:'#76949a'}); s.put('wolke', 6, 27, {a:'#7d9ba0', b:'#688990'});
+    s.hill(x => x > 96 && x < 134 || x > 236 && x < 280 ? 38 - Math.round(4 * Math.sin((x > 200 ? (x - 236) / 44 : (x - 96) / 38) * Math.PI)) : 60, '#5b7a86', '#6f909a');
+    s.rows(38, 54, ['#3f7484', '#39697b', '#325e72', '#2c5268']); s.waves('#7fb6b6', '#5b949f');
+    s.put('boot', 74, 34, {a:'#efe4cd', b:'#cfc0a4', c:'#8a5f52', d:'#6d4a44'});
+    s.hill(x => x < 34 ? 41 + Math.round((x / 34) ** 2 * 12) : x > 296 ? 41 + Math.round(((320 - x) / 24) ** 2 * 12) : 60, '#b39f78', '#d6c396'); s.put('leuchtturm', 9, 29, {a:'#efe4cd', b:'#c9bca4', c:'#d0796a', d:'#8a5f52', e:'#f2cf83'}); s.put('palme', 20, 34, {a:'#4f8a70', b:'#66a383', c:'#8a6a50'});
+    s.hill(x => wave(x, 52, [2, .8, 0], [5, .5, 1]), '#c2ae84', '#dccb9f');
+  },
+  // Wunschliste: Kristallhöhle
+  wunschliste(s) {
+    s.sky(['#2b2647', '#322c52', '#3a335e', '#443b6b', '#4c4376'], 54);
+    s.hang(x => wave(x, 4, [3, 2.5, 0], [8, 2, 1], [13, 1.2, 2]), '#211d38', '#3d3561');
+    [[24, 'a'], [58, 'v'], [79, 'r'], [101, 'a'], [120, 'v'], [148, 'v'], [178, 'r'], [205, 'v'], [240, 'a'], [285, 'r']].forEach(([x, p], i) => s.put(i % 3 ? 'zapfen' : 'zapfen2', x, wave(x + 2, 4, [3, 2.5, 0], [8, 2, 1], [13, 1.2, 2]) + (i % 2), GEMS[p]));
+    s.stars('#6f63a0', '#c9b8ec'); s.hill(x => wave(x, 40, [2, 3, 1], [7, 1.5, 0]), '#3f3768', '#574c86');
+    for (const [x, y, k, p] of [[14, 33, 'kristall', 'v'], [52, 30, 'klein', 'a'], [88, 33, 'kristall', 'a'], [124, 34, 'klein', 'r'], [141, 31, 'kristall', 'r'], [186, 32, 'kristall', 'a'], [226, 31, 'klein', 'v'], [262, 33, 'kristall', 'v'], [298, 32, 'klein', 'a']]) { s.glow(x + 3, y + 4, {v:'#574a8a', a:'#46608c', r:'#6d4a7a'}[p]); s.put(k, x, y, GEMS[p]); }
+    s.hill(x => wave(x, 46, [1, 1.5, 0], [6, 1.2, 1]), '#332c55', '#4d4379');
+    for (const [x, p] of [[34, 'r'], [70, 'v'], [107, 'v'], [155, 'a']]) s.stand('klein', x, GEMS[p], 1);
+    s.hill(x => wave(x, 51, [2, .9, 0], [9, .7, 2]), '#28233f', '#3d3561');
+  },
+  // Suche: Wüste mit Tempel
+  suche(s) {
+    s.sky(['#43375a', '#5a4568', '#7c5a72', '#a57678', '#cf9f86'], 40); s.stars('#836a8c', '#f0dcc0');
+    s.hill(x => wave(x, 38, [1, 3, 1], [4, 1, 0]), '#8f6670', '#a97a7a'); s.put('tempel', 86, 30, {a:'#d9b88a', b:'#b08d70', c:'#ecd2a4'});
+    s.hill(x => wave(x, 42, [2, 2.4, 3], [3, .8, 1]), '#b0845f', '#cfa577'); for (const x of [22, 66, 136]) s.stand('kaktus', x, {a:'#6f9a72', b:'#517a60'}, 1);
+    s.hill(x => wave(x, 48, [1, 2, 0], [4, .7, 1]), '#96704f', '#c2986b'); s.stand('kaktus', 112, {a:'#7aa67a', b:'#567f62'}, 1);
+  },
+  // Mehr: Dorf am Abend
+  mehr(s) {
+    s.sky(['#263352', '#303f61', '#3f4f70', '#5a6280', '#80748a'], 42); s.stars('#7482a8', '#f0dcb0'); s.put('wolke', 40, 23, {a:'#666c8a', b:'#565e7e'});
+    s.hill(x => wave(x, 38, [2, 2.5, 2], [5, 1, 0]), '#4a5878', '#5b6b8c'); s.hill(x => wave(x, 44, [1, 1.2, 0]), '#466b62', '#5d877a');
+    const w = {c:'#d9c9aa', d:'#7a5648', e:'#f2cf83', g:'#8d8a96'}; s.put('haus', 8, 36, {a:'#c97c6c', b:'#a86458', ...w}); s.put('haus2', 38, 38, {a:'#6f8fb4', b:'#58749a', ...w}); s.put('haus', 76, 35, {a:'#8f7fb8', b:'#75679c', ...w}); s.put('haus2', 244, 38, {a:'#7f9a68', b:'#66805a', ...w}); s.put('haus', 192, 36, {a:'#c97c6c', b:'#a86458', ...w}); s.put('haus2', 140, 37, {a:'#c97c6c', b:'#a86458', ...w});
+    for (const x of [28, 57, 99, 116]) s.stand(x % 2 ? 'baum' : 'tanne', x, {a:'#33584f', b:'#42705f', c:'#568a70', d:'#5a4a48'}, 1);
+    s.hill(x => wave(x, 48, [2, .8, 1]), '#3d6455', '#7cab7d'); s.grass('#53836a'); for (const x of [22, 62, 106]) s.stand('zaun', x, {a:'#a98a6c'}, 1);
+  }
+};
+const GEMS = {v:{a:'#d6c4f2', b:'#a98fdc', c:'#7b65b4'}, a:{a:'#c4ecea', b:'#7cc2c6', c:'#4d8f9e'}, r:{a:'#f6cdd6', b:'#dd93ab', c:'#a9668a'}};
+const sceneDone = {};
+function scene(name) {
+  if (sceneDone[name]) return sceneDone[name];
+  const g = Array.from({length:SCENE_H}, () => Array(SCENE_W).fill('')), dot = (x, y, c) => { if (y >= 0 && y < SCENE_H) g[y][(x % SCENE_W + SCENE_W) % SCENE_W] = c; }; let top = () => SCENE_H;
+  const s = {
+    // Übergänge gerastert statt verwaschen
+    sky(l, h) { for (let y = 0; y < SCENE_H; y++) for (let x = 0; x < SCENE_W; x++) { const v = Math.min(l.length - 1.01, y / h * (l.length - 1)), i = Math.floor(v), f = v - i; dot(x, y, l[f > [.42, .8, .92, .6][(x % 2) + 2 * (y % 2)] ? i + 1 : i]); } },
+    stars(a, b) { for (let i = 0; i < 46; i++) { const x = (i * 97 + i * i * 13) % 317 + 1, y = (i * 11 + i * i * 7) % 27 + 1; dot(x, y, i % 4 ? a : b); if (i % 9 === 0) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, q]) => dot(x + p, y + q, a)); } },
+    hill(f, c, edge) { top = f; for (let x = 0; x < SCENE_W; x++) for (let y = f(x); y < SCENE_H; y++) dot(x, y, y === f(x) ? edge : c); },
+    hang(f, c, edge) { for (let x = 0; x < SCENE_W; x++) for (let y = 0; y <= f(x); y++) dot(x, y, y === f(x) ? edge : c); },
+    rows(a, b, l) { for (let y = a; y < b; y++) for (let x = 0; x < SCENE_W; x++) dot(x, y, l[Math.min(l.length - 1, Math.floor((y - a) / (b - a) * l.length))]); },
+    waves(a, b) { for (let i = 0; i < 92; i++) { const y = 39 + i * 7 % 14, x = i * 47 % SCENE_W, n = 2 + i % 4; for (let k = 0; k < n; k++) dot(x + k, y, i % 3 ? b : a); } },
+    grass(c) { for (let i = 0; i < 110; i++) { const x = i * 59 % SCENE_W, y = top(x) + 2 + i * 5 % 6; dot(x, y, c); dot(x + 1, y - 1, c); } },
+    glow(x, y, c) { for (let q = -7; q < 8; q++) for (let p = -7; p < 8; p++) if (p * p + q * q < 40 && (p + q) % 2 === 0) dot(x + p, y + q, c); },
+    put(n, x, y, pal) { SPRITES[n].forEach((l, q) => [...l].forEach((c, p) => c !== '.' && dot(x + p, y + q, pal[c]))); },
+    stand(n, x, pal, deep = 0) { const l = SPRITES[n]; for (const q of [x, x + 171]) this.put(n, q, top((q + (l[0].length >> 1)) % SCENE_W) - l.length + deep, pal); }
+  };
+  SCENES[name](s);
+  // Gleiche Farben zu Streifen zusammenfassen
+  const runs = new Map(); g.forEach((l, y) => { for (let x = 0; x < SCENE_W;) { let n = 1; while (x + n < SCENE_W && l[x + n] === l[x]) n++; if (!runs.has(l[x])) runs.set(l[x], []); runs.get(l[x]).push([x, y, n]); x += n; } });
+  return sceneDone[name] = runs;
+}
+const sceneSvg = name => `<svg xmlns="http://www.w3.org/2000/svg" width="${SCENE_W * 3}" height="${SCENE_H * 3}" viewBox="0 0 ${SCENE_W} ${SCENE_H}" shape-rendering="crispEdges">${[...scene(name)].map(([c, l]) => `<path fill="${c}" d="${l.map(([x, y, n]) => `M${x} ${y}h${n}v1h-${n}z`).join('')}"/>`).join('')}</svg>`;
+const moonSvg = (a, b) => `<svg xmlns="http://www.w3.org/2000/svg" width="54" height="162" viewBox="0 0 18 54" shape-rendering="crispEdges">${SPRITES.mond.map((l, y) => [...l].map((c, x) => c === '.' ? '' : `<path fill="${c === 'a' ? a : b}" d="M${x + 4} ${y + 7}h1v1h-1z"/>`).join('')).join('')}</svg>`;
+// Himmelsfarbe über dem Bild, Lage des Wahrzeichens (es steht in der Mitte) und Farben des Mondes, falls einer scheint
+const SKIES = {filme:['#2c3558', 204, '#e9dcc0', '#f5ecd6'], serien:['#28405c', 60], wunschliste:['#211d38', 270], suche:['#43375a', 285, '#efc98f', '#f6dfae'], mehr:['#263352', 225, '#e9dcc0', '#f5ecd6']};
+// Als Bilder in die Farbwerte des Designs schreiben, erst wenn das Design wirklich gewählt ist
+function landscapes() {
+  if (design() !== '16bit' || $('#scenes')) return;
+  const url = v => `url("data:image/svg+xml,${encodeURIComponent(v)}")`, root = ':root[data-theme="16bit"]', el = document.createElement('style'); el.id = 'scenes';
+  el.textContent = Object.keys(SCENES).map(n => `${n === 'filme' ? root : `${root}:has(nav a[href="#${n}"][aria-current])`}{--sky:${SKIES[n][0]};--at:${SKIES[n][1]}px;--moon:${SKIES[n][2] ? url(moonSvg(...SKIES[n].slice(2))) : 'none'}} ${n === 'filme' ? root : `${root}:has(nav a[href="#${n}"][aria-current])`} .top{--scene:${url(sceneSvg(n))}}`).join('\n');
+  document.head.append(el);
+}
 const poster = (p, w) => p ? `https://image.tmdb.org/t/p/w${design() === '16bit' && w !== 185 ? 92 : w}${p}` : '';
 
 function fromResult(r, type) {
@@ -2169,7 +2282,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.45</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p><p>${T('Film- und Fernsehpreise:')} <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0)</p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.46</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -2317,13 +2430,13 @@ const PLAIN_STYLE = {reg:'helv', bold:'helvb', z:1, paper:1, ink:0, soft:.35, mi
 const PDF_STYLES = {
   '':{...PLAIN_STYLE, paper:'#e9edf3', ink:'#14213d', soft:'#52607a', mid:'#38455f', faint:'#52607a', line:'#c6cedb', headBg:'#14213d', headInk:'#ffffff', empty:'#ffffff', emptyInk:'#14213d', row:() => '#ffffff',
     title(d, name) { d.text(name, M, 60, 27, {bold:true, color:this.ink}); d.rect(M, 71, 46, 4, '#f2b705'); return 92; }},
-  '16bit':{...PLAIN_STYLE, reg:'jersey', bold:'jersey', z:1.3, paper:'#120e33', ink:'#fbf7e6', soft:'#c3caf6', mid:'#c3caf6', faint:'#c3caf6', line:'#5f6cd0', headBg:'#ffd23f', headInk:'#1a1240', empty:'#2b379c', emptyInk:'#fbf7e6', accent:'#ffd23f',
-    row:i => i % 2 ? '#263192' : '#2d39a3',
-    back(d) { for (let y = 0; y < H; y += 72) for (let x = 0; x < W; x += 72) for (const [a, b] of [[4, 5], [3, 6], [5, 6], [4, 7], [23, 20], [12, 27], [28, 9], [15, 13]]) d.rect(x + a * 2.25, y + b * 2.25, 2.25, 2.25, '#261f5c'); },
-    title(d, name) { d.text(name, M + 2.4, 66.4, 32, {bold:true, color:'#0a0822'}); d.text(name, M, 64, 32, {bold:true, color:'#ffd23f'}); return 86; },
+  '16bit':{...PLAIN_STYLE, reg:'jersey', bold:'jersey', z:1.3, paper:'#252b45', ink:'#f3ecdb', soft:'#c8cfe4', mid:'#c8cfe4', faint:'#c8cfe4', line:'#6675a6', headBg:'#e9c573', headInk:'#2b2740', empty:'#3f4b78', emptyInk:'#f3ecdb', accent:'#e9c573',
+    row:i => i % 2 ? '#333d66' : '#3a4570',
+    back(d) { for (let y = 0; y < H; y += 72) for (let x = 0; x < W; x += 72) for (const [a, b] of [[4, 5], [3, 6], [5, 6], [4, 7], [23, 20], [12, 27], [28, 9], [15, 13]]) d.rect(x + a * 2.25, y + b * 2.25, 2.25, 2.25, '#2c3350'); },
+    title(d, name) { d.text(name, M + 2.4, 66.4, 32, {bold:true, color:'#1a1f35'}); d.text(name, M, 64, 32, {bold:true, color:'#e9c573'}); return 86; },
     // Heller Rahmen um die Tabelle
-    side(d, y, h) { d.rect(M - 3, y, 3, h, '#f0ebd2'); d.rect(W - M, y, 3, h, '#f0ebd2'); }, top(d, y) { d.rect(M, y - 3, W - 2 * M, 3, '#f0ebd2'); }, end(d, y) { d.rect(M, y, W - 2 * M, 3, '#f0ebd2'); },
-    frame(d, x, y, w, h) { d.rect(x - 1, y + 2, w + 5, h + 3, '#0a0822'); d.rect(x - 2, y - 2, w + 4, h + 4, '#f0ebd2'); }},
+    side(d, y, h) { d.rect(M - 3, y, 3, h, '#d6c8a6'); d.rect(W - M, y, 3, h, '#d6c8a6'); }, top(d, y) { d.rect(M, y - 3, W - 2 * M, 3, '#d6c8a6'); }, end(d, y) { d.rect(M, y, W - 2 * M, 3, '#d6c8a6'); },
+    frame(d, x, y, w, h) { d.rect(x - 1, y + 2, w + 5, h + 3, '#1a1f35'); d.rect(x - 2, y - 2, w + 4, h + 4, '#d6c8a6'); }},
   brutal:{...PLAIN_STYLE, paper:'#b9b8b3', ink:'#000000', soft:'#393835', mid:'#1c1b1a', faint:'#393835', line:'#000000', weight:1.4, headBg:'#000000', headInk:'#ffffff', empty:'#d3d2ce', emptyInk:'#000000', mark:'#ff5c1a',
     back(d) { for (let y = 58; y < H; y += 145) for (const x of [15, W - 15]) { d.circle(x, y, 3.2, '#4a4843'); d.circle(x - .8, y - .8, 1, '#8b8983'); } },
     title(d, name) { d.text(name, M - 1, 82, 58, {font:'anton', color:'#000000'}); d.rect(M, 96, W - 2 * M, 6, '#000000'); return 118; },
@@ -3534,6 +3647,7 @@ const actions = {
   bclose: closeBulk, bapply: applyBulk, undo: undoBulk,
   design(b) {
     const v = b.dataset.v; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+    landscapes();
     try { localStorage.setItem('design', v); } catch { toast(T('Das Design ließ sich nicht dauerhaft speichern.')); }
     const at = b.getBoundingClientRect().top; renderMore();
     const n = $(`[data-act=design][data-v="${v}"]`); scrollBy(0, n.getBoundingClientRect().top - at); n.focus({preventScroll:true});
@@ -3765,6 +3879,7 @@ document.addEventListener('keydown', e => {
 });
 // Poster, die nicht laden, geben den Titel darunter frei
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+landscapes();
 addEventListener('hashchange', route);
 
 (async () => {
