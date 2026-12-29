@@ -356,6 +356,13 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Öffne links die Projekteinstellungen (Zahnrad) und setze den Haken bei „Manifestdatei „appsscript.json“ im Editor anzeigen“.': 'Open the project settings (gear) on the left and tick “Show "appsscript.json" manifest file in editor”.',
+  'Kopiere die Berechtigungen. Gehe zurück zum Editor, öffne dort „appsscript.json“, ersetze den Text und speichere.': 'Copy the permissions. Go back to the editor, open “appsscript.json”, replace the text and save.',
+  'Berechtigungen kopieren': 'Copy permissions',
+  'Berechtigungen': 'Permissions',
+  'Öffne wieder die Datei mit dem Skript („Code.gs“), wähle oben die Funktion „einrichten“ und klicke auf „Ausführen“.': 'Open the script file (“Code.gs”) again, choose the function “einrichten” at the top and click “Run”.',
+  'Bestätige den Zugriff. Bei Google Drive sollte Google nur Dateien nennen, die du mit dieser App verwendest. Falls eine Warnung vor einer nicht überprüften App erscheint: Das ist dein eigenes Skript. Öffne „Erweitert“ und fahre fort.': 'Confirm access. For Google Drive, Google should only mention files you use with this app. If a warning about an unverified app appears: this is your own script. Open “Advanced” and continue.',
+  'Kopieren hat nicht geklappt. Der Text ist jetzt markiert, kopiere ihn selbst.': 'Copying did not work. The text is now selected, copy it yourself.',
   'Täglich': 'Daily',
   'Wöchentlich': 'Weekly',
   'Monatlich': 'Monthly',
@@ -378,8 +385,6 @@ const WORDS = {en:{
   'Skript kopieren': 'Copy script',
   'Öffne {0}, melde dich mit deinem Google-Konto an und lege ein neues Projekt an.': 'Open {0}, sign in with your Google account and create a new project.',
   'Ersetze den vorhandenen Text durch das Skript und speichere.': 'Replace the existing text with the script and save.',
-  'Wähle oben die Funktion „einrichten“ und klicke auf „Ausführen“.': 'Choose the function “einrichten” at the top and click “Run”.',
-  'Bestätige den Zugriff. Google warnt vor einer nicht überprüften App, weil es dein eigenes Skript ist. Öffne „Erweitert“ und fahre fort.': 'Confirm access. Google warns about an unverified app because it is your own script. Open “Advanced” and continue.',
   'Danach liegt das erste Backup im Ordner „Filmregal-Backups“.': 'The first backup is then in the folder “Filmregal-Backups”.',
   'Skript': 'Script',
   'Ein kleines Skript in deinem Google-Konto holt das Backup ab und legt es in Google Drive ab. Die App muss dafür nicht laufen.': 'A small script in your Google account fetches the backup and saves it to Google Drive. The app does not need to be running.',
@@ -389,7 +394,6 @@ const WORDS = {en:{
   'Die letzten 12 Backups bleiben liegen.': 'The last 12 backups are kept.',
   'Dein bisheriges Skript wird damit ungültig. Ersetze seinen Text durch den neuen und führe „einrichten“ erneut aus.': 'Your previous script will stop working. Replace its text with the new one and run “einrichten” again.',
   'Skript erstellen': 'Create script',
-  'Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn selbst.': 'Copying did not work. Select the text below and copy it yourself.',
   'Boxset: Wähle die enthaltenen Titel aus.': 'Box set: choose the titles it contains.',
   'Aus: {0}': 'From: {0}',
   'Boxset mit {0} Titeln': 'Box set with {0} titles',
@@ -1749,6 +1753,7 @@ const EVERY = [[1, T('Täglich')], [7, T('Wöchentlich')], [30, T('Monatlich')]]
 let auto = null, autoSet = null;
 const driveScript = (k, days) => `// Filmregal: automatisches Backup nach Google Drive
 // Dieses Skript enthält deinen persönlichen Schlüssel. Gib es nicht weiter.
+// Zusammen mit der Datei „appsscript.json“ sieht es in Google Drive nur, was es selbst angelegt hat.
 const ADRESSE = '${CLOUD.url}/rest/v1/rpc/';
 const ZUGANG = '${CLOUD.key}';
 const SCHLUESSEL = '${k}';
@@ -1768,8 +1773,8 @@ function sichern() {
   const backup = frage('filmregal_backup', {p_key: SCHLUESSEL});
   if (!backup || backup.app !== 'filmregal' || !Array.isArray(backup.items) || !backup.items.length) throw new Error('Das Backup ist leer oder unvollständig. Es wurde nichts gespeichert.');
   const text = JSON.stringify(backup), tag = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), name = 'filmregal-backup-' + tag + '.json';
-  const ordner = holeOrdner(), gleiche = ordner.getFilesByName(name);
-  if (gleiche.hasNext()) gleiche.next().setContent(text); else ordner.createFile(name, text, 'application/json');
+  const ordner = holeOrdner(), datei = Utilities.newBlob(text, 'application/json', name), gleiche = suche("name = '" + name + "' and '" + ordner + "' in parents");
+  if (gleiche.length) Drive.Files.update({}, gleiche[0].id, datei); else Drive.Files.create({name: name, mimeType: 'application/json', parents: [ordner]}, datei, {fields: 'id'});
   aufraeumen(ordner, backup.items.length);
   frage('filmregal_backup_done', {p_key: SCHLUESSEL, p_items: backup.items.length});
   console.log(backup.items.length + ' Titel gesichert: ' + ORDNER + '/' + name);
@@ -1782,12 +1787,19 @@ function frage(funktion, daten) {
   return text ? JSON.parse(text) : null;
 }
 
+// Findet nur Dateien, die dieses Skript selbst angelegt hat
+function suche(bedingung) {
+  const alle = []; let seite = null;
+  do {
+    const r = Drive.Files.list({q: bedingung + ' and trashed = false', fields: 'nextPageToken, files(id, name)', pageSize: 100, pageToken: seite});
+    alle.push(...(r.files || [])); seite = r.nextPageToken;
+  } while (seite);
+  return alle;
+}
+
 function holeOrdner() {
-  const merker = PropertiesService.getScriptProperties(), id = merker.getProperty('ordner');
-  if (id) try { const o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) {}
-  const neu = DriveApp.createFolder(ORDNER);
-  merker.setProperty('ordner', neu.getId());
-  return neu;
+  const art = 'application/vnd.google-apps.folder', da = suche("mimeType = '" + art + "' and name = '" + ORDNER + "'");
+  return da.length ? da[0].id : Drive.Files.create({name: ORDNER, mimeType: art}).id;
 }
 
 // Alte Backups nur wegräumen, wenn die Sammlung nicht plötzlich stark geschrumpft ist
@@ -1795,11 +1807,14 @@ function aufraeumen(ordner, anzahl) {
   const merker = PropertiesService.getScriptProperties(), vorher = Number(merker.getProperty('anzahl') || 0);
   if (anzahl < vorher * 0.8) { console.warn('Deutlich weniger Titel als beim letzten Mal (' + vorher + '). Alte Backups bleiben liegen.'); return; }
   merker.setProperty('anzahl', String(anzahl));
-  const alle = [], liste = ordner.getFiles();
-  while (liste.hasNext()) { const f = liste.next(); if (/^filmregal-backup-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(f.getName())) alle.push(f); }
-  alle.sort((a, b) => a.getName() < b.getName() ? 1 : -1).slice(BEHALTEN).forEach(f => f.setTrashed(true));
+  suche("'" + ordner + "' in parents").filter(f => /^filmregal-backup-\\d{4}-\\d{2}-\\d{2}\\.json$/.test(f.name))
+    .sort((a, b) => a.name < b.name ? 1 : -1).slice(BEHALTEN).forEach(f => Drive.Files.update({trashed: true}, f.id));
 }
 `;
+// Berechtigungsdatei des Skripts: nur eigene Dateien in Drive, Abruf bei der Datenbank, Zeitplan
+const driveManifest = () => JSON.stringify({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin', runtimeVersion:'V8', exceptionLogging:'STACKDRIVER',
+  dependencies:{enabledAdvancedServices:[{userSymbol:'Drive', serviceId:'drive', version:'v3'}]},
+  oauthScopes:['drive.file', 'script.external_request', 'script.scriptapp'].map(x => 'https://www.googleapis.com/auth/' + x)}, null, 2);
 async function loadAuto() {
   if (!Sync.on || !Sync.session || !Sync.info.owner) return;
   try { auto = {state:await Sync.rpc('backup_state', {p_collection:Sync.info.col})}; }
@@ -1818,13 +1833,16 @@ function renderAuto() {
   const h = a.off ? `<h2 tabindex="-1">${T('Automatisches Backup abschalten?')}</h2><div class="srows"><p>${T('Das Skript bekommt dann keine Daten mehr. Vorhandene Backups in Google Drive bleiben liegen. Lösche danach auch das Skript unter script.google.com, sonst schickt dir Google Fehlermeldungen.')}</p>${a.err ? `<p class="err" role="alert">${esc(a.err)}</p>` : ''}</div><div class="row"><button class="btn main" data-act="autooffyes">${T('Abschalten')}</button><button class="btn" data-act="bclose">${T('Abbrechen')}</button></div>`
   : `<h2 tabindex="-1">${T('Backup in Google Drive')}</h2><div class="srows">${a.code ? `
     <p>${T('Am einfachsten geht das am Computer.')}</p><ol class="steps">
-    <li>${T('Kopiere das Skript. Es enthält deinen persönlichen Schlüssel, gib es nicht weiter.')}<div class="row"><button class="btn main" data-act="autocopy">${a.copied ? T('Kopiert') : T('Skript kopieren')}</button></div></li>
+    <li>${T('Kopiere das Skript. Es enthält deinen persönlichen Schlüssel, gib es nicht weiter.')}<div class="row"><button class="btn main" data-act="autocopy" data-v="code">${T('Skript kopieren')}</button></div></li>
     <li>${T('Öffne {0}, melde dich mit deinem Google-Konto an und lege ein neues Projekt an.', '<a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com</a>')}</li>
     <li>${T('Ersetze den vorhandenen Text durch das Skript und speichere.')}</li>
-    <li>${T('Wähle oben die Funktion „einrichten“ und klicke auf „Ausführen“.')}</li>
-    <li>${T('Bestätige den Zugriff. Google warnt vor einer nicht überprüften App, weil es dein eigenes Skript ist. Öffne „Erweitert“ und fahre fort.')}</li></ol>
+    <li>${T('Öffne links die Projekteinstellungen (Zahnrad) und setze den Haken bei „Manifestdatei „appsscript.json“ im Editor anzeigen“.')}</li>
+    <li>${T('Kopiere die Berechtigungen. Gehe zurück zum Editor, öffne dort „appsscript.json“, ersetze den Text und speichere.')}<div class="row"><button class="btn main" data-act="autocopy" data-v="rights">${T('Berechtigungen kopieren')}</button></div></li>
+    <li>${T('Öffne wieder die Datei mit dem Skript („Code.gs“), wähle oben die Funktion „einrichten“ und klicke auf „Ausführen“.')}</li>
+    <li>${T('Bestätige den Zugriff. Bei Google Drive sollte Google nur Dateien nennen, die du mit dieser App verwendest. Falls eine Warnung vor einer nicht überprüften App erscheint: Das ist dein eigenes Skript. Öffne „Erweitert“ und fahre fort.')}</li></ol>
     <p>${T('Danach liegt das erste Backup im Ordner „Filmregal-Backups“.')}</p>
-    <textarea id="autocode" readonly aria-label="${T('Skript')}" spellcheck="false">${esc(a.code)}</textarea>`
+    <label for="autocode">${T('Skript')}</label><textarea id="autocode" readonly spellcheck="false">${esc(a.code)}</textarea>
+    <label for="autorights">${T('Berechtigungen')}</label><textarea id="autorights" readonly spellcheck="false">${esc(driveManifest())}</textarea>`
   : `<p>${T('Ein kleines Skript in deinem Google-Konto holt das Backup ab und legt es in Google Drive ab. Die App muss dafür nicht laufen.')}</p>
     ${auto?.missing || a.missing ? `<p><strong>${T('Führe zuerst einmal „backup.sql“ im SQL Editor von Supabase aus.')}</strong></p>` : ''}
     <h3>${T('Wie oft?')}</h3><div class="chips" role="group" aria-label="${T('Wie oft?')}">${EVERY.map(([d, l]) => `<button class="chip" data-act="autodays" data-v="${d}" aria-pressed="${a.days === d}">${l}</button>`).join('')}</div>
@@ -1851,7 +1869,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.36</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.37</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -3086,7 +3104,11 @@ const actions = {
     catch (e) { if (e.code === 'PGRST202') a.missing = true; else a.err = e.message; }
     a.busy = false; if (autoSet === a && !$('#bulk').hidden) renderAuto();
   },
-  async autocopy(b) { const t = $('#autocode'); try { await navigator.clipboard.writeText(autoSet.code); autoSet.copied = true; b.textContent = T('Kopiert'); } catch { t.focus(); t.select(); autoSet.err = T('Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn selbst.'); renderAuto(); $('#autocode').select(); } },
+  async autocopy(b) {
+    const v = b.dataset.v, t = $(v === 'code' ? '#autocode' : '#autorights');
+    try { await navigator.clipboard.writeText(t.value); document.querySelectorAll('[data-act=autocopy]').forEach(x => x.textContent = x === b ? T('Kopiert') : x.dataset.v === 'code' ? T('Skript kopieren') : T('Berechtigungen kopieren')); }
+    catch { t.focus(); t.select(); toast(T('Kopieren hat nicht geklappt. Der Text ist jetzt markiert, kopiere ihn selbst.')); }
+  },
   paste() { readImport($('#paste').value); }, imerge() { finishImport(false); }, ireplace() { finishImport(true); }, icancel() { pendingImport = null; renderMore(); }
 };
 function refocus(b) {
