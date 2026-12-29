@@ -158,6 +158,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .autos textarea{min-height:120px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto} .autos .steps .row{margin:8px 0 6px} .autos .srows{padding:3px} .autos .srows p{margin:0 0 12px} .autos .chips{padding:0;margin:6px 0 12px}
 :root[data-theme="brutal"] .top h1.long{font-size:clamp(38px,15.4vw,110px)}
 .recbtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin:2px 0 12px} .recbtn svg{width:22px;height:22px}
+.rate>span{margin-left:10px;white-space:nowrap} .rate strong{color:var(--ink)}
 .why{display:block;font-size:14px;margin-top:4px;line-height:1.35} .results .gone{display:flex;align-items:center;justify-content:space-between;gap:12px} #recs .results .ico{width:46px;padding:0} #recs .results .ico svg{width:20px;height:20px} #recs>.row{margin:18px 0;flex-wrap:wrap} .reihe{margin:26px 0 0} .reihe h2{margin:0} .reihe>.muted{margin:4px 0 0} .reihe .results{margin:4px 0 12px}
 .season{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .season:last-child{border:0}
@@ -1729,7 +1730,7 @@ function stackPick(e) {
    Filmreihen: Was fehlt in Reihen, von denen schon ein Teil in der Sammlung steht?
    Für dich: TMDB nennt zu jedem Titel ähnliche. Titel mit hoher eigener Bewertung zählen viel, unbewertete wenig, schlecht bewertete ziehen ab. */
 const REC_ICON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 21h4M12 3a6.3 6.3 0 0 0-3.800 11.300c.6.5.8 1.100.8 1.800v1.400h6v-1.400c0-.7.2-1.300.8-1.800A6.300 6.300 0 0 0 12 3z"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 0h4v1h-4zM3 1h6v1h-6zM2 2h8v3h-8zM3 5h6v1h-6zM4 6h4v2h-4zM4 9h4v1h-4zM5 11h2v1h-2z"/></svg>';
-const rec = {tab:'movie', turn:0, run:0, lists:{}, cache:null, hide:new Set(), gone:new Set(), open:new Set()};
+const rec = {tab:'movie', turn:0, run:0, lists:{}, cache:null, hide:new Set(), gone:new Set(), open:new Set(), tmdb:new Map(), wait:[], busy:0, bad:0, eye:null};
 const RECS_MAX = 20;
 // 5 Sterne = 1, 4 = 0,55, 3 = 0,1, 2 = −0,35, 1 = −0,8, ohne Bewertung = 0,25
 const recWeight = it => it.rating ? (it.rating - 2.78) * .45 : .25;
@@ -1751,6 +1752,30 @@ async function recPool(list, run, fn) {
   if (bad >= 5 || bad && bad === list.length) throw err;
 }
 const recSlim = r => ({id:r.id, title:r.title || r.name || '', release_date:r.release_date || r.first_air_date || '', poster_path:r.poster_path || '', overview:(r.overview || '').slice(0, 400), g:r.genre_ids || [], v:r.vote_average || 0, n:r.vote_count || 0});
+// Bewertungen aus dem Netz nur für Titel, die beim Scrollen ins Bild kommen. Bis sie da sind oder wenn es keine gibt, steht dort TMDB.
+const recExt = it => it.ext || rec.cache?.[`${LANG}:e/${key(it)}`]?.v || null;
+function recScore(it) {
+  const x = recExt(it), l = x ? EXT.filter(([k]) => x[k] !== null) : [], t = rec.tmdb.get(key(it));
+  return l.length ? l.map(([k, n, , f]) => `<span title="${n}"><span aria-hidden="true">${EXT_SHORT[k]}</span><span class="sr">${n}</span> <strong>${f(x[k])}</strong></span>`).join('') : t?.[1] >= 10 ? `<span>TMDB <strong>${EXT[0][3](t[0])}</strong></span>` : '';
+}
+function recWatch() {
+  rec.eye?.disconnect(); rec.wait = [];
+  if (!omdb.key || !('IntersectionObserver' in window)) return;
+  rec.eye = new IntersectionObserver(l => { l.filter(e => e.isIntersecting).forEach(e => { rec.eye.unobserve(e.target); rec.wait.push(e.target.dataset.k); }); recRate(); }, {rootMargin:'200px'});
+  $$('#recs .rate').forEach(el => { const it = items.get(el.dataset.k) || recFind(el.dataset.k); if (it && !recExt(it)) rec.eye.observe(el); });
+}
+async function recRate() {
+  while (rec.busy < 3 && rec.wait.length && rec.bad < 4 && omdb.key && Date.now() >= omdb.pause) {
+    const k = rec.wait.shift(), it = items.get(k) || recFind(k); if (!it || recExt(it)) continue;
+    rec.busy++;
+    recFetch('e/' + k, 30, () => fetchExt(it)).then(x => {
+      // Wird der Titel übernommen, bringt er die Werte gleich mit
+      if (!items.has(k)) it.ext = x;
+      $$(`#recs .rate[data-k="${k}"]`).forEach(el => el.innerHTML = recScore(it));
+      clearTimeout(rec.save); rec.save = setTimeout(() => persist(() => Storage.set('recCache', rec.cache)), 1500);
+    }, e => { rec.bad++; if (e.limit) { omdb.pause = Date.now() + 6 * 36e5; saveOmdb(); } if (e.limit || e.key) rec.wait = []; }).finally(() => { rec.busy--; recRate(); });
+  }
+}
 async function recTitles(type, run) {
   const lang = EN ? 'en-US' : 'de-DE', all = [...items.values()], known = all.filter(i => i.type === type && (i.own || i.rating) && !(i.wish && !i.rating));
   const rated = known.filter(i => i.rating), day = today();
@@ -1769,7 +1794,7 @@ async function recTitles(type, run) {
   near.forEach((l, i) => l.forEach((r, at) => {
     const k = `${type}/${r.id}`, mine = items.get(k);
     if (mine && (inShelf(mine) || mine.seen || mine.rating) || rec.hide.has(k) || !r.poster_path || !r.release_date || r.release_date > day || r.n < 40) return;
-    const c = cand.get(k) || {r, s:0, by:[]}, p = recWeight(i) * (1 - at / 30); c.s += p; if (p > 0) c.by.push({k:key(i), p}); cand.set(k, c);
+    rec.tmdb.set(k, [r.v, r.n]); const c = cand.get(k) || {r, s:0, by:[]}, p = recWeight(i) * (1 - at / 30); c.s += p; if (p > 0) c.by.push({k:key(i), p}); cand.set(k, c);
   }));
   const list = [...cand.values()].map(c => {
     const good = (c.r.v * c.r.n + 6.3 * 200) / (c.r.n + 200), g = c.r.g.length ? c.r.g.reduce((a, x) => a + like(names[x]), 0) / c.r.g.length : 0;
@@ -1792,7 +1817,7 @@ async function recSeries(run) {
     if (avg && avg <= 2) { low++; return; }
     const first = l.find(i => i.own), id = await recFetch('c/' + first.id, 30, async () => (await api('/movie/' + first.id, {language:EN ? 'en-US' : 'de-DE'})).belongs_to_collection?.id || 0); if (!id) return;
     const c = await recFetch('p/' + id, 14, async () => { const d = await api('/collection/' + id, {language:EN ? 'en-US' : 'de-DE'}); return {name:d.name || name, parts:(d.parts || []).map(recSlim)}; });
-    const parts = c.parts.filter(r => r.release_date && r.release_date <= today()).sort((a, b) => a.release_date.localeCompare(b.release_date)).map(r => items.get('movie/' + r.id) || fromResult(r, 'movie'));
+    const parts = c.parts.filter(r => r.release_date && r.release_date <= today()).sort((a, b) => a.release_date.localeCompare(b.release_date)).map(r => { rec.tmdb.set('movie/' + r.id, [r.v, r.n]); return items.get('movie/' + r.id) || fromResult(r, 'movie'); });
     const has = parts.filter(i => i.own).length, wish = parts.filter(i => i.wish).length, miss = parts.filter(i => !i.own && !i.wish && !rec.hide.has(key(i)) && !(i.rating && i.rating <= 2));
     if (!parts.some(i => !i.own)) full++;
     if (miss.length && has) out.push({id, name:c.name, all:parts.length, has, wish, miss, avg, s:(avg ? recWeight({rating:avg}) : .25) + .6 * has / parts.length});
@@ -1800,7 +1825,7 @@ async function recSeries(run) {
   return run === rec.run ? {list:out.sort((a, b) => b.s - a.s || a.name.localeCompare(b.name)), low, full, show:RECS_MAX} : null;
 }
 async function runRecs() {
-  const run = ++rec.run, tab = rec.tab; rec.error = ''; rec.note = T('Empfehlungen werden zusammengestellt …'); drawRecs();
+  const run = ++rec.run, tab = rec.tab; rec.error = ''; rec.bad = 0; rec.note = T('Empfehlungen werden zusammengestellt …'); drawRecs();
   try {
     await recLoad(); const r = tab === 'series' ? await recSeries(run) : await recTitles(tab, run);
     persist(() => Storage.set('recCache', rec.cache)); if (run !== rec.run || !r) return;
@@ -1812,7 +1837,7 @@ const recFind = k => { for (const r of Object.values(rec.lists)) for (const x of
 function recRow(r, why) {
   const k = key(r), it = items.get(k) || r;
   if (rec.gone.has(k)) return `<li class="gone"><span>${T('„{0}“ wird nicht mehr empfohlen.', esc(nameOf(it)))}</span><button class="btn" data-act="recback" data-k="${k}">${T('Rückgängig')}</button></li>`;
-  return `<li><a class="thumb" href="#t/${k}" tabindex="-1" aria-hidden="true">${it.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="" loading="lazy">` : ''}</a><div><a class="t" href="#t/${k}">${esc(nameOf(it))}</a><span class="sub">${esc(year(it))}</span>${why ? `<span class="why">${why}</span>` : ''}
+  return `<li><a class="thumb" href="#t/${k}" tabindex="-1" aria-hidden="true">${it.poster ? `<img src="${esc(poster(it.poster, 154))}" alt="" loading="lazy">` : ''}</a><div><a class="t" href="#t/${k}">${esc(nameOf(it))}</a><span class="sub">${esc(year(it))}<span class="rate" data-k="${k}">${recScore(it)}</span></span>${why ? `<span class="why">${why}</span>` : ''}
     <div class="row">${[['own', T('Sammlung')], ['wish', T('Wunschliste')]].map(([f, l]) => `<button class="btn${it[f] ? ' on' : ''}" aria-pressed="${it[f]}" data-act="quick" data-k="${k}" data-v="${f}">${l}</button>`).join('')}<button class="btn ico" data-act="rechide" data-k="${k}" title="${T('Nicht mehr empfehlen')}" aria-label="${esc(nameOf(it))}: ${T('Nicht mehr empfehlen')}">${ICON_X}</button></div></div></li>`;
 }
 function recWhy(c) {
@@ -1828,7 +1853,8 @@ function renderRecs() {
   if (rec.lists[rec.tab]) { rec.run++; rec.note = ''; drawRecs(); } else runRecs();
 }
 function drawRecNote() { const el = $('#recnote'); if (el) { el.textContent = rec.note; el.hidden = !rec.note; } }
-function drawRecs() {
+function drawRecs() { paintRecs(); recWatch(); }
+function paintRecs() {
   const el = $('#recs'); if (!el) return; drawRecNote();
   const r = rec.lists[rec.tab], hidden = rec.hide.size ? `<button class="btn" data-act="recall">${T('Ausgeblendete zurückholen ({0})', rec.hide.size)}</button>` : '';
   if (rec.error) return void (el.innerHTML = `<p class="err" role="alert">${esc(rec.error)}</p><button class="btn" data-act="recretry">${T('Erneut versuchen')}</button>`);
@@ -2014,7 +2040,7 @@ function renderMore() {
   ${loose().length ? `<section style="max-width:none"><h2>${T('Weitere Titel')}</h2><p>${T('Diese Titel hast du bearbeitet, sie sind aber weder in der Sammlung noch auf der Wunschliste.')}</p><ul class="grid">${loose().map(tile).join('')}</ul></section>` : ''}
   ${token ? `<section>${omdbHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.38</p></section></div>`;
+  <section><h2>${T('Datenquelle')}</h2><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>${T('Filmdaten und Bilder:')} <a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p>${omdb.key || [...items.values()].some(i => i.ext) ? `<p>${T('Bewertungen:')} <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>${T(', Lizenz')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>` : ''}<p class="muted">Filmregal, Version 1.39</p></section></div>`;
   loadAuto();
 }
 function importHtml() {
@@ -2293,13 +2319,15 @@ async function askOmdb(id, k = omdb.key) {
   if (/not found|incorrect/i.test(m)) return {};
   throw new Error(`${T('OMDb meldet einen Fehler{0}.', m ? `: ${m}` : '')}`);
 }
-async function loadExt(it) {
+async function fetchExt(it) {
   let id = it.ext?.id || '';
   if (!id) try { id = (await api(`/${it.type}/${it.id}/external_ids`)).imdb_id || ''; } catch (e) { if (!e.gone) throw e; }
   const d = /^tt\d+$/.test(id) ? await askOmdb(id) : {}, num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
-  const now = items.get(key(it)); if (!now) return null;
-  now.ext = cleanExt({id, imdb:num(d.imdbRating), votes:num(d.imdbVotes), rt:num(d.Ratings?.find(x => x.Source === 'Rotten Tomatoes')?.Value), mc:num(d.Metascore), at:Date.now()});
-  return now;
+  return cleanExt({id, imdb:num(d.imdbRating), votes:num(d.imdbVotes), rt:num(d.Ratings?.find(x => x.Source === 'Rotten Tomatoes')?.Value), mc:num(d.Metascore), at:Date.now()});
+}
+async function loadExt(it) {
+  const x = await fetchExt(it), now = items.get(key(it)); if (!now) return null;
+  now.ext = x; return now;
 }
 function extSoon() { if (omdb.key) { clearTimeout(extTimer); extTimer = setTimeout(fillExt, 1200); } }
 async function fillExt() {
