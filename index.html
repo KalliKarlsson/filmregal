@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org data:; font-src data:; connect-src https://api.themoviedb.org https://www.omdbapi.com https://image.tmdb.org https://*.supabase.co https://query-next.wikidata.org https://query.wikidata.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org data:; font-src data:; connect-src https://api.themoviedb.org https://www.omdbapi.com https://image.tmdb.org https://*.supabase.co https://query-next.wikidata.org https://query.wikidata.org https://*.ts.net https://*.ts.net:*; base-uri 'none'; form-action 'none'">
 <title>Filmregal</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M7 6h5v20H7z' fill='%23f2b705'/%3E%3Cpath d='M14 6h5v20h-5z' fill='%23fff'/%3E%3Cpath d='M21 6h4v20h-4z' fill='%234a90e2'/%3E%3C/svg%3E">
 <script>
@@ -171,6 +171,8 @@ dt{color:var(--soft)} dd{margin:0}
 .settings section{padding:20px 0;border-top:1px solid var(--line);max-width:62ch}
 .settings section>h2{margin-bottom:8px}
 .up{margin:-4px 0 6px} .up a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-right:12px;font-weight:600;text-decoration:none} .up svg{width:22px;height:22px;margin-left:-6px} .settings>section:first-child{border-top:0}
+.jfgroup{border-top:1px solid var(--line)} .jfgroup summary{display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;list-style:none} .jfgroup summary::-webkit-details-marker{display:none} .jfgroup summary::before{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 2px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)} .jfgroup[open] summary::before{transform:rotate(45deg)} .jfgroup summary .count{margin-left:auto}
+.jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px}
 .menu{list-style:none;margin:0;padding:0} .menu li+li{border-top:1px solid var(--line)} .menu a{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;text-decoration:none}
 .micon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--surface)} .micon svg{width:24px;height:24px} .mtext{flex:1;min-width:0} .mtext strong{display:block;font-size:18px;line-height:1.3} .mtext span{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .mgo{flex:none;color:var(--soft);transform:scaleX(-1)} .mgo svg{width:20px;height:20px;vertical-align:middle}
 .ihead{display:flex;align-items:center;margin:-8px 0 0} .ihead h2{margin:0}
@@ -384,6 +386,54 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Der Server antwortet nicht. Ist Tailscale auf diesem Gerät eingeschaltet und Jellyfin gestartet?': 'The server is not responding. Is Tailscale switched on on this device and Jellyfin running?',
+  'Die Anmeldung bei Jellyfin ist abgelaufen. Trenne die Verbindung und melde dich neu an.': 'Your Jellyfin session has expired. Disconnect and sign in again.',
+  'Jellyfin meldet einen Fehler ({0}).': 'Jellyfin reports an error ({0}).',
+  'Bibliotheken werden gelesen …': 'Reading libraries …',
+  '{0} von {1} Titeln zugeordnet …': '{0} of {1} titles matched …',
+  '{0} von {1} Staffeln vollständig': '{0} of {1} seasons complete',
+  'steht auf deiner Wunschliste': 'is on your wishlist',
+  '{0} Änderungen übernehmen': 'Apply {0} change|Apply {0} changes',
+  'Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Auf dem Server ändert die App nichts.': 'Filmregal reads from your server which titles it holds and what you have watched. The app changes nothing on the server.',
+  'Adresse des Servers': 'Server address',
+  'Benutzername bei Jellyfin': 'Jellyfin username',
+  'Das Passwort wird nicht gespeichert. Adresse und Anmeldung bleiben in diesem Browser.': 'Your password is not stored. Address and session stay in this browser.',
+  'Vergleich': 'Comparison',
+  'Bibliotheken': 'Libraries',
+  'Welche Bibliotheken gehören zu deiner Sammlung? Nur diese werden verglichen, alle anderen bleiben außen vor.': 'Which libraries belong to your collection? Only these are compared, all others are left out.',
+  'Keine Bibliotheken gefunden.': 'No libraries found.',
+  'Vergleichen': 'Compare',
+  'Neu vergleichen': 'Compare again',
+  'Verglichen wird: {0}': 'Comparing: {0}',
+  'Zuletzt verglichen: {0}': 'Last compared: {0}',
+  'Bibliotheken wählen': 'Choose libraries',
+  'Vorschläge': 'Suggestions',
+  'Übernommen wird nur, was angehakt ist.': 'Only checked titles are changed.',
+  'Liegt vollständig auf dem Server und wird als digitalisiert markiert.': 'Fully on the server, will be marked as digitised.',
+  'Ist in Jellyfin als gesehen markiert.': 'Marked as watched in Jellyfin.',
+  'Alles auf dem gleichen Stand, es gibt nichts zu übernehmen.': 'Everything is up to date, nothing to apply.',
+  'Unterschiede': 'Differences',
+  'Noch nicht auf dem Server': 'Not on the server yet',
+  'In deiner Sammlung, aber noch nicht digitalisiert.': 'In your collection, but not digitised yet.',
+  'Serien nur teilweise': 'Series only in part',
+  'Es fehlen Folgen, oder Jellyfin zählt die Staffeln anders als TMDB.': 'Episodes are missing, or Jellyfin numbers the seasons differently from TMDB.',
+  'Digitalisiert, aber nicht gefunden': 'Digitised, but not found',
+  'In Filmregal als digitalisiert markiert, in den gewählten Bibliotheken aber nicht vorhanden.': 'Marked as digitised in Filmregal, but not present in the chosen libraries.',
+  'Nicht in deiner Sammlung': 'Not in your collection',
+  'Liegt auf dem Server, fehlt aber in deiner Sammlung.': 'On the server, but missing from your collection.',
+  'Nicht zugeordnet': 'Not matched',
+  'Für diese Titel kennt Jellyfin keine Nummer, die TMDB übersetzen kann.': 'Jellyfin has no ID for these titles that TMDB can translate.',
+  'Verbindung': 'Connection',
+  'Verbindung trennen': 'Disconnect',
+  'Verbindung getrennt.': 'Disconnected.',
+  'Vergleiche deine Sammlung mit deinem eigenen Jellyfin-Server.': 'Compare your collection with your own Jellyfin server.',
+  'Zum Vergleich': 'Go to comparison',
+  'Jellyfin einrichten': 'Set up Jellyfin',
+  'In Jellyfin öffnen': 'Open in Jellyfin',
+  'Trage die Adresse mit https:// ein. Sie muss auf .ts.net enden, also von Tailscale stammen.': 'Enter the address with https://. It must end in .ts.net, i.e. come from Tailscale.',
+  'Trage deinen Benutzernamen ein.': 'Enter your username.',
+  'Benutzername oder Passwort stimmt nicht.': 'Wrong username or password.',
+  'Jellyfin verbunden.': 'Jellyfin connected.',
   'Export': 'Export',
   'Teilweise': 'Partly',
   'Konten': 'Accounts',
@@ -2306,9 +2356,9 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.51';
+const VERSION = '1.52';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
-const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup'};
+const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), lose:T('Weitere Titel')};
 const pageHead = title => `<div class="top"><h1${title.length > 11 ? ' class="long"' : ''}>${title}</h1></div>${PARENT[view] ? `<p class="up"><a href="#${PARENT[view]}">${BACK}${PAGE[PARENT[view]]}</a></p>` : ''}`;
 const menuIcon = (d, rows) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="${rows.map((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
@@ -2339,7 +2389,8 @@ function renderMore() {
     mehr:() => `<section><ul class="menu">${menuHtml()}</ul></section>`,
     konten:() => `${Sync.on ? `<section id="sync">${syncHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
-  ${token ? `<section>${omdbHtml()}</section>` : ''}`,
+  ${token ? `<section>${omdbHtml()}</section>
+  <section><h2>Jellyfin</h2><p>${jf.token ? T('Verbunden.') : T('Vergleiche deine Sammlung mit deinem eigenen Jellyfin-Server.')}</p><div class="row"><a href="#jellyfin"><button class="btn${jf.token ? '' : ' main'}" tabindex="-1">${jf.token ? T('Zum Vergleich') : T('Jellyfin einrichten')}</button></a></div></section>` : ''}`,
     einstellungen:() => `<section><h2>Sprache / Language</h2><div class="designs" role="group" aria-label="Sprache / Language">${[['de', 'Deutsch'], ['en', 'English']].map(([k, l]) => `<button class="btn${LANG === k ? ' main' : ''}" data-act="language" data-v="${k}" lang="${k}" aria-pressed="${LANG === k}">${l}</button>`).join('')}</div></section>
   <section>${infoHead('metadaten', T('Metadaten'), T('Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.'))}<div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">${T('Metadaten anpassen')}</button></a></div></section>
   <section>${infoHead('design', T('Design'), T('Gilt nur für dieses Gerät.'))}<div class="designs" role="group" aria-label="${T('Design')}">${DESIGNS.map(([k, l]) => `<button class="btn${design() === k ? ' main' : ''}" data-act="design" data-v="${k}" aria-pressed="${design() === k}">${l}</button>`).join('')}</div></section>`,
@@ -2354,6 +2405,152 @@ function renderMore() {
   }[view]();
   $('#main').innerHTML = `${pageHead(PAGE[view])}<div class="fillinfo">${fillHtml()}</div><div class="settings">${body}</div>`;
   if (view === 'mehr' || view === 'backup') loadAuto();
+}
+/* ---------- Jellyfin ----------
+   Liest vom eigenen Server, was dort liegt und was gesehen ist. Die App ändert auf dem Server nichts.
+   Adresse und Anmeldung bleiben in diesem Browser, sie stehen weder im Abgleich noch im Backup. */
+const JF0 = {url:'', user:'', uid:'', token:'', server:'', device:'', all:[], libs:[], ids:{}, map:{}, last:0};
+let jf = {...JF0}, jfData = null, jfBusy = '', jfError = '', jfRun = 0, jfPick = false;
+const jfSkip = new Set(), jfOpen = new Set(), saveJf = () => persist(() => Storage.set('jellyfin', jf));
+const jfLink = k => jf.token && jf.map[k] ? `${jf.url}/web/#/details?id=${jf.map[k]}${jf.server ? '&serverId=' + jf.server : ''}` : '';
+// Die Seite darf sich nur mit Tailscale-Adressen verbinden, so steht die eigene Adresse nirgends im Code
+function jfUrl(v) {
+  v = v.trim(); if (!v) return ''; if (!/^\w+:\/\//.test(v)) v = 'https://' + v;
+  try { const u = new URL(v); return u.protocol === 'https:' && /\.ts\.net$/.test(u.hostname) && !u.username ? u.origin + u.pathname.replace(/\/web(\/.*)?$/, '').replace(/\/+$/, '') : ''; } catch { return ''; }
+}
+async function jfAsk(path, params = {}, body) {
+  const u = new URL(jf.url + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  const auth = {Client:'Filmregal', Device:'Browser', DeviceId:jf.device, Version:VERSION, ...(jf.token ? {Token:jf.token} : {})}, stop = new AbortController(), t = setTimeout(() => stop.abort(), 45000);
+  let r, d;
+  try {
+    r = await fetch(u, {signal:stop.signal, method:body ? 'POST' : 'GET', body:body ? JSON.stringify(body) : undefined, headers:{Authorization:'MediaBrowser ' + Object.entries(auth).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body ? {'Content-Type':'application/json'} : {})}});
+    if (r.ok && r.status !== 204) d = await r.json();
+  } catch { throw new Error(T('Der Server antwortet nicht. Ist Tailscale auf diesem Gerät eingeschaltet und Jellyfin gestartet?')); }
+  finally { clearTimeout(t); }
+  if (r.ok) return d;
+  const e = new Error(r.status === 401 ? T('Die Anmeldung bei Jellyfin ist abgelaufen. Trenne die Verbindung und melde dich neu an.') : T('Jellyfin meldet einen Fehler ({0}).', r.status)); e.status = r.status; throw e;
+}
+async function jfAll(parentId, type, more = {}) {
+  const out = [], size = 1000;
+  for (let at = 0; ; at += size) {
+    const d = await jfAsk('/Items', {userId:jf.uid, parentId, recursive:true, includeItemTypes:type, enableUserData:true, enableImages:false, startIndex:at, limit:size, ...more}), l = d.Items || [];
+    out.push(...l); if (l.length < size) return out.filter(i => i.LocationType !== 'Virtual');
+  }
+}
+async function jfViews() {
+  let d; try { d = await jfAsk('/UserViews', {userId:jf.uid}); } catch (e) { if (e.status !== 404) throw e; d = await jfAsk(`/Users/${jf.uid}/Views`); }
+  jf.all = (d.Items || []).map(i => ({id:i.Id, name:i.Name, type:(i.CollectionType || '').toLowerCase()}));
+  jf.libs = jf.libs.filter(id => jf.all.some(l => l.id === id));
+}
+// Nummer bei TMDB. Kennt Jellyfin nur TVDB oder IMDb, übersetzt TMDB die Nummer, das Ergebnis wird gemerkt.
+async function jfMatch(i, type) {
+  const p = Object.fromEntries(Object.entries(i.ProviderIds || {}).map(([k, v]) => [k.toLowerCase(), String(v).trim()]));
+  if (/^\d+$/.test(p.tmdb || '')) return type + '/' + p.tmdb;
+  const asks = [[p.tvdb, 'tvdb_id'], [p.imdb, 'imdb_id']].filter(([v]) => /^(tt)?\d+$/.test(v || ''));
+  for (const [v, source] of asks) {
+    const memo = type + ':' + v; if (jf.ids[memo]) return jf.ids[memo];
+    const hit = (await api('/find/' + v, {external_source:source}))[type + '_results']?.[0];
+    if (hit) return jf.ids[memo] = type + '/' + hit.id;
+  }
+  return '';
+}
+async function jfCompare() {
+  const run = ++jfRun, live = () => run === jfRun, say = t => { jfBusy = t; if (view === 'jellyfin') { const el = $('#jfbusy'); if (el) el.textContent = t; else renderJf(); } };
+  jfError = ''; jfData = null; say(T('Bibliotheken werden gelesen …')); if (view === 'jellyfin') renderJf();
+  try {
+    const found = {movie:new Map, tv:new Map}, unknown = [], kinds = new Set, map = {};
+    for (const lib of jf.all.filter(l => jf.libs.includes(l.id))) {
+      const movies = lib.type !== 'tvshows', tv = lib.type !== 'movies'; if (movies) kinds.add('movie'); if (tv) kinds.add('tv');
+      const raw = [...(movies ? (await jfAll(lib.id, 'Movie', {fields:'ProviderIds'})).map(i => [i, 'movie']) : []), ...(tv ? (await jfAll(lib.id, 'Series', {fields:'ProviderIds'})).map(i => [i, 'tv']) : [])];
+      const eps = new Map; if (tv && raw.some(r => r[1] === 'tv')) for (const e of await jfAll(lib.id, 'Episode')) { if (!eps.has(e.SeriesId)) eps.set(e.SeriesId, []); eps.get(e.SeriesId).push(e); }
+      if (!live()) return;
+      const todo = [...raw]; let n = 0;
+      const results = await Promise.allSettled([1, 2, 3, 4].map(async () => {
+        while (todo.length && live()) {
+          const [i, type] = todo.shift(), k = await jfMatch(i, type);
+          if (++n % 10 === 0 && live()) say(T('{0} von {1} Titeln zugeordnet …', n, raw.length));
+          if (!k) { unknown.push({name:i.Name, year:i.ProductionYear || ''}); continue; }
+          const x = found[type].get(k) || {k, id:i.Id, name:i.Name, year:i.ProductionYear || '', seen:false, seasons:new Map};
+          if (type === 'movie') x.seen = x.seen || !!i.UserData?.Played;
+          else for (const e of eps.get(i.Id) || []) {
+            const s = e.ParentIndexNumber; if (!Number.isInteger(s) || !Number.isInteger(e.IndexNumber)) continue;
+            if (!x.seasons.has(s)) x.seasons.set(s, new Map);
+            // Eine Datei kann mehrere Folgen enthalten
+            for (let q = e.IndexNumber; q <= Math.min(Math.max(e.IndexNumberEnd || 0, e.IndexNumber), e.IndexNumber + 20); q++) x.seasons.get(s).set(q, x.seasons.get(s).get(q) || !!e.UserData?.Played);
+          }
+          found[type].set(k, x); map[k] = x.id;
+        }
+      }));
+      const bad = results.find(r => r.status === 'rejected'); if (bad) throw bad.reason;
+    }
+    if (!live()) return;
+    jfData = {movie:found.movie, tv:found.tv, unknown, kinds}; jf.map = map; jf.last = Date.now(); jfSkip.clear(); await saveJf();
+  } catch (e) { if (!live()) return; jfError = e.message; }
+  jfBusy = ''; if (view === 'jellyfin') { const y = scrollY; renderJf(); scrollTo(0, y); }
+}
+// Vergleich mit der Sammlung. Wird bei jeder Anzeige neu berechnet, damit er zu den aktuellen Titeln passt.
+function jfGroups() {
+  const g = {rip:[], seen:[], part:[], miss:[], lost:[], extra:[]}, own = [...items.values()].filter(i => i.own && jfData.kinds.has(i.type)).sort(byTitle);
+  for (const it of own) {
+    const x = jfData[it.type].get(key(it)), rip = isOn('ripped', it.type), see = isOn('seen', it.type);
+    if (!x) { (it.ripped ? g.lost : g.miss).push({it}); continue; }
+    if (it.type === 'movie') { if (rip && !it.ripped) g.rip.push({it}); if (see && x.seen && !it.seen) g.seen.push({it}); continue; }
+    if (!it.seasons) continue;
+    const mine = regular(it).filter(s => s.own), full = s => s.eps > 0 && (x.seasons.get(s.n)?.size || 0) >= s.eps, have = mine.filter(full).length;
+    // Zählt TVDB die Staffeln anders als TMDB, entscheidet die Gesamtzahl der Folgen
+    const there = [...x.seasons].reduce((n, [s, e]) => n + (s > 0 ? e.size : 0), 0), all = mine.length === regular(it).length && there >= mine.reduce((n, s) => n + s.eps, 0);
+    if (mine.length && (have === mine.length || all)) { if (rip && !it.ripped) g.rip.push({it}); }
+    else if (mine.length) g.part.push({it, text:T('{0} von {1} Staffeln vollständig', have, mine.length)});
+    const seen = see ? regular(it).filter(s => { const e = x.seasons.get(s.n); return !s.seen && e && e.size === s.eps && [...e.values()].every(Boolean); }) : [];
+    if (seen.length) g.seen.push({it, seasons:seen.map(s => s.n), text:seen.map(seasonName).join(', ')});
+  }
+  for (const type of ['movie', 'tv']) for (const x of jfData[type].values()) { const it = items.get(x.k); if (!it?.own) g.extra.push({k:x.k, name:x.name, year:x.year, text:it?.wish ? T('steht auf deiner Wunschliste') : ''}); }
+  g.extra.sort((a, b) => !!b.text - !!a.text || a.name.localeCompare(b.name, LOCALE));
+  return g;
+}
+const jfChosen = (g, id) => g[id].filter(r => !jfSkip.has(id + key(r.it)));
+function jfList(id, title, list, text, pick) {
+  if (!list.length) return '';
+  const sub = r => [r.it ? (r.it.type === 'tv' ? T('Serie') : T('Film')) : '', r.it ? year(r.it) : r.year, r.text].filter(Boolean).map(v => esc(String(v))).join(', '), name = r => esc(r.it ? nameOf(r.it) : r.name);
+  const row = r => pick ? `<label class="sw"><span>${name(r)}<span class="sub">${sub(r)}</span></span><input type="checkbox" data-jf="${id}${key(r.it)}"${jfSkip.has(id + key(r.it)) ? '' : ' checked'}></label>`
+    : r.it || r.k ? `<a class="jfrow" href="#t/${r.k || key(r.it)}">${name(r)}<span class="sub">${sub(r)}</span></a>` : `<div class="jfrow">${name(r)}<span class="sub">${sub(r)}</span></div>`;
+  return `<details class="jfgroup" data-id="${id}"${jfOpen.has(id) ? ' open' : ''}><summary><strong>${title}</strong> <span class="count">${list.length}</span></summary><p class="muted">${text}</p>${list.map(row).join('')}</details>`;
+}
+const jfApplyLabel = g => T('{0} Änderungen übernehmen', jfChosen(g, 'rip').length + jfChosen(g, 'seen').length);
+function renderJf() {
+  let body;
+  if (!jf.token) body = `<section><h2>${T('Verbinden')}</h2><p>${T('Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Auf dem Server ändert die App nichts.')}</p>
+    <label for="jurl">${T('Adresse des Servers')}</label><input type="text" id="jurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://name.tailnet.ts.net" value="${esc(jf.url)}">
+    <label for="juser">${T('Benutzername bei Jellyfin')}</label><input type="text" id="juser" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(jf.user)}">
+    <label for="jpw">${T('Passwort')}</label><input type="password" id="jpw" autocomplete="current-password">
+    <div class="row"><button class="btn main" data-act="jfon">${T('Verbinden')}</button></div><p class="err" id="jferr" role="alert" hidden></p>
+    <p class="muted">${T('Das Passwort wird nicht gespeichert. Adresse und Anmeldung bleiben in diesem Browser.')}</p></section>`;
+  else if (jfBusy) body = `<section><h2>${T('Vergleich')}</h2><p id="jfbusy" role="status">${jfBusy}</p><div class="row"><button class="btn" data-act="jfstop">${T('Abbrechen')}</button></div></section>`;
+  else if (jfPick || !jf.libs.length) body = `<section><h2>${T('Bibliotheken')}</h2><p>${T('Welche Bibliotheken gehören zu deiner Sammlung? Nur diese werden verglichen, alle anderen bleiben außen vor.')}</p>${jf.all.map(l => `<label class="sw"><span>${esc(l.name)}</span><input type="checkbox" data-jflib="${esc(l.id)}"${jf.libs.includes(l.id) ? ' checked' : ''}></label>`).join('') || `<p>${T('Keine Bibliotheken gefunden.')}</p>`}
+    ${jfError ? `<p class="err" role="alert">${esc(jfError)}</p>` : ''}<div class="row"><button class="btn main" data-act="jfgo"${jf.libs.length ? '' : ' disabled'}>${T('Vergleichen')}</button></div></section>`;
+  else {
+    const g = jfData && jfGroups(), n = g && g.rip.length + g.seen.length;
+    body = `<section><h2>${T('Vergleich')}</h2><p class="muted">${T('Verglichen wird: {0}', jf.all.filter(l => jf.libs.includes(l.id)).map(l => esc(l.name)).join(', '))}${jf.last ? `<br>${T('Zuletzt verglichen: {0}', new Date(jf.last).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}))}` : ''}</p>
+      ${jfError ? `<p class="err" role="alert">${esc(jfError)}</p>` : ''}<div class="row"><button class="btn${n ? '' : ' main'}" data-act="jfgo">${g ? T('Neu vergleichen') : T('Vergleichen')}</button><button class="btn" data-act="jflibs">${T('Bibliotheken wählen')}</button></div></section>
+    ${g ? `<section><h2>${T('Vorschläge')}</h2>${n ? `<p>${T('Übernommen wird nur, was angehakt ist.')}</p>${jfList('rip', T('Digitalisiert'), g.rip, T('Liegt vollständig auf dem Server und wird als digitalisiert markiert.'), true)}${jfList('seen', T('Gesehen'), g.seen, T('Ist in Jellyfin als gesehen markiert.'), true)}
+      <div class="row"><button class="btn main" data-act="jfapply"${jfChosen(g, 'rip').length + jfChosen(g, 'seen').length ? '' : ' disabled'}>${jfApplyLabel(g)}</button></div>` : `<p>${T('Alles auf dem gleichen Stand, es gibt nichts zu übernehmen.')}</p>`}</section>
+    ${g.miss.length + g.part.length + g.lost.length + g.extra.length + jfData.unknown.length ? `<section><h2>${T('Unterschiede')}</h2>
+      ${jfList('miss', T('Noch nicht auf dem Server'), g.miss, T('In deiner Sammlung, aber noch nicht digitalisiert.'))}${jfList('part', T('Serien nur teilweise'), g.part, T('Es fehlen Folgen, oder Jellyfin zählt die Staffeln anders als TMDB.'))}
+      ${jfList('lost', T('Digitalisiert, aber nicht gefunden'), g.lost, T('In Filmregal als digitalisiert markiert, in den gewählten Bibliotheken aber nicht vorhanden.'))}${jfList('extra', T('Nicht in deiner Sammlung'), g.extra, T('Liegt auf dem Server, fehlt aber in deiner Sammlung.'))}
+      ${jfList('unknown', T('Nicht zugeordnet'), jfData.unknown, T('Für diese Titel kennt Jellyfin keine Nummer, die TMDB übersetzen kann.'))}</section>` : ''}` : ''}`;
+  }
+  if (jf.token && !jfBusy) body += `<section><h2>${T('Verbindung')}</h2><p>${T('Angemeldet als {0}', esc(jf.user))}</p><div class="row"><button class="btn danger" data-act="jfoff">${T('Verbindung trennen')}</button></div></section>`;
+  $('#main').innerHTML = `${pageHead('Jellyfin')}<div class="settings">${body}</div>`;
+}
+async function jfApply() {
+  const g = jfGroups(), rip = jfChosen(g, 'rip'), seen = jfChosen(g, 'seen'), old = new Map, next = new Map, now = Date.now();
+  const get = it => { const k = key(it); if (!next.has(k)) { old.set(k, structuredClone(it)); next.set(k, {...structuredClone(it), updated:now}); } return next.get(k); };
+  rip.forEach(r => { get(r.it).ripped = true; });
+  seen.forEach(r => { const it = get(r.it); if (r.seasons) { it.seasons.forEach(s => { if (r.seasons.includes(s.n)) s.seen = true; }); deriveSeries(it); } else it.seen = true; });
+  const list = [...next.values()]; if (!list.length || !await persist(() => Storage.putMany(list))) return;
+  list.forEach(it => items.set(key(it), it)); changes += list.length; Storage.set('changes', changes).catch(() => {});
+  undo = [...old.values()]; const y = scrollY; renderJf(); scrollTo(0, y);
+  toast(T('{0} Titel geändert.', list.length), T('Rückgängig'));
 }
 function importHtml() {
   if (pendingImport) {
@@ -3254,7 +3451,7 @@ function renderDetail() {
   el.innerHTML = `<div class="dbar"><button data-act="close">${BACK}${T('Zurück')}</button></div><div class="dbody">
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(nameOf(it) || T('Wird geladen …'))}</h1><span class="sub">${it.type === 'tv' ? T('Serie') : T('Film')}${year(it) ? ', ' + esc(year(it)) : ''}</span><div class="scores" id="extbox">${extHtml(it)}</div></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
-  ${it.title ? `<div class="sec"><div class="three">${b('own', T('Sammlung'))}${isOn('seen', listOf(it)) ? b('seen', T('Gesehen')) : ''}${b('wish', T('Wunsch'))}${it.own && isOn('ripped', it.type) ? b('ripped', T('Digitalisiert')) : ''}</div>${saved && !it.own && !it.wish ? `<p class="muted" style="margin:12px 0 0">${T('Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.')}</p>` : ''}</div>
+  ${it.title ? `<div class="sec"><div class="three">${b('own', T('Sammlung'))}${isOn('seen', listOf(it)) ? b('seen', T('Gesehen')) : ''}${b('wish', T('Wunsch'))}${it.own && isOn('ripped', it.type) ? b('ripped', T('Digitalisiert')) : ''}</div>${saved && !it.own && !it.wish ? `<p class="muted" style="margin:12px 0 0">${T('Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.')}</p>` : ''}${jfLink(key(it)) ? `<div class="row" style="margin-top:14px"><a href="${esc(jfLink(key(it)))}" target="_blank" rel="noopener noreferrer"><button class="btn" tabindex="-1">${T('In Jellyfin öffnen')}</button></a></div>` : ''}</div>
   ${it.seasons && it.seasons.length ? `<div class="sec"><h2>${T('Staffeln')}</h2>${it.seasons.map(s => {
     const out = isOut(s) || (s.n === 0 && (!s.date || s.date <= today()));
     const info = `${s.eps} ${s.eps === 1 ? T('Folge') : T('Folgen')}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
@@ -3667,7 +3864,7 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
 // Jeder Reiter merkt sich, wie weit gescrollt war. Unterseiten beginnen immer oben.
 const spots = {}, TABS = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'];
 history.scrollRestoration = 'manual';
@@ -3893,6 +4090,21 @@ const actions = {
   },
   async omdboff() { omdb = {...omdb, key:'', pause:0}; await saveOmdb(); toast(T('Schlüssel entfernt. Geladene Bewertungen bleiben.')); const y = scrollY; renderMore(); scrollTo(0, y); },
   extgo() { omdb.pause = 0; extError = ''; saveOmdb(); fillExt(); },
+  async jfon(b) {
+    const err = $('#jferr'), fail = m => { err.textContent = m; err.hidden = false; b.disabled = false; b.textContent = T('Verbinden'); }, url = jfUrl($('#jurl').value), user = $('#juser').value.trim(), pw = $('#jpw').value;
+    if (!url) return fail(T('Trage die Adresse mit https:// ein. Sie muss auf .ts.net enden, also von Tailscale stammen.')); if (!user) return fail(T('Trage deinen Benutzernamen ein.'));
+    b.disabled = true; b.textContent = T('Wird geprüft …'); err.hidden = true;
+    const was = jf, same = was.url === url && was.user === user;
+    jf = {...JF0, url, user, device:was.device || newId('fr'), ids:was.ids, ...(same ? {libs:was.libs, map:was.map, last:was.last} : {})};
+    try {
+      const d = await jfAsk('/Users/AuthenticateByName', {}, {Username:user, Pw:pw});
+      Object.assign(jf, {token:d.AccessToken, uid:d.User.Id, user:d.User.Name || user, server:d.ServerId || ''}); await jfViews();
+    } catch (e) { jf = {...was, url, user}; return fail(e.status === 401 ? T('Benutzername oder Passwort stimmt nicht.') : e.message); }
+    jfData = null; jfError = ''; jfPick = !jf.libs.length; await saveJf(); toast(T('Jellyfin verbunden.')); if (view === 'jellyfin') { document.activeElement?.blur(); renderJf(); scrollTo(0, 0); }
+  },
+  async jfoff() { const gone = jf.token ? jfAsk('/Sessions/Logout', {}, {}).catch(() => {}) : null; jfRun++; jfBusy = jfError = ''; jfData = null; jf = {...JF0, url:jf.url, user:jf.user, device:jf.device, libs:jf.libs, ids:jf.ids}; await saveJf(); renderJf(); scrollTo(0, 0); toast(T('Verbindung getrennt.')); await gone; },
+  async jflibs(b) { b.disabled = true; jfError = ''; try { await jfViews(); await saveJf(); } catch (e) { jfError = e.message; } jfPick = true; if (view === 'jellyfin') { renderJf(); scrollTo(0, 0); } },
+  jfgo() { jfPick = false; jfCompare(); }, jfstop() { jfRun++; jfBusy = ''; renderJf(); }, jfapply(b) { b.disabled = true; return jfApply(); },
   async untoken() { token = ''; await persist(() => Storage.set('token', '')); toast(T('Token entfernt.')); renderView(); },
   async lstart() { queue.target = $('#lt').value; queue.format = $('#lf').value; queue.ready = true; await saveQueue(); runList(); renderAssign(); },
   lrun() { runList(); renderAssign(); },
@@ -3970,6 +4182,8 @@ document.addEventListener('change', async e => {
     if (!matchMedia('(pointer:coarse)').matches) $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true});
     return;
   }
+  if (t.dataset.jflib) { jf.libs = t.checked ? [...jf.libs, t.dataset.jflib] : jf.libs.filter(x => x !== t.dataset.jflib); jfData = null; $('[data-act=jfgo]').disabled = !jf.libs.length; saveJf(); return; }
+  if (t.dataset.jf) { t.checked ? jfSkip.delete(t.dataset.jf) : jfSkip.add(t.dataset.jf); const g = jfGroups(), b = $('[data-act=jfapply]'); b.textContent = jfApplyLabel(g); b.disabled = !(jfChosen(g, 'rip').length + jfChosen(g, 'seen').length); return; }
   if (t.dataset.csv) { csvPick[t.dataset.csv] = t.checked; Storage.set('csvPick', csvPick).catch(() => {}); return; }
   if (t.dataset.pdf) { pdfPick[t.dataset.pdf] = t.checked; Storage.set('pdfPick', pdfPick).catch(() => {}); return; }
   if (t.dataset.fset) return setField(t);
@@ -4002,6 +4216,7 @@ document.addEventListener('keydown', e => {
 // Poster, die nicht laden, geben den Titel darunter frei
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 landscapes();
+document.addEventListener('toggle', e => { if (e.target.matches?.('.jfgroup')) e.target.open ? jfOpen.add(e.target.dataset.id) : jfOpen.delete(e.target.dataset.id); }, true);
 addEventListener('hashchange', route);
 
 (async () => {
@@ -4009,7 +4224,7 @@ addEventListener('hashchange', route);
     await Storage.open();
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => { items.set(key(i), i); remember(i); });
-    token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
+    token = await Storage.get('token') || ''; jf = {...JF0, ...await Storage.get('jellyfin')}; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await loadStack();
     await Sync.load();
   } catch {
