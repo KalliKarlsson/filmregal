@@ -203,7 +203,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 #bulk{position:fixed;inset:0;z-index:12;background:rgba(10,16,32,.6);display:flex;align-items:flex-end}
 .sheet{width:100%;max-width:560px;max-height:90dvh;display:flex;flex-direction:column;margin:0 auto;background:var(--bg);border-radius:12px 12px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 .srows{overflow-y:auto;overscroll-behavior:contain;min-height:0}
-.sheet h3{margin:16px 0 4px}
+.sheet h3{margin:16px 0 4px} .sheet .row+h3{margin-top:28px}
 .sheet h2{outline:0;margin-bottom:10px} .sheet>.row{margin-top:18px}
 .where{padding:10px 0;border-bottom:1px solid var(--line)} .where>span{font-weight:600} .where .row,.grp>.row{margin-top:8px;gap:8px;flex-wrap:wrap}
 .brow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -395,6 +395,8 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="brutal"] .micon{border-radius:0;background:#000;color:#fff} :root[data-theme="brutal"] .menu li+li{border-top:3px solid #000}
 :root[data-theme="bauhaus"] .micon{border-radius:0;background:var(--blue);color:#fff} :root[data-theme="bauhaus"] .menu li:nth-child(3n+2) .micon{background:var(--red);border-radius:50%} :root[data-theme="bauhaus"] .menu li:nth-child(3n) .micon{background:var(--yellow);color:#000}
 :root[data-theme="maus"] .micon{border-radius:50%;color:#3b2740;box-shadow:0 0 0 2.5px var(--out)} :root[data-theme="maus"] .menu li:nth-child(1) .micon{background:#ffe08a} :root[data-theme="maus"] .menu li:nth-child(2) .micon{background:#b5e8ec} :root[data-theme="maus"] .menu li:nth-child(3) .micon{background:#ffccd5} :root[data-theme="maus"] .menu li:nth-child(4) .micon{background:#d3ebb0} :root[data-theme="maus"] .menu li:nth-child(5) .micon{background:#dfd0f7} :root[data-theme="maus"] .menu li:nth-child(6) .micon{background:#ffe08a}
+/* „Export“ neben langen Überschriften auf schmalen Geräten */
+@media (max-width:389px){:root .top .tools .btn:not(.ico){padding-inline:9px} :root:not([data-theme=brutal]) .top:has(.tools) .headline h1{font-size:min(28px,7.2vw)} :root[data-theme="16bit"] .top:has(.tools) .headline{padding-inline:8px} :root[data-theme="maus"] .top:has(.tools) .headline{padding-inline:10px} :root[data-theme="maus"] .top:has(.tools) .headline h1{font-size:6.3vw}}
 </style>
 </head>
 <body>
@@ -426,6 +428,8 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Export': 'Export',
+  'Teilweise': 'Partly',
   'Konten': 'Accounts',
   'Einstellungen': 'Settings',
   'Über Filmregal': 'About Filmregal',
@@ -447,7 +451,7 @@ const WORDS = {en:{
   'Ausgeschaltet entsteht eine schlichte Fassung auf weißem Grund, die beim Drucken Farbe spart.': 'When off, you get a plain version on white that saves ink when printing.',
   'Exportiert wird deine Auswahl: {0} Titel. Sortierung: {1}.': 'This exports your selection: {0} title. Sorted by: {1}.|This exports your selection: {0} titles. Sorted by: {1}.',
   'Eigene Auswahl': 'Own selection',
-  'Auswahl als PDF exportieren': 'Export selection as PDF',
+  'Auswahl exportieren': 'Export selection',
   'Der Emmy ist der bekannteste Fernsehpreis der USA und wird seit 1949 verliehen.': 'The Emmy is the best-known television award in the United States and has been presented since 1949.',
   'Der Fernsehpreis der British Academy of Film and Television Arts wird seit 1955 verliehen.': 'The television award of the British Academy of Film and Television Arts has been presented since 1955.',
   'Der Fernsehpreis der US-amerikanischen und kanadischen Kritikervereinigung wird seit 2011 verliehen.': 'The television award of the American and Canadian critics’ association has been presented since 2011.',
@@ -708,7 +712,7 @@ const WORDS = {en:{
   'Sichern': 'Save',
   'Auf der Wunschliste suchen': 'Search the wishlist',
   'In der Sammlung suchen': 'Search the collection',
-  'Diese Ansicht als PDF exportieren': 'Export this view as PDF',
+  'Diese Ansicht exportieren': 'Export this view',
   'Suchtext löschen': 'Clear search',
   'Sortierung': 'Sort order',
   'Auswählen': 'Select',
@@ -872,7 +876,18 @@ const WORDS = {en:{
   'Als Liste': 'As list',
   'Mit Postern': 'With posters',
   'Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.': 'No titles are shown right now. Change the filter and try again.',
-  'Als PDF exportieren': 'Export as PDF',
+  'Exportieren': 'Export',
+  'Tabelle (CSV)': 'Spreadsheet (CSV)',
+  'Eine Zeile je Titel, zum Öffnen in Excel, Numbers oder Google Tabellen.': 'One row per title, for opening in Excel, Numbers or Google Sheets.',
+  'Als Tabelle': 'As spreadsheet',
+  'Welche Spalten soll die Tabelle neben dem Titel haben?': 'Which columns should the spreadsheet have besides the title?',
+  'CSV sichern': 'Save CSV',
+  'CSV wird heruntergeladen.': 'Downloading CSV.',
+  'CSV gesichert.': 'CSV saved.',
+  'Laufzeit in Minuten': 'Runtime in minutes',
+  'Staffeln vorhanden': 'Seasons owned',
+  'Staffeln gesamt': 'Seasons in total',
+  'Preis {0}': '{0} price',
   'PDF wird heruntergeladen.': 'Downloading PDF.',
   'nach oben': 'move up',
   'nach unten': 'move down',
@@ -881,7 +896,7 @@ const WORDS = {en:{
   'Löschen': 'Delete',
   'Behalten': 'Keep',
   'Name der Klasse': 'Name of the class',
-  'Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.': 'The symbol is always at the top next to “Collection”. The order here applies to filters, bulk editing and PDF.',
+  'Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und Export.': 'The symbol is always at the top next to “Collection”. The order here applies to filters, bulk editing and export.',
   'Anzeigen': 'Show',
   '{0} anzeigen bei': 'Show {0} on',
   'Anzeigen bei': 'Show on',
@@ -1682,7 +1697,7 @@ function renderShelf() {
     $('#main').innerHTML = `<div class="top"><h1>${label}</h1></div>${token ? `<div class="empty"><h2>${T('Hier steht noch nichts')}</h2><p>${T('Suche einen Titel und tippe auf „{0}“.', type === 'wish' ? T('Wunschliste') : T('Sammlung'))}</p><a href="#suche"><button class="btn main" tabindex="-1">${{movie:T('Film suchen'), tv:T('Serie suchen'), wish:T('Titel suchen')}[type]}</button></a></div>` : setupHtml()}`;
     return;
   }
-  $('#main').innerHTML = `<div class="top"><div class="headline"><h1>${label}</h1><span class="count" id="count"></span></div><div class="tools">${layoutButton()}<button class="btn" data-act="pdf" aria-label="${T('Diese Ansicht als PDF exportieren')}">PDF</button></div></div>
+  $('#main').innerHTML = `<div class="top"><div class="headline"><h1>${label}</h1><span class="count" id="count"></span></div><div class="tools">${layoutButton()}<button class="btn" data-act="pdf" aria-label="${T('Diese Ansicht exportieren')}">${T('Export')}</button></div></div>
   ${Sync.on && Sync.info.owner && !Sync.session && !Sync.info.out ? `<div class="note"><p>${T('Der Abgleich pausiert. Melde dich wieder an.')}</p><a href="#konten"><button class="btn" tabindex="-1">${T('Anmelden')}</button></a></div>` : ''}
   ${changes >= (Sync.session ? 100 : 10) ? `<div class="note"><p>${T('{0} Änderungen seit dem letzten Backup.', changes)}</p><button class="btn" data-act="export">${T('Sichern')}</button></div>` : ''}
   <div class="sbox"><input type="search" id="fq" placeholder="${type === 'wish' ? T('Auf der Wunschliste suchen') : T('In der Sammlung suchen')}" aria-label="${type === 'wish' ? T('Auf der Wunschliste suchen') : T('In der Sammlung suchen')}" value="${esc(f.q)}" autocomplete="off"><button type="button" data-act="clearq" aria-label="${T('Suchtext löschen')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg></button></div>
@@ -2386,7 +2401,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.49';
+const VERSION = '1.50';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), lose:T('Weitere Titel')};
@@ -2456,7 +2471,7 @@ function endSelect() {
 }
 function drawSelection() {
   const n = selecting.size, all = shown.length && shown.every(k => selecting.has(k));
-  $('#selbar').innerHTML = `<div><strong aria-live="polite">${T('{0} ausgewählt', n)}</strong><div class="row"><button class="btn" data-act="selall">${all ? T('Keine') : T('Alle')}</button><button class="btn" data-act="selend">${T('Abbrechen')}</button><button class="btn" data-act="pdf" aria-label="${T('Auswahl als PDF exportieren')}"${n ? '' : ' disabled'}>PDF</button><button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>${T('Ändern')}</button></div></div>`;
+  $('#selbar').innerHTML = `<div><strong aria-live="polite">${T('{0} ausgewählt', n)}</strong><div class="row"><button class="btn" data-act="selall">${all ? T('Keine') : T('Alle')}</button><button class="btn" data-act="selend">${T('Abbrechen')}</button><button class="btn" data-act="pdf" aria-label="${T('Auswahl exportieren')}"${n ? '' : ' disabled'}>${T('Export')}</button><button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>${T('Ändern')}</button></div></div>`;
 }
 function toggleTile(a) {
   const k = a.hash.slice(3);
@@ -2928,23 +2943,70 @@ async function makePdf(kind) {
   } catch (e) { if (run !== pdf.run) return; pdf.state = 'choose'; pdf.error = T('Die PDF konnte nicht erstellt werden. Versuche es mit einem engeren Filter oder als Liste.'); }
   renderPdf(); $('#bulk h2').focus();
 }
+/* ---------- CSV-Export ----------
+   Eine Zeile je Titel. Auf Deutsch trennt ein Semikolon und Zahlen haben ein Komma, so öffnet Excel die Datei ohne Nachfragen. */
+let csvPick = {};
+const csvHas = k => csvPick[k] ?? true;
+// Spalten: [Überschrift, Wert je Titel]. Zahlen bleiben Zahlen, alles andere ist Text.
+function csvColumns() {
+  const yes = v => v ? T('Ja') : T('Nein'), line = t => String(t || '').trim().replace(/\s+/g, ' '), cols = [[T('Titel'), nameOf]];
+  pdfFields().filter(([k]) => csvHas(k)).forEach(([k, name]) => {
+    const f = fields.find(x => x.id === k);
+    if (k === 'year') cols.push([name, i => +year(i) || '']);
+    else if (k === 'kind') cols.push([T('Art'), i => i.type === 'tv' ? T('Serie') : T('Film')]);
+    else if (k === 'price') MEDIA.forEach(([m, l]) => cols.push([T('Preis {0}', l), i => BANDS[i.price?.[m]] || '']));
+    else if (k === 'seasons') cols.push([T('Staffeln vorhanden'), i => i.seasons && regular(i).length ? regular(i).filter(s => s.own).length : ''], [T('Staffeln gesamt'), i => i.seasons && regular(i).length || '']);
+    else if (k === 'ext') EXT.forEach(([e, l]) => cols.push([l + (e === 'rt' ? ' (%)' : ''), i => i.ext?.[e] ?? '']));
+    else if (k === 'genres') cols.push([name, i => tmdbText(i, 'genres').join(', ')]);
+    else if (k === 'by') cols.push([name, i => i.by.join(', ')]);
+    else if (k === 'runtime') cols.push([T('Laufzeit in Minuten'), i => i.runtime || '']);
+    else if (k === 'barcodes') cols.push([name, i => (i.barcodes || []).join(', ')]);
+    else if (k === 'format') cols.push([name, i => active(f).filter(o => i.formats.includes(o.id)).map(o => o.name).join(', ')]);
+    else if (k === 'rating') cols.push([name, i => i.rating || '']);
+    else if (k === 'seen' || k === 'ripped') cols.push([name, i => k === 'seen' && seenState(i) === 1 ? T('Teilweise') : yes(i[k])]);
+    else if (k === 'note') cols.push([name, i => line(i.note)]);
+    else if (k === 'awards') cols.push([name, i => AWARDS.map(a => [a.name, awOf(i, a.id).filter(x => x.w).length]).filter(x => x[1]).map(([a, n]) => n > 1 ? `${a} (${n})` : a).join(', ')]);
+    else if (f?.type === 'bool') cols.push([name, i => yes(hasValue(i, k))]);
+    else if (f?.type === 'num') cols.push([name, i => hasValue(i, k) ? i.custom[k] : '']);
+    else if (f?.type === 'text') cols.push([name, i => hasValue(i, k) ? line(i.custom[k]) : '']);
+    else if (f?.type === 'list') cols.push([name, i => active(f).filter(o => hasValue(i, k + ':' + o.id)).map(o => o.name).join(', ')]);
+  });
+  return cols;
+}
+function csvText(list) {
+  const sep = EN ? ',' : ';', cols = csvColumns();
+  const cell = v => {
+    if (typeof v === 'number') v = String(v).replace('.', COMMA);
+    else if (/^[=+@-]/.test(v)) v = "'" + v; // sonst hält eine Tabellenkalkulation den Text für eine Formel
+    return /["\n\r]/.test(v) || v.includes(sep) ? `"${v.replace(/"/g, '""')}"` : v;
+  };
+  // Mit der Kennung am Anfang erkennt Excel die Umlaute
+  return '\uFEFF' + [cols.map(c => cell(c[0])), ...list.map(i => cols.map(c => cell(c[1](i))))].map(l => l.join(sep)).join('\r\n') + '\r\n';
+}
+async function saveCsv() {
+  const file = new File([csvText(pdfList())], `${{movie:'filme', tv:'serien', wish:'wunschliste'}[mode()]}${pdfPicked() ? '-auswahl' : ''}-${today()}.csv`, {type:'text/csv'});
+  const how = await handOver(file); if (!how) return;
+  closeBulk(); toast(how === 'shared' ? T('CSV gesichert.') : T('CSV wird heruntergeladen.'));
+}
+// Teilen-Menü nur auf Touch-Geräten, am Computer direkt herunterladen. Leer heißt abgebrochen.
+async function handOver(file) {
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[file]})) {
+    try { await navigator.share({files:[file]}); return 'shared'; } catch (e) { if (e.name === 'AbortError') return ''; }
+  }
+  const a = document.createElement('a'), url = URL.createObjectURL(file);
+  a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); return 'loaded';
+}
 function renderPdf() {
   const s = pdfScope(), n = pdfList().length; let body;
   if (pdf.state === 'work') body = `<p>${pdf.all ? `${T('Poster werden geladen: {0} von {1}', pdf.done, pdf.all)}` : T('PDF wird erstellt …')}</p><div class="bar"><i style="width:${pdf.all ? Math.round(100 * pdf.done / pdf.all) : 50}%"></i></div><div class="row"><button class="btn" data-act="bclose">${T('Abbrechen')}</button></div>`;
   else if (pdf.state === 'ready') { const mb = pdf.file.size / 1e6; body = `<p>${T('Fertig: {0} {1}, {2} MB.', pdf.pages, pdf.pages === 1 ? T('Seite') : T('Seiten'), mb < .1 ? T('unter 0,1') : mb.toFixed(1).replace('.', COMMA))}</p>${pdf.missing ? `<p>${T('{0} Poster ließen sich nicht laden. Dort steht der Titel.', pdf.missing)}</p>` : ''}<div class="row"><button class="btn main" data-act="pdfsave">${T('PDF sichern')}</button><button class="btn" data-act="bclose">${T('Schließen')}</button></div>`; }
   else if (pdf.state === 'fields') body = `<p>${T('Welche Angaben sollen neben dem Titel stehen?')}</p><div class="srows">${pdfFields().map(([k, l]) => `<label class="sw"><span>${esc(l)}</span><input type="checkbox" data-pdf="${k}"${pdfHas(k) ? ' checked' : ''}></label>`).join('')}</div><div class="row"><button class="btn main" data-act="pdfmake" data-v="liste">${T('PDF erstellen')}</button><button class="btn" data-act="pdf">${T('Zurück')}</button></div>`;
-  else body = n ? `<p>${pdfPicked() ? T('Exportiert wird deine Auswahl: {0} Titel. Sortierung: {1}.', n, esc(s.sort)) : T('Exportiert wird, was gerade angezeigt wird: {0} Titel{1}. Sortierung: {2}.', n, s.filter ? `${T(', Filter: {0}', esc(s.filter))}` : T(', ohne Filter'), esc(s.sort))}</p>${pdf.error ? `<p class="err" role="alert">${esc(pdf.error)}</p>` : ''}<label class="sw"><span>${T('Im Design „{0}“ gestalten', DESIGNS.find(d => d[0] === design())?.[1] || 'Standard')}</span><input type="checkbox" data-pdf="_design"${pdfStyled() ? ' checked' : ''}></label><p class="muted">${T('Ausgeschaltet entsteht eine schlichte Fassung auf weißem Grund, die beim Drucken Farbe spart.')}</p><div class="row"><button class="btn main" data-act="pdffields">${T('Als Liste')}</button><button class="btn main" data-act="pdfmake" data-v="poster">${T('Mit Postern')}</button><button class="btn" data-act="bclose">${T('Zurück')}</button></div>` : `<p>${T('Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.')}</p><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div>`;
-  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('Als PDF exportieren')}</h2>${body}</div>`;
+  else if (pdf.state === 'csv') body = `<p>${T('Welche Spalten soll die Tabelle neben dem Titel haben?')}</p><div class="srows">${pdfFields().map(([k, l]) => `<label class="sw"><span>${esc(l)}</span><input type="checkbox" data-csv="${k}"${csvHas(k) ? ' checked' : ''}></label>`).join('')}</div><div class="row"><button class="btn main" data-act="csvsave">${T('CSV sichern')}</button><button class="btn" data-act="pdf">${T('Zurück')}</button></div>`;
+  else body = n ? `<p>${pdfPicked() ? T('Exportiert wird deine Auswahl: {0} Titel. Sortierung: {1}.', n, esc(s.sort)) : T('Exportiert wird, was gerade angezeigt wird: {0} Titel{1}. Sortierung: {2}.', n, s.filter ? `${T(', Filter: {0}', esc(s.filter))}` : T(', ohne Filter'), esc(s.sort))}</p>${pdf.error ? `<p class="err" role="alert">${esc(pdf.error)}</p>` : ''}<h3>PDF</h3><label class="sw"><span>${T('Im Design „{0}“ gestalten', DESIGNS.find(d => d[0] === design())?.[1] || 'Standard')}</span><input type="checkbox" data-pdf="_design"${pdfStyled() ? ' checked' : ''}></label><p class="muted">${T('Ausgeschaltet entsteht eine schlichte Fassung auf weißem Grund, die beim Drucken Farbe spart.')}</p><div class="row"><button class="btn main" data-act="pdffields">${T('Als Liste')}</button><button class="btn main" data-act="pdfmake" data-v="poster">${T('Mit Postern')}</button></div><h3>${T('Tabelle (CSV)')}</h3><p class="muted">${T('Eine Zeile je Titel, zum Öffnen in Excel, Numbers oder Google Tabellen.')}</p><div class="row"><button class="btn main" data-act="csvfields">${T('Als Tabelle')}</button></div><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div>` : `<p>${T('Gerade wird kein Titel angezeigt. Ändere den Filter und versuche es noch einmal.')}</p><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div>`;
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('Exportieren')}</h2>${body}</div>`;
 }
-async function savePdf() {
-  const file = pdf.file; if (!file) return;
-  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[file]})) {
-    try { await navigator.share({files:[file]}); return; } catch (e) { if (e.name === 'AbortError') return; }
-  }
-  const a = document.createElement('a'), url = URL.createObjectURL(file);
-  a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000); toast(T('PDF wird heruntergeladen.'));
-}
+async function savePdf() { if (pdf.file && await handOver(pdf.file) === 'loaded') toast(T('PDF wird heruntergeladen.')); }
 
 /* ---------- Statistik ---------- */
 let statScope = 'all', statPick = null; const statOpen = new Set();
@@ -3036,7 +3098,7 @@ function renderFields() {
   };
   $('#main').innerHTML = `${pageHead(T('Metadaten'))}<div class="settings fields"><p>${T('Unter „Anzeigen bei“ legst du fest, auf welchen Listen eine Angabe vorkommt. Ausgeblendete Angaben bleiben gespeichert und sind wieder da, sobald du sie einblendest. Mit den Pfeilen änderst du die Reihenfolge, sie gilt auch auf den Seiten der Filme und Serien.')}</p>
   ${fields.map((f, i) => `<section data-field="${f.id}"><div class="fhead">${f.own ? `<h2><label class="sr" for="n-${f.id}">${T('Name der Klasse')}</label><input type="text" id="n-${f.id}" data-fset="name" data-k="${f.id}" value="${esc(f.name)}" maxlength="40"></h2>` : `<h2>${esc(f.name)}</h2>`}${mv(f, '', f.name, i, fields.length)}</div>
-    ${f.id === 'seen' || f.id === 'ripped' ? `<p class="muted">${T('Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und PDF.')}</p>` : ''}${f.id === 'awards' ? `<p class="muted">${T('Zeigt bei Filmen Oscar, Golden Globe, BAFTA, Goldene Palme, Goldenen Löwen und Goldenen Bären, bei Serien Emmy, Golden Globe, BAFTA TV, Critics’ Choice und Screen Actors Guild Award. Die Angaben kommen automatisch von Wikidata.')}</p>` : ''}${sw(T('Anzeigen'), 'on', f, f.on)}${f.on ? `<div class="where" role="group" aria-label="${T('{0} anzeigen bei', esc(f.name))}"><span>${T('Anzeigen bei')}</span><div class="row">${LISTS.filter(l => listsFor(f.id).includes(l[0])).map(([k, l]) => `<button class="chip" data-act="flist" data-k="${f.id}" data-v="${k}" aria-pressed="${f.lists.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}${f.type === 'fixed' ? '' : sw(T('Danach filtern können'), 'filter', f, f.filter)}
+    ${f.id === 'seen' || f.id === 'ripped' ? `<p class="muted">${T('Das Symbol steht immer oben neben „Sammlung“. Die Reihenfolge gilt hier für Filter, Mehrfachänderung und Export.')}</p>` : ''}${f.id === 'awards' ? `<p class="muted">${T('Zeigt bei Filmen Oscar, Golden Globe, BAFTA, Goldene Palme, Goldenen Löwen und Goldenen Bären, bei Serien Emmy, Golden Globe, BAFTA TV, Critics’ Choice und Screen Actors Guild Award. Die Angaben kommen automatisch von Wikidata.')}</p>` : ''}${sw(T('Anzeigen'), 'on', f, f.on)}${f.on ? `<div class="where" role="group" aria-label="${T('{0} anzeigen bei', esc(f.name))}"><span>${T('Anzeigen bei')}</span><div class="row">${LISTS.filter(l => listsFor(f.id).includes(l[0])).map(([k, l]) => `<button class="chip" data-act="flist" data-k="${f.id}" data-v="${k}" aria-pressed="${f.lists.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}${f.type === 'fixed' ? '' : sw(T('Danach filtern können'), 'filter', f, f.filter)}
     ${f.options ? `<h3>${T('Einträge')}</h3>${f.options.map((o, j) => `<div class="opt">${o.own ? `<input type="text" aria-label="${T('Name des Eintrags')}" data-fset="oname" data-k="${f.id}" data-o="${o.id}" value="${esc(o.name)}" maxlength="40"><button class="btn danger ib" data-act="fask" data-k="${f.id}" data-o="${o.id}" aria-label="${T('{0} löschen', esc(o.name))}">${ICON_X}</button>` : `<span>${esc(o.name)}</span>`}<input type="checkbox" aria-label="${T('{0} anzeigen', esc(o.name))}" data-fset="oon" data-k="${f.id}" data-o="${o.id}"${o.on ? ' checked' : ''}>${mv(f, o.id, o.name, j, f.options.length)}</div>${del(f, o.id, o.name)}`).join('')}
       <div class="opt"><input type="text" id="a-${f.id}" aria-label="${T('Neuer Eintrag für {0}', esc(f.name))}" placeholder="${T('Neuer Eintrag')}" maxlength="40"><button class="btn" data-act="oadd" data-k="${f.id}">${T('Hinzufügen')}</button></div>` : ''}
     ${fieldError && fieldError[0] === f.id ? `<p class="err" role="alert">${esc(fieldError[1])}</p>` : ''}
@@ -3783,6 +3845,7 @@ const actions = {
   },
   pdf() { pdf.state = 'choose'; openSheet(renderPdf); },
   pdffields() { pdf.state = 'fields'; renderPdf(); $('#bulk h2').focus(); },
+  csvfields() { pdf.state = 'csv'; renderPdf(); $('#bulk h2').focus(); }, csvsave: saveCsv,
   pdfmake(b) { makePdf(b.dataset.v); }, pdfsave: savePdf,
   select() { startSelect(); }, selend() { endSelect(); renderList(); },
   selall() { const all = shown.every(k => selecting.has(k)); shown.forEach(k => all ? selecting.delete(k) : selecting.add(k)); renderList(); },
@@ -4026,6 +4089,7 @@ document.addEventListener('change', async e => {
     if (!matchMedia('(pointer:coarse)').matches) $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true});
     return;
   }
+  if (t.dataset.csv) { csvPick[t.dataset.csv] = t.checked; Storage.set('csvPick', csvPick).catch(() => {}); return; }
   if (t.dataset.pdf) { pdfPick[t.dataset.pdf] = t.checked; Storage.set('pdfPick', pdfPick).catch(() => {}); return; }
   if (t.dataset.fset) return setField(t);
   if (t.dataset.f) { filters[mode()][t.dataset.f] = t.value; renderList(); }
@@ -4064,7 +4128,7 @@ addEventListener('hashchange', route);
     await Storage.open();
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => { items.set(key(i), i); remember(i); });
-    token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
+    token = await Storage.get('token') || ''; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await loadStack();
     await Sync.load();
   } catch {
