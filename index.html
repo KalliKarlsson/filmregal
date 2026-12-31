@@ -127,7 +127,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .sec{border-top:1px solid var(--line);padding:18px 0}
 .sec>h2{margin-bottom:12px} .sec>h2,.sec .ihead h2,.sec .fhead h2{font-size:20px}
 .three{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.three .btn{padding:10px 4px;font-size:15px} .three.low{margin-top:8px} .three a{display:block} .three a .btn{width:100%;height:100%}
+.three .btn{padding:10px 4px;font-size:15px} .three.low{margin-top:8px}
 .ico{display:grid;place-items:center} .ico svg{width:26px;height:26px} .ico svg[viewBox="0 0 30 12"]{width:38px;height:15.2px} .ico.on .heart{fill:currentColor}
 .season .ico{min-width:58px} .season .ico svg{width:22px;height:22px} .season .ico svg[viewBox="0 0 30 12"]{width:32px;height:12.8px}
 .stars{display:flex;margin-left:-6px}
@@ -174,7 +174,7 @@ dt{color:var(--soft)} dd{margin:0}
 .jfgroup{border-top:1px solid var(--line)} .jfgroup summary{display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;list-style:none} .jfgroup summary::-webkit-details-marker{display:none} .jfgroup summary::before{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 2px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)} .jfgroup[open] summary::before{transform:rotate(45deg)} .jfgroup summary .count{margin-left:auto}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
-.jcpick{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .menu{list-style:none;margin:0;padding:0} .menu li+li{border-top:1px solid var(--line)} .menu a{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;text-decoration:none}
 .micon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--surface)} .micon svg{width:24px;height:24px} .mtext{flex:1;min-width:0} .mtext strong{display:block;font-size:18px;line-height:1.3} .mtext span{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .mgo{flex:none;color:var(--soft);transform:scaleX(-1)} .mgo svg{width:20px;height:20px;vertical-align:middle}
 .ihead{display:flex;align-items:center;margin:-8px 0 0} .ihead h2{margin:0}
@@ -200,7 +200,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 .tile[aria-checked=true] .case::after{background:var(--mark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314213d' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/16px no-repeat;border-color:#14213d}
 #selbar{position:fixed;inset:auto 0 0;z-index:6;background:var(--surface);border-top:3px solid var(--mark);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 #selbar>div{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#selbar .row{gap:8px} #selbar .btn{padding:10px 12px}
+#selbar .row{gap:8px} #selbar strong{margin-right:auto} #selbar .btn{padding:10px 12px}
 #totop{position:fixed;right:max(16px,calc(50vw - 434px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(10,16,32,.28)}
 #totop svg{width:22px;height:22px}
 #selbar:not([hidden])~#totop{bottom:calc(140px + env(safe-area-inset-bottom))}
@@ -283,7 +283,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+2){--tone:#a9c5ee} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+3){--tone:#f0c48f} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+4){--tone:#d1b9ee} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n){--tone:#f0adc0}
 @media (prefers-reduced-motion:no-preference){:root[data-theme="16bit"] nav a[aria-current] .px{animation:hop 1s steps(1) infinite}}
 @keyframes hop{50%{transform:translateY(-2px)}}
-:root[data-theme="16bit"] .three{gap:6px;margin:0 -6px} :root[data-theme="16bit"] .three .btn{padding:10px 0;font-size:15px;min-width:0} :root[data-theme="16bit"] .three.low{margin-top:8px} :root[data-theme="16bit"] .three a .btn{width:calc(100% - 6px);height:calc(100% - 6px)}
+:root[data-theme="16bit"] .three{gap:6px;margin:0 -6px} :root[data-theme="16bit"] .three .btn{padding:10px 0;font-size:15px;min-width:0} :root[data-theme="16bit"] .three.low{margin-top:8px}
 @media (max-width:350px){:root[data-theme="16bit"] .three .btn{font-size:13px} :root[data-theme="16bit"] .season{grid-template-columns:1fr 1fr} :root[data-theme="16bit"] .season>div{grid-column:1/-1}}
 /* ---------- Design „Brutalismus“: Sichtbeton mit Schalungsfugen und Ankerlöchern ---------- */
 /* Schriften unter SIL Open Font License 1.1 (https://scripts.sil.org/OFL):
@@ -388,6 +388,7 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Zu Sammlung hinzufügen': 'Add to collection',
   'Dein Jellyfin-Benutzer darf keine Sammlungen verwalten. Ein Administrator kann das in Jellyfin in der Benutzerverwaltung erlauben.': 'Your Jellyfin user may not manage collections. An administrator can allow this in the user settings of Jellyfin.',
   'Jellyfin kennt die Sammlung oder einen der Titel nicht mehr. Vergleiche neu und versuche es noch einmal.': 'Jellyfin no longer knows the collection or one of the titles. Compare again and retry.',
   'Noch keine Titel in dieser Sammlung.': 'No titles in this collection yet.',
@@ -2400,7 +2401,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.55';
+const VERSION = '1.56';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', lose:T('Weitere Titel')};
@@ -2459,7 +2460,7 @@ const jfSkip = new Set(), jfOpen = new Set(), saveJf = () => persist(() => Stora
 // Eigenes Zeichen für Jellyfin: eine kleine Qualle, nicht das Logo des Projekts
 const JELLY = menuIcon('M4 13a8 8.5 0 0 1 16 0c0 1.7-1.3 2.2-2.7 1.3-1.7 1.3-3.5 1.3-5.3 0-1.8 1.3-3.6 1.3-5.3 0C5.3 15.2 4 14.7 4 13ZM9.5 9.5v.8M14.5 9.5v.8M7 17.5c1.2 1.3-1 2.3 0 4M12 17.5c1.2 1.5-1.2 2.5 0 4.5M17 17.5c1.2 1.3-1 2.3 0 4', ['...######...', '..########..', '.##########.', '.##.####.##.', '.##.####.##.', '.##########.', '.##########.', '..#.#..#.#..', '.#..#..#..#.', '.#.#....#.#.', '..#.#..#.#..', '....#..#....']);
 const jfOn = () => !!jf.token && Object.keys(jf.map).length > 0;
-const jfButton = k => jfLink(k) ? `<a href="${esc(jfLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${T('In Jellyfin öffnen')}" title="${T('In Jellyfin öffnen')}"><button class="btn ico" tabindex="-1" aria-hidden="true">${JELLY}</button></a>` : `<button class="btn ico" disabled aria-label="${T('Nicht in Jellyfin gefunden')}" title="${T('Nicht in Jellyfin gefunden')}">${JELLY}</button>`;
+const jfButton = k => jfLink(k) ? `<button class="btn ico" data-act="jcmenu" aria-haspopup="dialog" aria-label="Jellyfin" title="Jellyfin">${JELLY}</button>` : `<button class="btn ico" disabled aria-label="${T('Nicht in Jellyfin gefunden')}" title="${T('Nicht in Jellyfin gefunden')}">${JELLY}</button>`;
 const jfLink = k => jf.token && jf.map[k] ? `${jf.url}/web/#/details?id=${jf.map[k]}${jf.server ? '&serverId=' + jf.server : ''}` : '';
 // Die Seite darf sich nur mit Tailscale-Adressen verbinden, so steht die eigene Adresse nirgends im Code
 function jfUrl(v) {
@@ -2682,10 +2683,15 @@ async function openJc() {
   if (view === 'sammlungen') { const v = $('#jcn')?.value, f = document.activeElement?.id === 'jcn'; renderJc(); if (v) $('#jcn').value = v; if (f) $('#jcn').focus({preventScroll:true}); }
 }
 // Auswahl aus dem Regal in eine Sammlung legen
-const jcPicked = () => [...selecting].map(k => jf.map[k]).filter(Boolean);
+let jcOne = '';
+const jcKeys = () => jcOne ? [jcOne] : [...selecting || []];
+function renderJcMenu() {
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${esc(nameOf(current()))}</h2><div class="srows"><a class="jcpick" href="${esc(jfLink(jcOne))}" target="_blank" rel="noopener noreferrer" data-jcout><span>${T('In Jellyfin öffnen')}</span></a><button class="jcpick" data-act="jcpick">${T('Zu Sammlung hinzufügen')}</button></div><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
+}
+const jcPicked = () => jcKeys().map(k => jf.map[k]).filter(Boolean);
 function renderJcPick(error = '') {
   const n = jcPicked().length;
-  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('In Jellyfin-Sammlung legen')}</h2><p>${T('{0} von {1} ausgewählten Titeln liegen auf dem Server.', n, selecting.size)}</p>${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('In Jellyfin-Sammlung legen')}</h2><p>${jcOne ? esc(nameOf(items.get(jcOne) || current())) : T('{0} von {1} ausgewählten Titeln liegen auf dem Server.', n, jcKeys().length)}</p>${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
   ${n ? `<label for="jcpn">${T('Neue Sammlung')}</label><input type="text" id="jcpn" maxlength="120" autocomplete="off"><div class="row"><button class="btn main" data-act="jcpnew">${T('Anlegen und hinzufügen')}</button></div>
   ${jcList ? jcList.length ? `<h3>${T('Vorhandene Sammlungen')}</h3><div class="srows jclist">${jcList.map(c => `<button class="jcpick" data-act="jcput" data-v="${esc(c.id)}"><span>${esc(c.name)}</span><span class="count">${jcCount(c)}</span></button>`).join('')}</div>` : '' : error ? '' : `<p class="muted" role="status">${T('Sammlungen werden gelesen …')}</p>`}` : ''}
   <div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
@@ -2716,17 +2722,20 @@ function endSelect() {
 }
 function drawSelection() {
   const n = selecting.size, all = shown.length && shown.every(k => selecting.has(k));
-  $('#selbar').innerHTML = `<div><strong aria-live="polite">${T('{0} ausgewählt', n)}</strong><div class="row"><button class="btn" data-act="selall">${all ? T('Keine') : T('Alle')}</button><button class="btn" data-act="selend">${T('Abbrechen')}</button><button class="btn" data-act="pdf" aria-label="${T('Auswahl exportieren')}"${n ? '' : ' disabled'}>${T('Export')}</button><button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>${T('Ändern')}</button></div></div>`;
+  $('#selbar').innerHTML = `<div><strong aria-live="polite">${T('{0} ausgewählt', n)}</strong><div class="row"><button class="btn" data-act="selall">${all ? T('Keine') : T('Alle')}</button><button class="btn" data-act="selend">${T('Abbrechen')}</button></div><div class="row"><button class="btn" data-act="pdf" aria-label="${T('Auswahl exportieren')}"${n ? '' : ' disabled'}>${T('Export')}</button>${jfOn() ? `<button class="btn ico" data-act="jcpick" aria-label="${T('In Jellyfin-Sammlung legen')}" title="${T('In Jellyfin-Sammlung legen')}"${n ? '' : ' disabled'}>${JELLY}</button>` : ''}<button class="btn main" data-act="bulk"${n ? '' : ' disabled'}>${T('Ändern')}</button></div></div>`;
 }
 function toggleTile(a) {
   const k = a.hash.slice(3);
   selecting.has(k) ? selecting.delete(k) : selecting.add(k);
   a.setAttribute('aria-checked', selecting.has(k)); drawSelection();
 }
-function closeBulk() { autoSet = null; endScan(); pdf.run++; pdf.file = null; $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; document.documentElement.classList.remove('locked'); }
+function closeBulk() {
+  if (jcOne) { jcOne = ''; $('#detail').inert = false; if (openKey) setTimeout(() => $('#bulk').hidden && $('#detail [data-act=jcmenu]')?.focus({preventScroll:true})); }
+  autoSet = null; endScan(); pdf.run++; pdf.file = null; $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; if (!openKey) document.documentElement.classList.remove('locked');
+}
 function openSheet(draw) {
   $('#toast').hidden = true;
-  draw(); $('#bulk').hidden = false; $('#main').inert = $('#selbar').inert = $('nav').inert = true;
+  draw(); $('#bulk').hidden = false; $('#detail').inert = !!jcOne; $('#main').inert = $('#selbar').inert = $('nav').inert = true;
   document.documentElement.classList.add('locked'); $('#bulk').setAttribute('aria-label', $('#bulk h2').textContent); $('#bulk h2').focus();
 }
 function redraw(draw, k, v) {
@@ -2751,7 +2760,7 @@ function bulkGroups() {
 function renderBulk() {
   const wish = mode() === 'wish', n = selecting.size, some = Object.values(bulk).some(Boolean);
   $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('{0} Titel ändern', n)}</h2>
-    <div class="srows">${wish ? sheetRow('bset', 'own', T('In die Sammlung'), bulk.own, T('Lassen'), false) : ''}${sheetGroups(bulkGroups(), 'bset', bulk, T('Lassen'))}</div>${jfOn() ? `<div class="row"><button class="btn" data-act="jcpick">${T('In Jellyfin-Sammlung legen')}</button></div>` : ''}
+    <div class="srows">${wish ? sheetRow('bset', 'own', T('In die Sammlung'), bulk.own, T('Lassen'), false) : ''}${sheetGroups(bulkGroups(), 'bset', bulk, T('Lassen'))}</div>
     <div class="row"><button class="btn main" data-act="bapply"${some ? '' : ' disabled'}>${T('Änderungen speichern')}</button><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
 }
 async function applyBulk() {
@@ -4018,6 +4027,7 @@ function toTop() {
   scrollTo({top:0, behavior:calm ? 'auto' : 'smooth'});
 }
 function route() {
+  if (jcOne) closeBulk();
   const h = location.hash.slice(1), m = h.match(/^t\/((?:movie|tv)\/\d+)(?:\/(\w+))?$/);
   if (m) { if (scan) closeBulk(); if (!$('#main').innerHTML) renderView();
     const was = awView, d = $('#detail'); if (openKey !== m[1]) awTop = 0; else if (!was) awTop = d.scrollTop;
@@ -4124,7 +4134,8 @@ const actions = {
     const box = b.closest('[data-jc]'), it = box.jcFound.find(r => r.id === b.dataset.v); b.disabled = true;
     try { await jcEdit(box, box.dataset.jc, it, true); toast(T('„{0}“ hinzugefügt.', it.name)); } catch (e) { b.disabled = false; toast(jcFail(e)); }
   },
-  async jcpick() { closeBulk(); jcList = null; openSheet(renderJcPick); try { await jcLoad(); if ($('#jcpn') || $('#bulk h2')?.textContent === T('In Jellyfin-Sammlung legen')) { const v = $('#jcpn')?.value; renderJcPick(); if (v) $('#jcpn').value = v; } } catch (e) { if (!$('#bulk').hidden) renderJcPick(jcFail(e)); } },
+  jcmenu() { jcOne = openKey; openSheet(renderJcMenu); },
+  async jcpick() { const one = jcOne; closeBulk(); jcOne = one; jcList = null; openSheet(renderJcPick); try { await jcLoad(); if ($('#jcpn') || $('#bulk h2')?.textContent === T('In Jellyfin-Sammlung legen')) { const v = $('#jcpn')?.value; renderJcPick(); if (v) $('#jcpn').value = v; } } catch (e) { if (!$('#bulk').hidden) renderJcPick(jcFail(e)); } },
   jcpnew(b) { const name = $('#jcpn').value; return jcPut(b, async ids => { await jcCreate(name, ids); return name.trim(); }); },
   jcput(b) { const c = jcList.find(c => c.id === b.dataset.v); return jcPut(b, async ids => { await jcChange(c.id, ids, true); return c.name; }); },
   design(b) {
@@ -4330,6 +4341,7 @@ document.addEventListener('click', e => {
   if (link?.closest('nav')) { if (link.hasAttribute('aria-current') && link.hash === location.hash) toTop(); }
   else if (link && TABS.includes(link.hash.slice(1))) spots[link.hash.slice(1)] = 0;
 });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-jcout]')) setTimeout(closeBulk, 300); });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.jcq !== undefined) return jcSearch(t);
@@ -4364,7 +4376,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (openKey) actions.close(); else if (!$('#bulk').hidden) closeBulk(); else if (selecting) actions.selend(); }
+  if (e.key === 'Escape') { if (!$('#bulk').hidden) closeBulk(); else if (openKey) actions.close(); else if (selecting) actions.selend(); }
   if (e.key === ' ' && selecting && e.target.matches('.tile')) { e.preventDefault(); toggleTile(e.target); }
   if (e.key === 'Enter' && e.target.id === 'sq') { clearTimeout(search.tab); e.target.blur(); runSearch(); }
   if (e.key === 'Enter' && e.target.id === 'scanq') { e.target.blur(); actions.scanfind(); }
@@ -4376,7 +4388,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'jcpn') $('[data-act=jcpnew]').click();
   if (e.key === 'Enter' && e.target.id?.startsWith('a-k') || e.key === 'Enter' && e.target.id === 'a-format') actions.oadd({dataset:{k:e.target.id.slice(2)}});
   if (e.key === 'Enter' && e.target.id === 'tk') $('[data-act=token]').click();
-  if (e.key === 'Tab' && openKey) {
+  if (e.key === 'Tab' && openKey && $('#bulk').hidden) {
     const f = [...document.querySelectorAll('#detail button, #detail textarea, #detail input')], a = document.activeElement;
     if (e.shiftKey && a === f[0]) { e.preventDefault(); f.at(-1).focus(); }
     else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
