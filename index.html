@@ -173,6 +173,8 @@ dt{color:var(--soft)} dd{margin:0}
 .up{margin:-4px 0 6px} .up a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-right:12px;font-weight:600;text-decoration:none} .up svg{width:22px;height:22px;margin-left:-6px} .settings>section:first-child{border-top:0}
 .jfgroup{border-top:1px solid var(--line)} .jfgroup summary{display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;list-style:none} .jfgroup summary::-webkit-details-marker{display:none} .jfgroup summary::before{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 2px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)} .jfgroup[open] summary::before{transform:rotate(45deg)} .jfgroup summary .count{margin-left:auto}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
+.jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
+.jcpick{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .menu{list-style:none;margin:0;padding:0} .menu li+li{border-top:1px solid var(--line)} .menu a{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;text-decoration:none}
 .micon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--surface)} .micon svg{width:24px;height:24px} .mtext{flex:1;min-width:0} .mtext strong{display:block;font-size:18px;line-height:1.3} .mtext span{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .mgo{flex:none;color:var(--soft);transform:scaleX(-1)} .mgo svg{width:20px;height:20px;vertical-align:middle}
 .ihead{display:flex;align-items:center;margin:-8px 0 0} .ihead h2{margin:0}
@@ -386,6 +388,35 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Dein Jellyfin-Benutzer darf keine Sammlungen verwalten. Ein Administrator kann das in Jellyfin in der Benutzerverwaltung erlauben.': 'Your Jellyfin user may not manage collections. An administrator can allow this in the user settings of Jellyfin.',
+  'Jellyfin kennt die Sammlung oder einen der Titel nicht mehr. Vergleiche neu und versuche es noch einmal.': 'Jellyfin no longer knows the collection or one of the titles. Compare again and retry.',
+  'Noch keine Titel in dieser Sammlung.': 'No titles in this collection yet.',
+  '{0} herausnehmen': 'Take out {0}',
+  '{0} hinzufügen': 'Add {0}',
+  'Schon drin': 'Already in',
+  'Nichts gefunden.': 'Nothing found.',
+  'Verbinde zuerst deinen Jellyfin-Server.': 'Connect your Jellyfin server first.',
+  'Neue Sammlung': 'New collection',
+  'Anlegen': 'Create',
+  'Auf deinem Server': 'On your server',
+  'Sammlungen werden gelesen …': 'Reading collections …',
+  'Noch keine Sammlungen vorhanden.': 'No collections yet.',
+  'Tippe auf eine Sammlung, um Titel hinzuzufügen oder herauszunehmen. Deine Filme und Serien bleiben dabei immer auf dem Server.': 'Tap a collection to add or take out titles. Your films and series always stay on the server.',
+  'Titel hinzufügen': 'Add titles',
+  'Auf dem Server suchen': 'Search the server',
+  'In Jellyfin umbenennen oder löschen': 'Rename or delete in Jellyfin',
+  'In Jellyfin-Sammlung legen': 'Put in Jellyfin collection',
+  '{0} von {1} ausgewählten Titeln liegen auf dem Server.': '{0} of {1} selected titles are on the server.',
+  'Anlegen und hinzufügen': 'Create and add',
+  'Vorhandene Sammlungen': 'Existing collections',
+  '{0} Titel liegen jetzt in „{1}“.': '{0} title is now in “{1}”.|{0} titles are now in “{1}”.',
+  'Sammlungen': 'Collections',
+  'Lege Sammlungen auf deinem Server an und bestimme, welche Titel hineingehören.': 'Create collections on your server and decide which titles belong in them.',
+  'Sammlungen verwalten': 'Manage collections',
+  'Sammlung angelegt.': 'Collection created.',
+  'Wieder hinzugefügt.': 'Added back.',
+  '„{0}“ herausgenommen.': '“{0}” taken out.',
+  '„{0}“ hinzugefügt.': '“{0}” added.',
   'Nicht in Jellyfin gefunden': 'Not found in Jellyfin',
   '{0} Titel ignoriert, zu finden unter „Ignoriert“.': '{0} title ignored, see “Ignored”.|{0} titles ignored, see “Ignored”.',
   'Wieder im Vergleich.': 'Back in the comparison.',
@@ -405,7 +436,7 @@ const WORDS = {en:{
   '{0} von {1} Staffeln vollständig': '{0} of {1} seasons complete',
   'steht auf deiner Wunschliste': 'is on your wishlist',
   '{0} Änderungen übernehmen': 'Apply {0} change|Apply {0} changes',
-  'Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Auf dem Server ändert die App nichts.': 'Filmregal reads from your server which titles it holds and what you have watched. The app changes nothing on the server.',
+  'Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Deine Filme und Serien dort bleiben unverändert, bearbeiten kannst du nur Sammlungen.': 'Filmregal reads from your server which titles it holds and what you have watched. Your films and series there stay unchanged, only collections can be edited.',
   'Adresse des Servers': 'Server address',
   'Benutzername bei Jellyfin': 'Jellyfin username',
   'Das Passwort wird nicht gespeichert. Adresse und Anmeldung bleiben in diesem Browser.': 'Your password is not stored. Address and session stay in this browser.',
@@ -1348,7 +1379,9 @@ let view = 'filme', openKey = null, cameFromApp = false, preview = null, confirm
 const filters = {movie:{q:'',on:{},sort:'title'}, tv:{q:'',on:{},sort:'title'}, wish:{q:'',on:{},sort:'title'}};
 const search = {q:'', kind:'multi', list:[], page:0, pages:0, state:'idle', error:'', run:0, tab:0};
 
-function toast(msg, undoLabel) {
+let undoJob = null;
+function toast(msg, undoLabel, job = null) {
+  undoJob = job;
   const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${undoLabel ? `<button data-act="undo">${undoLabel}</button>` : ''}`; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, undoLabel ? 10000 : 3200);
 }
@@ -2367,11 +2400,11 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.54';
+const VERSION = '1.55';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
-const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten'};
-const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), lose:T('Weitere Titel')};
-const pageHead = title => `<div class="top"><h1${title.length > 11 ? ' class="long"' : ''}>${title}</h1></div>${PARENT[view] ? `<p class="up"><a href="#${PARENT[view]}">${BACK}${PAGE[PARENT[view]]}</a></p>` : ''}`;
+const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin'};
+const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', lose:T('Weitere Titel')};
+const pageHead = title => `<div class="top"><h1${title.length > 9 ? ' class="long"' : ''}>${title}</h1></div>${PARENT[view] ? `<p class="up"><a href="#${PARENT[view]}">${BACK}${PAGE[PARENT[view]]}</a></p>` : ''}`;
 const menuIcon = (d, rows) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="${rows.map((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
 const MENU_ICONS = {
   statistik:menuIcon('M4 20h16M7 16v-5M12 16V5M17 16V9', ['............', '.....##.....', '.....##.....', '.....##..##.', '.....##..##.', '.##..##..##.', '.##..##..##.', '.##..##..##.', '.##..##..##.', '............', '############', '............']),
@@ -2418,7 +2451,7 @@ function renderMore() {
   if (view === 'mehr' || view === 'backup') loadAuto();
 }
 /* ---------- Jellyfin ----------
-   Liest vom eigenen Server, was dort liegt und was gesehen ist. Die App ändert auf dem Server nichts.
+   Liest vom eigenen Server, was dort liegt und was gesehen ist. Ändern kann die App dort nur Sammlungen.
    Adresse und Anmeldung bleiben in diesem Browser, sie stehen weder im Abgleich noch im Backup. */
 const JF0 = {url:'', user:'', uid:'', token:'', server:'', device:'', all:[], libs:[], ignore:[], ids:{}, map:{}, last:0};
 let jf = {...JF0}, jfData = null, jfBusy = '', jfError = '', jfRun = 0, jfPick = false;
@@ -2433,12 +2466,12 @@ function jfUrl(v) {
   v = v.trim(); if (!v) return ''; if (!/^\w+:\/\//.test(v)) v = 'https://' + v;
   try { const u = new URL(v); return u.protocol === 'https:' && /\.ts\.net$/.test(u.hostname) && !u.username ? u.origin + u.pathname.replace(/\/web(\/.*)?$/, '').replace(/\/+$/, '') : ''; } catch { return ''; }
 }
-async function jfAsk(path, params = {}, body) {
+async function jfAsk(path, params = {}, body, method = body ? 'POST' : 'GET') {
   const u = new URL(jf.url + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   const auth = {Client:'Filmregal', Device:'Browser', DeviceId:jf.device, Version:VERSION, ...(jf.token ? {Token:jf.token} : {})}, stop = new AbortController(), t = setTimeout(() => stop.abort(), 45000);
   let r, d;
   try {
-    r = await fetch(u, {signal:stop.signal, method:body ? 'POST' : 'GET', body:body ? JSON.stringify(body) : undefined, headers:{Authorization:'MediaBrowser ' + Object.entries(auth).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body ? {'Content-Type':'application/json'} : {})}});
+    r = await fetch(u, {signal:stop.signal, method, body:body ? JSON.stringify(body) : undefined, headers:{Authorization:'MediaBrowser ' + Object.entries(auth).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body ? {'Content-Type':'application/json'} : {})}});
     if (r.ok && r.status !== 204) d = await r.json();
   } catch { throw new Error(T('Der Server antwortet nicht. Ist Tailscale auf diesem Gerät eingeschaltet und Jellyfin gestartet?')); }
   finally { clearTimeout(t); }
@@ -2551,7 +2584,7 @@ function jfList(id, title, list, text, pick) {
 const jfApplyLabel = g => T('{0} Änderungen übernehmen', jfChosen(g, 'rip').length + jfChosen(g, 'seen').length);
 function renderJf() {
   let body;
-  if (!jf.token) body = `<section><h2>${T('Verbinden')}</h2><p>${T('Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Auf dem Server ändert die App nichts.')}</p>
+  if (!jf.token) body = `<section><h2>${T('Verbinden')}</h2><p>${T('Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Deine Filme und Serien dort bleiben unverändert, bearbeiten kannst du nur Sammlungen.')}</p>
     <label for="jurl">${T('Adresse des Servers')}</label><input type="text" id="jurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://name.tailnet.ts.net" value="${esc(jf.url)}">
     <label for="juser">${T('Benutzername bei Jellyfin')}</label><input type="text" id="juser" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(jf.user)}">
     <label for="jpw">${T('Passwort')}</label><input type="password" id="jpw" autocomplete="current-password">
@@ -2571,7 +2604,8 @@ function renderJf() {
       ${jfList('lost', T('Digitalisiert, aber nicht gefunden'), g.lost, T('In Filmregal als digitalisiert markiert, in den gewählten Bibliotheken aber nicht vorhanden.'))}${jfList('extra', T('Nicht in deiner Sammlung'), g.extra, T('Liegt auf dem Server, fehlt aber in deiner Sammlung.'))}
       ${jfList('unknown', T('Nicht zugeordnet'), g.unknown, T('Für diese Titel kennt Jellyfin keine Nummer, die TMDB übersetzen kann.'))}${jfList('hidden', T('Ignoriert'), g.hidden, T('Diese Titel hast du aus dem Vergleich genommen. Hier holst du sie zurück.'))}</section>` : ''}` : ''}`;
   }
-  if (jf.token && !jfBusy) body += `<section><h2>${T('Verbindung')}</h2><p>${T('Angemeldet als {0}', esc(jf.user))}</p><div class="row"><button class="btn danger" data-act="jfoff">${T('Verbindung trennen')}</button></div></section>`;
+  if (jf.token && !jfBusy) body += `<section><h2>${T('Sammlungen')}</h2><p>${T('Lege Sammlungen auf deinem Server an und bestimme, welche Titel hineingehören.')}</p><div class="row"><a href="#sammlungen"><button class="btn" tabindex="-1">${T('Sammlungen verwalten')}</button></a></div></section>
+  <section><h2>${T('Verbindung')}</h2><p>${T('Angemeldet als {0}', esc(jf.user))}</p><div class="row"><button class="btn danger" data-act="jfoff">${T('Verbindung trennen')}</button></div></section>`;
   $('#main').innerHTML = `${pageHead('Jellyfin')}<div class="settings">${body}</div>`;
 }
 async function jfApply() {
@@ -2583,6 +2617,83 @@ async function jfApply() {
   list.forEach(it => items.set(key(it), it)); changes += list.length; Storage.set('changes', changes).catch(() => {});
   undo = [...old.values()]; const y = scrollY; renderJf(); scrollTo(0, y);
   toast(T('{0} Titel geändert.', list.length), T('Rückgängig'));
+}
+/* ---------- Jellyfin-Sammlungen ----------
+   Anlegen, Titel hinzufügen und herausnehmen. Gelöscht wird hier bewusst nichts: Jellyfin kennt dafür nur
+   den allgemeinen Löschbefehl, der bei einem Irrtum auch Filmdateien träfe. */
+let jcList = null, jcError = '', jcTimer = 0, jcRun = 0;
+const jcMembers = new Map, jcCount = c => c.count ?? '', jcUrl = id => '/Collections/' + encodeURIComponent(id) + '/Items';
+const jcFail = e => e.status === 403 ? T('Dein Jellyfin-Benutzer darf keine Sammlungen verwalten. Ein Administrator kann das in Jellyfin in der Benutzerverwaltung erlauben.') : e.status === 400 || e.status === 404 ? T('Jellyfin kennt die Sammlung oder einen der Titel nicht mehr. Vergleiche neu und versuche es noch einmal.') : e.message;
+async function jcLoad() {
+  const d = await jfAsk('/Items', {userId:jf.uid, recursive:true, includeItemTypes:'BoxSet', fields:'ChildCount', sortBy:'SortName', enableImages:false, limit:2000});
+  return jcList = (d.Items || []).map(i => ({id:i.Id, name:i.Name, count:i.ChildCount})).sort((a, b) => a.name.localeCompare(b.name, LOCALE));
+}
+async function jcRead(id) {
+  const d = await jfAsk('/Items', {userId:jf.uid, parentId:id, enableImages:false, limit:2000}), l = (d.Items || []).map(i => ({id:i.Id, name:i.Name, year:i.ProductionYear || '', type:i.Type}));
+  jcMembers.set(id, l); const c = jcList?.find(c => c.id === id); if (c) c.count = l.length; return l;
+}
+// In kleinen Gruppen, damit die Adresse nicht zu lang wird
+async function jcChange(id, ids, add) { for (let i = 0; i < ids.length; i += 40) await jfAsk(jcUrl(id), {ids:ids.slice(i, i + 40).join(',')}, undefined, add ? 'POST' : 'DELETE'); }
+async function jcCreate(name, ids = []) {
+  name = name.trim().replace(/\s+/g, ' ').slice(0, 120); if (!name) throw new Error(T('Gib zuerst einen Namen ein.'));
+  if ((await jcLoad()).some(c => c.name.toLowerCase() === name.toLowerCase())) throw new Error(T('„{0}“ gibt es schon.', name));
+  const d = await jfAsk('/Collections', {name}, undefined, 'POST'); jcList.push({id:d.Id, name, count:0}); jcList.sort((a, b) => a.name.localeCompare(b.name, LOCALE));
+  if (ids.length) await jcChange(d.Id, ids, true); return d.Id;
+}
+const jcSub = r => [{Movie:T('Film'), Series:T('Serie'), BoxSet:T('Sammlung')}[r.type] || '', r.year].filter(Boolean).join(', ');
+const jcRow = (r, act, label, sign) => `<div class="jfline"><div class="jfrow">${esc(r.name)}<span class="sub">${esc(jcSub(r))}</span></div>${act ? `<button class="ibtn" data-act="${act}" data-v="${esc(r.id)}" aria-label="${label}"><span aria-hidden="true">${sign}</span></button>` : `<span class="muted jcin">${label}</span>`}</div>`;
+const jcMemberHtml = l => l.length ? l.map(r => jcRow(r, 'jcdel', T('{0} herausnehmen', esc(r.name)), '×')).join('') : `<p class="muted">${T('Noch keine Titel in dieser Sammlung.')}</p>`;
+function jcFill(box) {
+  const id = box.dataset.jc, l = jcMembers.get(id), c = jcList.find(c => c.id === id); if (!l) return;
+  box.querySelector('.count').textContent = jcCount(c); box.querySelector('.jcm').innerHTML = jcMemberHtml(l); jcHits(box);
+}
+function jcHits(box) {
+  const l = box.jcFound, have = new Set((jcMembers.get(box.dataset.jc) || []).map(r => r.id));
+  if (l) box.querySelector('.jch').innerHTML = l.length ? l.map(r => have.has(r.id) ? jcRow(r, '', T('Schon drin')) : jcRow(r, 'jcadd', T('{0} hinzufügen', esc(r.name)), '+')).join('') : `<p class="muted">${T('Nichts gefunden.')}</p>`;
+}
+async function jcOpen(box) {
+  if (jcMembers.has(box.dataset.jc)) return jcFill(box);
+  try { await jcRead(box.dataset.jc); if (box.isConnected) jcFill(box); } catch (e) { if (box.isConnected) box.querySelector('.jcm').innerHTML = `<p class="err" role="alert">${esc(jcFail(e))}</p>`; }
+}
+function jcSearch(input) {
+  clearTimeout(jcTimer); const box = input.closest('[data-jc]'), q = input.value.trim(), run = ++jcRun;
+  if (q.length < 2) { box.jcFound = null; box.querySelector('.jch').innerHTML = ''; return; }
+  jcTimer = setTimeout(async () => {
+    try {
+      const d = await jfAsk('/Items', {userId:jf.uid, searchTerm:q, recursive:true, includeItemTypes:'Movie,Series', enableImages:false, limit:20}); if (run !== jcRun || !box.isConnected) return;
+      box.jcFound = (d.Items || []).map(i => ({id:i.Id, name:i.Name, year:i.ProductionYear || '', type:i.Type})); jcHits(box);
+    } catch (e) { if (run === jcRun && box.isConnected) box.querySelector('.jch').innerHTML = `<p class="err" role="alert">${esc(e.message)}</p>`; }
+  }, 350);
+}
+async function jcEdit(box, id, item, add) {
+  await jcChange(id, [item.id], add); await jcRead(id); if (box?.isConnected) jcFill(box);
+}
+function renderJc() {
+  const draw = body => $('#main').innerHTML = `${pageHead(T('Sammlungen'))}<div class="settings">${body}</div>`;
+  if (!jf.token) return void draw(`<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#jellyfin"><button class="btn main" tabindex="-1">${T('Jellyfin einrichten')}</button></a></div></section>`);
+  draw(`<section><h2>${T('Neue Sammlung')}</h2><label for="jcn">${T('Name')}</label><input type="text" id="jcn" maxlength="120" autocomplete="off"><div class="row"><button class="btn main" data-act="jcnew">${T('Anlegen')}</button></div><p class="err" id="jcerr" role="alert" hidden></p></section>
+  <section><h2>${T('Auf deinem Server')}</h2>${jcError ? `<p class="err" role="alert">${esc(jcError)}</p><div class="row"><button class="btn" data-act="jcretry">${T('Erneut versuchen')}</button></div>` : !jcList ? `<p role="status">${T('Sammlungen werden gelesen …')}</p>` : !jcList.length ? `<p>${T('Noch keine Sammlungen vorhanden.')}</p>`
+    : `<p class="muted">${T('Tippe auf eine Sammlung, um Titel hinzuzufügen oder herauszunehmen. Deine Filme und Serien bleiben dabei immer auf dem Server.')}</p>` + jcList.map(c => `<details class="jfgroup" data-jc="${esc(c.id)}"><summary><strong>${esc(c.name)}</strong> <span class="count">${jcCount(c)}</span></summary><div class="jcm"><p class="muted" role="status">${T('Wird geladen …')}</p></div><label>${T('Titel hinzufügen')}<input type="search" data-jcq autocomplete="off" placeholder="${T('Auf dem Server suchen')}"></label><div class="jch"></div><p class="jcmore"><a href="${esc(`${jf.url}/web/#/details?id=${encodeURIComponent(c.id)}${jf.server ? '&serverId=' + jf.server : ''}`)}" target="_blank" rel="noopener noreferrer">${T('In Jellyfin umbenennen oder löschen')}</a></p></details>`).join('')}</section>`);
+}
+async function openJc() {
+  jcError = ''; jcList = null; jcMembers.clear(); renderJc(); if (!jf.token) return;
+  try { await jcLoad(); } catch (e) { jcError = jcFail(e); }
+  // Ein schon begonnener Name bleibt stehen
+  if (view === 'sammlungen') { const v = $('#jcn')?.value, f = document.activeElement?.id === 'jcn'; renderJc(); if (v) $('#jcn').value = v; if (f) $('#jcn').focus({preventScroll:true}); }
+}
+// Auswahl aus dem Regal in eine Sammlung legen
+const jcPicked = () => [...selecting].map(k => jf.map[k]).filter(Boolean);
+function renderJcPick(error = '') {
+  const n = jcPicked().length;
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('In Jellyfin-Sammlung legen')}</h2><p>${T('{0} von {1} ausgewählten Titeln liegen auf dem Server.', n, selecting.size)}</p>${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
+  ${n ? `<label for="jcpn">${T('Neue Sammlung')}</label><input type="text" id="jcpn" maxlength="120" autocomplete="off"><div class="row"><button class="btn main" data-act="jcpnew">${T('Anlegen und hinzufügen')}</button></div>
+  ${jcList ? jcList.length ? `<h3>${T('Vorhandene Sammlungen')}</h3><div class="srows jclist">${jcList.map(c => `<button class="jcpick" data-act="jcput" data-v="${esc(c.id)}"><span>${esc(c.name)}</span><span class="count">${jcCount(c)}</span></button>`).join('')}</div>` : '' : error ? '' : `<p class="muted" role="status">${T('Sammlungen werden gelesen …')}</p>`}` : ''}
+  <div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
+}
+async function jcPut(b, job) {
+  const ids = jcPicked(), typed = $('#jcpn').value; $('#bulk').querySelectorAll('[data-act^=jcp]').forEach(x => x.disabled = true);
+  try { const name = await job(ids); if (!$('#bulk').hidden) closeBulk(); if (selecting) actions.selend(); toast(T('{0} Titel liegen jetzt in „{1}“.', ids.length, name)); }
+  catch (e) { if ($('#bulk').hidden) return toast(jcFail(e)); renderJcPick(jcFail(e)); $('#jcpn').value = typed; $('#bulk h2').focus(); }
 }
 function importHtml() {
   if (pendingImport) {
@@ -2640,7 +2751,7 @@ function bulkGroups() {
 function renderBulk() {
   const wish = mode() === 'wish', n = selecting.size, some = Object.values(bulk).some(Boolean);
   $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('{0} Titel ändern', n)}</h2>
-    <div class="srows">${wish ? sheetRow('bset', 'own', T('In die Sammlung'), bulk.own, T('Lassen'), false) : ''}${sheetGroups(bulkGroups(), 'bset', bulk, T('Lassen'))}</div>
+    <div class="srows">${wish ? sheetRow('bset', 'own', T('In die Sammlung'), bulk.own, T('Lassen'), false) : ''}${sheetGroups(bulkGroups(), 'bset', bulk, T('Lassen'))}</div>${jfOn() ? `<div class="row"><button class="btn" data-act="jcpick">${T('In Jellyfin-Sammlung legen')}</button></div>` : ''}
     <div class="row"><button class="btn main" data-act="bapply"${some ? '' : ' disabled'}>${T('Änderungen speichern')}</button><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
 }
 async function applyBulk() {
@@ -2659,6 +2770,7 @@ async function applyBulk() {
   toast(`${T('{0} Titel geändert.', next.length)}`, T('Rückgängig'));
 }
 async function undoBulk() {
+  if (undoJob) { const job = undoJob; undoJob = null; $('#toast').hidden = true; return job(); }
   const list = undo; undo = null; $('#toast').hidden = true;
   if (!list) return;
   // Was inzwischen gelöscht wurde, bleibt gelöscht
@@ -3897,7 +4009,7 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, sammlungen:openJc, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
 // Jeder Reiter merkt sich, wie weit gescrollt war. Unterseiten beginnen immer oben.
 const spots = {}, TABS = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'];
 history.scrollRestoration = 'manual';
@@ -3996,6 +4108,25 @@ const actions = {
   fask(b) { askField = b.dataset.k + ':' + b.dataset.o; redrawFields('[data-act=fkeep]'); }, fkeep() { askField = ''; redrawFields(); },
   fdel(b) { return deleteField(b.dataset.k, b.dataset.o); },
   bclose: closeBulk, bapply: applyBulk, undo: undoBulk,
+  async jcnew(b) {
+    const err = $('#jcerr'); b.disabled = true; err.hidden = true;
+    try { const id = await jcCreate($('#jcn').value); if (view !== 'sammlungen') return; jcError = ''; renderJc(); const box = $(`[data-jc="${CSS.escape(id)}"]`); jcMembers.set(id, []); box.open = true; box.scrollIntoView({block:'center'}); toast(T('Sammlung angelegt.')); }
+    catch (e) { b.disabled = false; err.textContent = jcFail(e); err.hidden = false; }
+  },
+  jcretry: openJc,
+  async jcdel(b) {
+    const box = b.closest('[data-jc]'), id = box.dataset.jc, it = jcMembers.get(id).find(r => r.id === b.dataset.v), at = [...box.querySelectorAll('.jcm .ibtn')].indexOf(b); b.disabled = true;
+    const again = async () => { try { await jcEdit($(`[data-jc="${CSS.escape(id)}"]`), id, it, true); toast(T('Wieder hinzugefügt.')); } catch (e) { toast(jcFail(e)); } };
+    try { await jcEdit(box, id, it, false); const l = box.querySelectorAll('.jcm .ibtn'); (l[Math.min(at, l.length - 1)] || box.querySelector('summary')).focus({preventScroll:true}); toast(T('„{0}“ herausgenommen.', it.name), T('Rückgängig'), again); }
+    catch (e) { b.disabled = false; toast(jcFail(e)); }
+  },
+  async jcadd(b) {
+    const box = b.closest('[data-jc]'), it = box.jcFound.find(r => r.id === b.dataset.v); b.disabled = true;
+    try { await jcEdit(box, box.dataset.jc, it, true); toast(T('„{0}“ hinzugefügt.', it.name)); } catch (e) { b.disabled = false; toast(jcFail(e)); }
+  },
+  async jcpick() { closeBulk(); jcList = null; openSheet(renderJcPick); try { await jcLoad(); if ($('#jcpn') || $('#bulk h2')?.textContent === T('In Jellyfin-Sammlung legen')) { const v = $('#jcpn')?.value; renderJcPick(); if (v) $('#jcpn').value = v; } } catch (e) { if (!$('#bulk').hidden) renderJcPick(jcFail(e)); } },
+  jcpnew(b) { const name = $('#jcpn').value; return jcPut(b, async ids => { await jcCreate(name, ids); return name.trim(); }); },
+  jcput(b) { const c = jcList.find(c => c.id === b.dataset.v); return jcPut(b, async ids => { await jcChange(c.id, ids, true); return c.name; }); },
   design(b) {
     const v = b.dataset.v; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
     landscapes();
@@ -4201,6 +4332,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.dataset.jcq !== undefined) return jcSearch(t);
   if (t.id === 'fq') { filters[mode()].q = t.value; renderList(); }
   else if (t.id === 'sq') { search.q = t.value; search.run++; clearTimeout(search.tab); search.tab = setTimeout(runSearch, 350); }
   else if (t.dataset.ctext) { const it = current(); setCustom(it, t.dataset.ctext, t.value.trim() ? t.value : ''); Storage.put(it).catch(() => {}); }
@@ -4240,6 +4372,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'aq') { e.target.blur(); assignSearch(); }
   if (e.key === 'Enter' && e.target.id === 'pw') $('[data-act=login]').click();
   if (e.key === 'Enter' && e.target.id === 'nk') actions.fadd();
+  if (e.key === 'Enter' && e.target.id === 'jcn') $('[data-act=jcnew]').click();
+  if (e.key === 'Enter' && e.target.id === 'jcpn') $('[data-act=jcpnew]').click();
   if (e.key === 'Enter' && e.target.id?.startsWith('a-k') || e.key === 'Enter' && e.target.id === 'a-format') actions.oadd({dataset:{k:e.target.id.slice(2)}});
   if (e.key === 'Enter' && e.target.id === 'tk') $('[data-act=token]').click();
   if (e.key === 'Tab' && openKey) {
@@ -4251,7 +4385,7 @@ document.addEventListener('keydown', e => {
 // Poster, die nicht laden, geben den Titel darunter frei
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 landscapes();
-document.addEventListener('toggle', e => { if (e.target.matches?.('.jfgroup')) e.target.open ? jfOpen.add(e.target.dataset.id) : jfOpen.delete(e.target.dataset.id); }, true);
+document.addEventListener('toggle', e => { if (e.target.dataset?.jc) { if (e.target.open) jcOpen(e.target); } else if (e.target.matches?.('.jfgroup')) e.target.open ? jfOpen.add(e.target.dataset.id) : jfOpen.delete(e.target.dataset.id); }, true);
 addEventListener('hashchange', route);
 
 (async () => {
