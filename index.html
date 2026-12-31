@@ -127,7 +127,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .sec{border-top:1px solid var(--line);padding:18px 0}
 .sec>h2{margin-bottom:12px} .sec>h2,.sec .ihead h2,.sec .fhead h2{font-size:20px}
 .three{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.three .btn{padding:10px 4px;font-size:15px}
+.three .btn{padding:10px 4px;font-size:15px} .three.low{margin-top:8px} .three a{display:block} .three a .btn{width:100%;height:100%}
 .ico{display:grid;place-items:center} .ico svg{width:26px;height:26px} .ico svg[viewBox="0 0 30 12"]{width:38px;height:15.2px} .ico.on .heart{fill:currentColor}
 .season .ico{min-width:58px} .season .ico svg{width:22px;height:22px} .season .ico svg[viewBox="0 0 30 12"]{width:32px;height:12.8px}
 .stars{display:flex;margin-left:-6px}
@@ -281,7 +281,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+2){--tone:#a9c5ee} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+3){--tone:#f0c48f} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n+4){--tone:#d1b9ee} :root[data-theme="16bit"] .settings:not(.stats) section:nth-of-type(5n){--tone:#f0adc0}
 @media (prefers-reduced-motion:no-preference){:root[data-theme="16bit"] nav a[aria-current] .px{animation:hop 1s steps(1) infinite}}
 @keyframes hop{50%{transform:translateY(-2px)}}
-:root[data-theme="16bit"] .three{gap:6px;margin:0 -6px} :root[data-theme="16bit"] .three .btn{padding:10px 0;font-size:15px;min-width:0}
+:root[data-theme="16bit"] .three{gap:6px;margin:0 -6px} :root[data-theme="16bit"] .three .btn{padding:10px 0;font-size:15px;min-width:0} :root[data-theme="16bit"] .three.low{margin-top:8px} :root[data-theme="16bit"] .three a .btn{width:calc(100% - 6px);height:calc(100% - 6px)}
 @media (max-width:350px){:root[data-theme="16bit"] .three .btn{font-size:13px} :root[data-theme="16bit"] .season{grid-template-columns:1fr 1fr} :root[data-theme="16bit"] .season>div{grid-column:1/-1}}
 /* ---------- Design „Brutalismus“: Sichtbeton mit Schalungsfugen und Ankerlöchern ---------- */
 /* Schriften unter SIL Open Font License 1.1 (https://scripts.sil.org/OFL):
@@ -386,6 +386,7 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Nicht in Jellyfin gefunden': 'Not found in Jellyfin',
   '{0} Titel ignoriert, zu finden unter „Ignoriert“.': '{0} title ignored, see “Ignored”.|{0} titles ignored, see “Ignored”.',
   'Wieder im Vergleich.': 'Back in the comparison.',
   '{0} ignorieren': 'Ignore {0}',
@@ -2366,7 +2367,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.53';
+const VERSION = '1.54';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), lose:T('Weitere Titel')};
@@ -2422,6 +2423,10 @@ function renderMore() {
 const JF0 = {url:'', user:'', uid:'', token:'', server:'', device:'', all:[], libs:[], ignore:[], ids:{}, map:{}, last:0};
 let jf = {...JF0}, jfData = null, jfBusy = '', jfError = '', jfRun = 0, jfPick = false;
 const jfSkip = new Set(), jfOpen = new Set(), saveJf = () => persist(() => Storage.set('jellyfin', jf));
+// Eigenes Zeichen für Jellyfin: eine kleine Qualle, nicht das Logo des Projekts
+const JELLY = menuIcon('M4 13a8 8.5 0 0 1 16 0c0 1.7-1.3 2.2-2.7 1.3-1.7 1.3-3.5 1.3-5.3 0-1.8 1.3-3.6 1.3-5.3 0C5.3 15.2 4 14.7 4 13ZM9.5 9.5v.8M14.5 9.5v.8M7 17.5c1.2 1.3-1 2.3 0 4M12 17.5c1.2 1.5-1.2 2.5 0 4.5M17 17.5c1.2 1.3-1 2.3 0 4', ['...######...', '..########..', '.##########.', '.##.####.##.', '.##.####.##.', '.##########.', '.##########.', '..#.#..#.#..', '.#..#..#..#.', '.#.#....#.#.', '..#.#..#.#..', '....#..#....']);
+const jfOn = () => !!jf.token && Object.keys(jf.map).length > 0;
+const jfButton = k => jfLink(k) ? `<a href="${esc(jfLink(k))}" target="_blank" rel="noopener noreferrer" aria-label="${T('In Jellyfin öffnen')}" title="${T('In Jellyfin öffnen')}"><button class="btn ico" tabindex="-1" aria-hidden="true">${JELLY}</button></a>` : `<button class="btn ico" disabled aria-label="${T('Nicht in Jellyfin gefunden')}" title="${T('Nicht in Jellyfin gefunden')}">${JELLY}</button>`;
 const jfLink = k => jf.token && jf.map[k] ? `${jf.url}/web/#/details?id=${jf.map[k]}${jf.server ? '&serverId=' + jf.server : ''}` : '';
 // Die Seite darf sich nur mit Tailscale-Adressen verbinden, so steht die eigene Adresse nirgends im Code
 function jfUrl(v) {
@@ -3475,10 +3480,11 @@ function renderDetail() {
   const facts = [[T('Erschienen'), it.date ? new Date(it.date + 'T12:00').toLocaleDateString(LOCALE, {dateStyle:'long'}) : ''], [T('Laufzeit'), it.runtime ? `${T('{0} Minuten', it.runtime)}` : ''], [T('Genre'), tmdbText(it, 'genres').join(', ')], [T('Reihe'), tmdbText(it, 'series')], [it.type === 'tv' ? T('Idee') : T('Regie'), it.by.join(', ')], [T('Besetzung'), it.cast.join(', ')], [T('Barcode'), (it.barcodes || []).join(', ')], [T('Bewertungen'), extFact(it)]].filter(f => f[1]);
   // Symbole statt Text. Der Name steht für Vorleseprogramme und als Hinweis beim Zeigen mit der Maus dabei.
   const b = (f, l) => { const n = f === 'seen' ? seenState(it) : +!!it[f]; return `<button class="btn ico${it[f] ? ' on' : ''}" title="${f === 'seen' ? SEEN[n] : l}" aria-pressed="${f === 'seen' && n === 1 ? 'mixed' : !!it[f]}" data-act="set" data-v="${f}">${f === 'seen' ? EYES[n] : ICONS[f]}<span class="sr">${l}</span></button>`; };
+  const ripBtn = it.own && isOn('ripped', it.type) ? b('ripped', T('Digitalisiert')) : '';
   el.innerHTML = `<div class="dbar"><button data-act="close">${BACK}${T('Zurück')}</button></div><div class="dbody">
   <div class="dhead">${caseHtml(it)}<div><h1>${esc(nameOf(it) || T('Wird geladen …'))}</h1><span class="sub">${it.type === 'tv' ? T('Serie') : T('Film')}${year(it) ? ', ' + esc(year(it)) : ''}</span><div class="scores" id="extbox">${extHtml(it)}</div></div></div>
   ${detailError ? `<p class="err">${esc(detailError)}</p>` : ''}
-  ${it.title ? `<div class="sec"><div class="three">${b('own', T('Sammlung'))}${isOn('seen', listOf(it)) ? b('seen', T('Gesehen')) : ''}${b('wish', T('Wunsch'))}${it.own && isOn('ripped', it.type) ? b('ripped', T('Digitalisiert')) : ''}</div>${saved && !it.own && !it.wish ? `<p class="muted" style="margin:12px 0 0">${T('Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.')}</p>` : ''}${jfLink(key(it)) ? `<div class="row" style="margin-top:14px"><a href="${esc(jfLink(key(it)))}" target="_blank" rel="noopener noreferrer"><button class="btn" tabindex="-1">${T('In Jellyfin öffnen')}</button></a></div>` : ''}</div>
+  ${it.title ? `<div class="sec"><div class="three">${b('own', T('Sammlung'))}${isOn('seen', listOf(it)) ? b('seen', T('Gesehen')) : ''}${b('wish', T('Wunsch'))}${jfOn() ? '' : ripBtn}</div>${jfOn() && (ripBtn || jfLink(key(it))) ? `<div class="three low">${ripBtn}${jfButton(key(it))}</div>` : ''}${saved && !it.own && !it.wish ? `<p class="muted" style="margin:12px 0 0">${T('Weder in der Sammlung noch auf der Wunschliste. Du findest den Titel unter „Mehr“.')}</p>` : ''}</div>
   ${it.seasons && it.seasons.length ? `<div class="sec"><h2>${T('Staffeln')}</h2>${it.seasons.map(s => {
     const out = isOut(s) || (s.n === 0 && (!s.date || s.date <= today()));
     const info = `${s.eps} ${s.eps === 1 ? T('Folge') : T('Folgen')}${s.date ? ', ' + s.date.slice(0, 4) : ''}`;
