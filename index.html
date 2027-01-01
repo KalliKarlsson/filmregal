@@ -175,6 +175,10 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.jcpick .sub{display:block;font-weight:400} .rgroup{margin:12px 0;padding:14px 12px;border:1px solid var(--line);border-radius:12px} .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px} .between{margin:0;text-align:center;font-weight:700} .join{margin:0 0 12px!important;padding:0!important} .settings .row+p.muted{margin-top:12px}
+.cond{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)} .cond>*{margin:0!important;width:100%;min-width:0} .cond .ibtn{width:44px} .cond [data-rv]{grid-column:1} .cond{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px} .cond select[data-ro]{grid-column:2/4} .cond [data-rv]{grid-column:1/3}
+@media (min-width:640px){.cond{grid-template-columns:1fr 1fr 1.5fr 44px} .cond select[data-ro]{grid-column:2} .cond [data-rv]{grid-column:3}}
+:root[data-theme="16bit"] .rgroup,:root[data-theme="brutal"] .rgroup,:root[data-theme="bauhaus"] .rgroup{border-width:3px;border-radius:0}
 .menu{list-style:none;margin:0;padding:0} .menu li+li{border-top:1px solid var(--line)} .menu a{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;text-decoration:none}
 .micon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--surface)} .micon svg{width:24px;height:24px} .mtext{flex:1;min-width:0} .mtext strong{display:block;font-size:18px;line-height:1.3} .mtext span{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .mgo{flex:none;color:var(--soft);transform:scaleX(-1)} .mgo svg{width:20px;height:20px;vertical-align:middle}
 .ihead{display:flex;align-items:center;margin:-8px 0 0} .ihead h2{margin:0}
@@ -388,6 +392,53 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'enthält': 'contains',
+  'ist genau': 'is exactly',
+  'enthält nicht': 'does not contain',
+  'mindestens': 'at least',
+  'höchstens': 'at most',
+  'genau': 'exactly',
+  'ist': 'is',
+  'ist nicht': 'is not',
+  'Land': 'Country',
+  'Meine Bewertung': 'My rating',
+  'IMDb-Wertung': 'IMDb rating',
+  'UND': 'AND',
+  'ODER': 'OR',
+  'Automatische Sammlungen': 'Automatic collections',
+  'Lege Regeln fest, zum Beispiel nach Filmreihe oder Regie. Passende Titel auf dem Server kommen dann von selbst in die Sammlung.': 'Set rules, for example by film series or director. Matching titles on the server are then put into the collection by themselves.',
+  'Neue Regel': 'New rule',
+  'Wird aktualisiert …': 'Updating …',
+  'Jetzt aktualisieren': 'Update now',
+  '{0} Titel automatisch einsortiert.': '{0} title sorted in automatically.|{0} titles sorted in automatically.',
+  '{0} Titel automatisch herausgenommen.': '{0} title taken out automatically.|{0} titles taken out automatically.',
+  'Alles auf dem neuesten Stand.': 'Everything is up to date.',
+  'Wert': 'Value',
+  'Bitte wählen': 'Please choose',
+  'Angabe': 'Detail',
+  'Bedingung entfernen': 'Remove condition',
+  'Regel': 'Rule',
+  'Name der Sammlung': 'Name of the collection',
+  'Umbenennen kannst du die Sammlung in Jellyfin.': 'You can rename the collection in Jellyfin.',
+  'Gibt es schon eine Sammlung mit diesem Namen, wird sie ergänzt.': 'If a collection with this name already exists, titles are added to it.',
+  'Bedingungen': 'Conditions',
+  'So werden die Gruppen verbunden:': 'How the groups are combined:',
+  'Gruppe {0}': 'Group {0}',
+  'Bedingung hinzufügen': 'Add condition',
+  'Gruppe hinzufügen': 'Add group',
+  'UND: Alles muss zutreffen. ODER: Eines davon genügt.': 'AND: everything must match. OR: one match is enough.',
+  'Ausgenommen': 'Excluded',
+  'Diese Titel hast du aus der Sammlung genommen. Die Regel legt sie nicht wieder hinein.': 'You took these titles out of the collection. The rule will not put them back.',
+  'Wieder zulassen': 'Allow again',
+  'Speichern und anwenden': 'Save and apply',
+  'Regel löschen': 'Delete rule',
+  'Vorschau': 'Preview',
+  'Passende Titel auf dem Server': 'Matching titles on the server',
+  'Noch passt kein Titel auf dem Server.': 'No title on the server matches yet.',
+  'Weitere Treffer, die nicht auf dem Server liegen: {0}': 'Other matches that are not on the server: {0}',
+  'Für „{0}“ gibt es schon eine Regel.': 'There is already a rule for “{0}”.',
+  'Fülle alle Bedingungen aus oder entferne die leeren.': 'Fill in all conditions or remove the empty ones.',
+  'Regel gelöscht. Die Sammlung bleibt, wie sie ist.': 'Rule deleted. The collection stays as it is.',
   'Zu Sammlung hinzufügen': 'Add to collection',
   'Dein Jellyfin-Benutzer darf keine Sammlungen verwalten. Ein Administrator kann das in Jellyfin in der Benutzerverwaltung erlauben.': 'Your Jellyfin user may not manage collections. An administrator can allow this in the user settings of Jellyfin.',
   'Jellyfin kennt die Sammlung oder einen der Titel nicht mehr. Vergleiche neu und versuche es noch einmal.': 'Jellyfin no longer knows the collection or one of the titles. Compare again and retry.',
@@ -2401,10 +2452,10 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.56';
+const VERSION = '1.57';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
-const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin'};
-const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', lose:T('Weitere Titel')};
+const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
+const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
 const pageHead = title => `<div class="top"><h1${title.length > 9 ? ' class="long"' : ''}>${title}</h1></div>${PARENT[view] ? `<p class="up"><a href="#${PARENT[view]}">${BACK}${PAGE[PARENT[view]]}</a></p>` : ''}`;
 const menuIcon = (d, rows) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="${rows.map((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
 const MENU_ICONS = {
@@ -2533,7 +2584,7 @@ async function jfCompare() {
       const bad = results.find(r => r.status === 'rejected'); if (bad) throw bad.reason;
     }
     if (!live()) return;
-    jfData = {movie:found.movie, tv:found.tv, unknown, kinds}; jf.map = map; jf.last = Date.now(); jfSkip.clear(); await saveJf();
+    jfData = {movie:found.movie, tv:found.tv, unknown, kinds}; jf.map = map; jf.last = Date.now(); jfSkip.clear(); await saveJf(); setTimeout(runRules);
   } catch (e) { if (!live()) return; jfError = e.message; }
   jfBusy = ''; if (view === 'jellyfin') { const y = scrollY; renderJf(); scrollTo(0, y); }
 }
@@ -2673,6 +2724,7 @@ function renderJc() {
   const draw = body => $('#main').innerHTML = `${pageHead(T('Sammlungen'))}<div class="settings">${body}</div>`;
   if (!jf.token) return void draw(`<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#jellyfin"><button class="btn main" tabindex="-1">${T('Jellyfin einrichten')}</button></a></div></section>`);
   draw(`<section><h2>${T('Neue Sammlung')}</h2><label for="jcn">${T('Name')}</label><input type="text" id="jcn" maxlength="120" autocomplete="off"><div class="row"><button class="btn main" data-act="jcnew">${T('Anlegen')}</button></div><p class="err" id="jcerr" role="alert" hidden></p></section>
+  <section id="rules">${rulesHtml()}</section>
   <section><h2>${T('Auf deinem Server')}</h2>${jcError ? `<p class="err" role="alert">${esc(jcError)}</p><div class="row"><button class="btn" data-act="jcretry">${T('Erneut versuchen')}</button></div>` : !jcList ? `<p role="status">${T('Sammlungen werden gelesen …')}</p>` : !jcList.length ? `<p>${T('Noch keine Sammlungen vorhanden.')}</p>`
     : `<p class="muted">${T('Tippe auf eine Sammlung, um Titel hinzuzufügen oder herauszunehmen. Deine Filme und Serien bleiben dabei immer auf dem Server.')}</p>` + jcList.map(c => `<details class="jfgroup" data-jc="${esc(c.id)}"><summary><strong>${esc(c.name)}</strong> <span class="count">${jcCount(c)}</span></summary><div class="jcm"><p class="muted" role="status">${T('Wird geladen …')}</p></div><label>${T('Titel hinzufügen')}<input type="search" data-jcq autocomplete="off" placeholder="${T('Auf dem Server suchen')}"></label><div class="jch"></div><p class="jcmore"><a href="${esc(`${jf.url}/web/#/details?id=${encodeURIComponent(c.id)}${jf.server ? '&serverId=' + jf.server : ''}`)}" target="_blank" rel="noopener noreferrer">${T('In Jellyfin umbenennen oder löschen')}</a></p></details>`).join('')}</section>`);
 }
@@ -2682,6 +2734,125 @@ async function openJc() {
   // Ein schon begonnener Name bleibt stehen
   if (view === 'sammlungen') { const v = $('#jcn')?.value, f = document.activeElement?.id === 'jcn'; renderJc(); if (v) $('#jcn').value = v; if (f) $('#jcn').focus({preventScroll:true}); }
 }
+/* ---------- Automatische Jellyfin-Sammlungen ----------
+   Eine Regel besteht aus Gruppen, eine Gruppe aus Bedingungen. Beides lässt sich mit UND oder ODER verbinden.
+   Die App füllt danach die Sammlung auf dem Server. Heraus nimmt sie nur, was sie selbst hineingelegt hat. */
+let rules = [], rEdit = null, rulesBusy = false, rulesNote = '', ruleTimer = 0;
+// Angaben zu Titeln, die nur auf dem Server liegen und nicht in der App
+let extraMeta = {};
+const saveRules = () => persist(() => Storage.set('rules', rules));
+const RULE_OPS = {text:[['has', T('enthält')], ['is', T('ist genau')], ['not', T('enthält nicht')]], num:[['min', T('mindestens')], ['max', T('höchstens')], ['eq', T('genau')]], list:[['is', T('ist')], ['not', T('ist nicht')]], bool:[['is', T('ist')]]};
+// [Kennung, Name, Art, Werte eines Titels, Auswahl bei Listen]
+function ruleFields() {
+  const yes = [['ja', T('Ja')], ['nein', T('Nein')]], pairs = l => l.sort((a, b) => a[1].localeCompare(b[1], LOCALE));
+  const genres = new Map, lands = new Set; for (const i of ruleTitles()) { i.genres.forEach((g, n) => genres.set(g, EN && i.en?.genres?.length === i.genres.length ? i.en.genres[n] : g)); i.countries.forEach(c => lands.add(c)); }
+  const own = fields.filter(f => f.id === 'format' || f.id === 'awards' || f.type === 'awards' || /^k/.test(f.id)).map(f => f.type === 'awards' ? [f.id, f.name, 'list', i => AWARDS.filter(a => hasValue(i, 'awards:' + a.id)).map(a => a.id), AWARDS.map(a => [a.id, a.name])]
+    : f.type === 'num' ? [f.id, f.name, 'num', i => [i.custom?.[f.id]]] : f.type === 'text' ? [f.id, f.name, 'text', i => [i.custom?.[f.id]]] : f.type === 'bool' ? [f.id, f.name, 'bool', i => [hasValue(i, f.id) ? 'ja' : 'nein'], yes]
+    : f.type === 'list' ? [f.id, f.name, 'list', i => active(f).filter(o => hasValue(i, f.id + ':' + o.id)).map(o => o.id), active(f).map(o => [o.id, o.name])] : null).filter(Boolean);
+  return [['title', T('Titel'), 'text', i => [i.title, i.en?.title, ...i.alt]], ['series', T('Filmreihe'), 'text', i => [i.series, i.en?.series]], ['by', T('Regie'), 'text', i => i.by], ['cast', T('Besetzung'), 'text', i => i.cast],
+    ['genre', T('Genre'), 'list', i => i.genres, pairs([...genres])], ['country', T('Land'), 'list', i => i.countries, pairs([...lands].map(c => [c, landName(c)]))], ['year', T('Jahr'), 'num', i => [+year(i) || null]], ['runtime', T('Laufzeit in Minuten'), 'num', i => [i.runtime || null]],
+    ['type', T('Film oder Serie'), 'list', i => [i.type], [['movie', T('Film')], ['tv', T('Serie')]]], ['rating', T('Meine Bewertung'), 'num', i => [i.rating || null]], ['seen', T('Gesehen'), 'bool', i => [i.seen ? 'ja' : 'nein'], yes], ['imdb', T('IMDb-Wertung'), 'num', i => [i.ext?.imdb ?? null]], ...own];
+}
+const ruleNum = v => { const n = parseFloat(String(v).trim().replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const condReady = (c, F) => { const f = F.get(c.f); return !!f && (f[2] === 'num' ? ruleNum(c.v) !== null : f[2] === 'text' ? !!norm(c.v) : !!c.v); };
+function condHit(c, i, F) {
+  const f = F.get(c.f), l = (f[3](i) || []).filter(v => v !== null && v !== undefined && v !== '');
+  if (f[2] === 'num') { const n = ruleNum(c.v); return l.some(v => c.o === 'min' ? v >= n : c.o === 'max' ? v <= n : v === n); }
+  if (f[2] === 'text') { const q = norm(c.v), t = l.map(norm); return c.o === 'not' ? !t.some(v => v.includes(q)) : c.o === 'is' ? t.includes(q) : t.some(v => v.includes(q)); }
+  return c.o === 'not' ? !l.includes(c.v) : l.includes(c.v);
+}
+// Unfertige Bedingungen zählen nicht. Ohne fertige Bedingung passt nichts.
+function ruleTest(rule, F = new Map(ruleFields().map(f => [f[0], f]))) {
+  const groups = rule.groups.map(g => ({join:g.join, conds:g.conds.filter(c => condReady(c, F))})).filter(g => g.conds.length), hit = (join, l, fn) => join === 'or' ? l.some(fn) : l.every(fn);
+  return i => groups.length > 0 && hit(rule.join, groups, g => hit(g.join, g.conds, c => condHit(c, i, F)));
+}
+const ruleKnown = i => i.metaV === META;
+const ruleTitles = () => [...[...items.values()].filter(i => i.own || i.wish || jf.map[key(i)]), ...Object.entries(extraMeta).filter(([k]) => jf.map[k] && !items.has(k)).map(([, i]) => i)];
+function cleanRule(r) {
+  const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', j = v => v === 'or' ? 'or' : 'and';
+  if (!r || typeof r !== 'object' || !s(r.name, 120).trim() || !Array.isArray(r.groups)) return null;
+  const groups = r.groups.slice(0, 20).map(g => ({join:j(g?.join), conds:(Array.isArray(g?.conds) ? g.conds : []).slice(0, 50).map(c => ({f:s(c?.f, 40), o:['has', 'is', 'not', 'min', 'max', 'eq'].includes(c?.o) ? c.o : 'is', v:s(c?.v, 200)})).filter(c => c.f)})).filter(g => g.conds.length), keys = l => (Array.isArray(l) ? l : []).filter(k => /^(movie|tv)\/\d+$/.test(k));
+  return groups.length ? {id:/^r\w{1,40}$/.test(r.id) ? r.id : newId('r'), name:s(r.name, 120).trim(), join:j(r.join), groups, skip:keys(r.skip), added:keys(r.added), jid:s(r.jid, 64)} : null;
+}
+// Angaben für Titel nachladen, die auf dem Server liegen, aber nicht in der App stehen
+async function loadExtra() {
+  const need = Object.keys(jf.map).filter(k => !items.has(k) && extraMeta[k]?.metaV !== META), todo = [...need]; let bad = 0, n = 0;
+  for (const k of Object.keys(extraMeta)) if (!jf.map[k] || items.has(k)) delete extraMeta[k];
+  await Promise.all([1, 2, 3, 4].map(async () => { while (todo.length && bad < 5) { const k = todo.shift(), [type, id] = k.split('/'); try { extraMeta[k] = {...fromResult({id:+id}, type), ...await fetchMeta(type, +id)}; n++; } catch { bad++; } } }));
+  if (n) Storage.set('extraMeta', extraMeta).catch(() => {});
+}
+// Ein Titel, den der Server nicht mehr kennt, soll die übrigen nicht aufhalten
+async function ruleChange(id, ids, add) {
+  if (!ids.length) return [];
+  try { await jcChange(id, ids, add); return ids; } catch (e) { if (e.status !== 400 && e.status !== 404 || ids.length === 1) { if (e.status === 400 || e.status === 404) return []; throw e; } }
+  const done = []; for (const x of ids) done.push(...await ruleChange(id, [x], add)); return done;
+}
+async function runRules(only) {
+  if (rulesBusy || !jf.token || !rules.length) return; rulesBusy = true; rulesNote = ''; drawRules(); let plus = 0, minus = 0;
+  try {
+    await loadExtra(); await jcLoad();
+    for (const rule of rules.filter(r => !only || r.id === only)) {
+      const test = ruleTest(rule), all = new Map(ruleTitles().map(i => [key(i), i])), skip = new Set(rule.skip), want = [...all].filter(([k, i]) => jf.map[k] && ruleKnown(i) && !skip.has(k) && test(i)).map(([k]) => k);
+      let c = jcList.find(c => c.id === rule.jid) || jcList.find(c => c.name.toLowerCase() === rule.name.toLowerCase());
+      if (!c) { if (!want.length) continue; const id = await jcCreate(rule.name); c = jcList.find(x => x.id === id); rule.added = []; }
+      rule.jid = c.id; const have = new Set((await jcRead(c.id)).map(r => r.id)), add = want.filter(k => !have.has(jf.map[k]));
+      // Nur Eigenes und nur bei bekannten Angaben wieder herausnehmen
+      const drop = rule.added.filter(k => jf.map[k] && have.has(jf.map[k]) && all.has(k) && ruleKnown(all.get(k)) && !want.includes(k));
+      const put = new Set(await ruleChange(c.id, add.map(k => jf.map[k]), true)); await ruleChange(c.id, drop.map(k => jf.map[k]), false);
+      rule.added = [...new Set([...rule.added.filter(k => !drop.includes(k)), ...add.filter(k => put.has(jf.map[k]))])]; plus += put.size; minus += drop.length; rule.at = Date.now();
+      if (put.size || drop.length) await jcRead(c.id); await saveRules();
+    }
+    if (plus || minus) toast([plus && T('{0} Titel automatisch einsortiert.', plus), minus && T('{0} Titel automatisch herausgenommen.', minus)].filter(Boolean).join(' '));
+    else rulesNote = T('Alles auf dem neuesten Stand.');
+  } catch (e) { rulesNote = jcFail(e); await saveRules(); }
+  rulesBusy = false; drawRules();
+}
+const ruleText = r => {
+  const F = new Map(ruleFields().map(f => [f[0], f])), and = {and:` ${T('UND')} `, or:` ${T('ODER')} `};
+  const cond = c => { const f = F.get(c.f); return f ? `${f[1]} ${(RULE_OPS[f[2]].find(o => o[0] === c.o) || RULE_OPS[f[2]][0])[1]} „${f[4]?.find(v => v[0] === c.v)?.[1] || c.v}“` : '?'; };
+  return r.groups.map(g => { const t = g.conds.map(cond).join(and[g.join]); return r.groups.length > 1 && g.conds.length > 1 ? `(${t})` : t; }).join(and[r.join]);
+};
+const rulesHtml = () => `<h2>${T('Automatische Sammlungen')}</h2><p class="muted">${T('Lege Regeln fest, zum Beispiel nach Filmreihe oder Regie. Passende Titel auf dem Server kommen dann von selbst in die Sammlung.')}</p>
+  ${rules.map(r => `<button class="jcpick" data-act="ruleedit" data-v="${r.id}"><span>${esc(r.name)}<span class="sub">${esc(ruleText(r))}</span></span><span class="count">${r.added.length || ''}</span></button>`).join('')}
+  <div class="row"><button class="btn main" data-act="rulenew">${T('Neue Regel')}</button>${rules.length ? `<button class="btn" data-act="rulerun"${rulesBusy ? ' disabled' : ''}>${rulesBusy ? T('Wird aktualisiert …') : T('Jetzt aktualisieren')}</button>` : ''}</div>
+  <p class="muted" role="status">${rulesNote ? esc(rulesNote) : ''}</p>`;
+function drawRules() { const el = $('#rules'); if (el) el.innerHTML = rulesHtml(); }
+const newCond = () => ({f:'title', o:'has', v:''});
+function condHtml(c, g, n, F) {
+  const f = F.get(c.f) || F.get('title'), at = `${g}-${n}`, opt = (l, v) => l.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  const value = f[2] === 'text' ? `<input type="text" data-rv="${at}" value="${esc(c.v)}" maxlength="200" list="rl${at}" autocomplete="off" aria-label="${T('Wert')}"><datalist id="rl${at}"></datalist>` : f[2] === 'num' ? `<input type="text" inputmode="decimal" data-rv="${at}" value="${esc(c.v)}" maxlength="12" autocomplete="off" aria-label="${T('Wert')}">`
+    : `<select data-rv="${at}" aria-label="${T('Wert')}"><option value="">${T('Bitte wählen')}</option>${opt(f[4], c.v)}</select>`;
+  return `<div class="cond"><select data-rf="${at}" aria-label="${T('Angabe')}">${opt([...F.values()].map(x => [x[0], x[1]]), f[0])}</select><select data-ro="${at}" aria-label="${T('Vergleich')}">${opt(RULE_OPS[f[2]], c.o)}</select>${value}<button class="ibtn" data-act="conddel" data-v="${at}" aria-label="${T('Bedingung entfernen')}"><span aria-hidden="true">×</span></button></div>`;
+}
+const joinHtml = (attr, v) => `<div class="chips join" role="group">${[['and', T('UND')], ['or', T('ODER')]].map(([k, t]) => `<button class="chip" data-act="rulejoin" data-k="${attr}" data-v="${k}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>`;
+function renderRule() {
+  if (!jf.token) return renderJc(); if (!rEdit) rEdit = {id:'', name:'', join:'or', groups:[{join:'and', conds:[newCond()]}], skip:[], added:[], jid:''};
+  const F = new Map(ruleFields().map(f => [f[0], f])), r = rEdit, many = r.groups.length > 1;
+  $('#main').innerHTML = `${pageHead(T('Regel'))}<div class="settings"><section><h2>${T('Name der Sammlung')}</h2><input type="text" id="rname" maxlength="120" autocomplete="off" aria-label="${T('Name der Sammlung')}" value="${esc(r.name)}"${r.id && r.jid ? ' disabled' : ''}><p class="muted">${r.id && r.jid ? T('Umbenennen kannst du die Sammlung in Jellyfin.') : T('Gibt es schon eine Sammlung mit diesem Namen, wird sie ergänzt.')}</p></section>
+  <section><h2>${T('Bedingungen')}</h2>${many ? `<p>${T('So werden die Gruppen verbunden:')}</p>${joinHtml('rule', r.join)}` : ''}
+  ${r.groups.map((g, n) => `${n ? `<p class="between">${r.join === 'or' ? T('ODER') : T('UND')}</p>` : ''}<div class="rgroup">${many ? `<div class="rhead"><strong>${T('Gruppe {0}', n + 1)}</strong><button class="btn small" data-act="groupdel" data-v="${n}">${T('Entfernen')}</button></div>` : ''}${g.conds.length > 1 ? joinHtml(String(n), g.join) : ''}${g.conds.map((c, m) => condHtml(c, n, m, F)).join('')}<button class="btn small" data-act="condadd" data-v="${n}">${T('Bedingung hinzufügen')}</button></div>`).join('')}
+  <div class="row"><button class="btn" data-act="groupadd">${T('Gruppe hinzufügen')}</button></div><p class="muted">${T('UND: Alles muss zutreffen. ODER: Eines davon genügt.')}</p></section>
+  <section id="rprev"></section>
+  ${r.skip.length ? `<section><h2>${T('Ausgenommen')}</h2><p class="muted">${T('Diese Titel hast du aus der Sammlung genommen. Die Regel legt sie nicht wieder hinein.')}</p>${r.skip.map(k => `<div class="jfline"><div class="jfrow">${esc(ruleName(k))}</div><button class="btn small" data-act="ruleallow" data-v="${k}">${T('Wieder zulassen')}</button></div>`).join('')}</section>` : ''}
+  <section><p class="err" id="rerr" role="alert" hidden></p><div class="row"><button class="btn main" data-act="rulesave">${T('Speichern und anwenden')}</button><a href="#sammlungen"><button class="btn" tabindex="-1">${T('Abbrechen')}</button></a>${r.id ? `<button class="btn danger" data-act="ruledel">${T('Regel löschen')}</button>` : ''}</div></section></div>`;
+  document.querySelectorAll('[data-rv][list]').forEach(fillHints); rulePreview();
+}
+const ruleName = k => { const i = items.get(k) || extraMeta[k]; return i ? nameOf(i) : k; };
+const condAt = at => { const [g, n] = at.split('-'); return rEdit.groups[g].conds[n]; };
+// Vorschläge aus den eigenen Titeln, damit Namen richtig geschrieben sind
+function fillHints(input) {
+  const f = ruleFields().find(f => f[0] === condAt(input.dataset.rv).f), q = norm(input.value), n = new Map; if (!f || f[0] === 'title') return;
+  for (const i of ruleTitles()) for (const v of new Set((f[0] === 'series' ? [tmdbText(i, 'series')] : f[3](i)).filter(Boolean))) if (!q || norm(v).includes(q)) n.set(v, (n.get(v) || 0) + 1);
+  const list = input.parentElement.querySelector('datalist'); if (list) list.innerHTML = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], LOCALE)).slice(0, 12).map(([v]) => `<option value="${esc(v)}"></option>`).join('');
+}
+function rulePreview() {
+  const box = $('#rprev'); if (!box || !rEdit) return;
+  const open = box.querySelector('details')?.open, test = ruleTest(rEdit), hits = ruleTitles().filter(i => test(i) && !rEdit.skip.includes(key(i))).sort(byTitle), on = hits.filter(i => jf.map[key(i)]), off = hits.length - on.length;
+  box.innerHTML = `<h2>${T('Vorschau')}</h2>${on.length ? `<details class="jfgroup"${open ? ' open' : ''}><summary><strong>${T('Passende Titel auf dem Server')}</strong> <span class="count">${on.length}</span></summary>${on.map(i => `<div class="jfline"><div class="jfrow">${esc(nameOf(i))}<span class="sub">${[i.type === 'tv' ? T('Serie') : T('Film'), year(i)].filter(Boolean).join(', ')}</span></div></div>`).join('')}</details>` : `<p>${T('Noch passt kein Titel auf dem Server.')}</p>`}${off ? `<p class="muted">${T('Weitere Treffer, die nicht auf dem Server liegen: {0}', off)}</p>` : ''}`;
+}
+function openRule() { if (jf.token && Object.keys(jf.map).some(k => !items.has(k) && extraMeta[k]?.metaV !== META)) loadExtra().then(() => { if (view === 'regel') { document.querySelectorAll('[data-rv][list]').forEach(fillHints); rulePreview(); } }); renderRule(); }
+// Einmal am Tag beim Öffnen: still vergleichen, damit neue Titel auf dem Server einsortiert werden
+function rulesAtStart() { if (jf.token && token && jf.libs.length && rules.length && Date.now() - jf.last > 12 * 36e5) setTimeout(() => { if (!jfBusy && !jfData) jfCompare(); }, 4000); }
 // Auswahl aus dem Regal in eine Sammlung legen
 let jcOne = '';
 const jcKeys = () => jcOne ? [jcOne] : [...selecting || []];
@@ -3619,7 +3790,7 @@ function renderDetail() {
 }
 
 /* ---------- Backup ---------- */
-const backupText = () => JSON.stringify({app:'filmregal', version:1, created:new Date().toISOString(), fields, items:[...items.values()]});
+const backupText = () => JSON.stringify({app:'filmregal', version:1, created:new Date().toISOString(), fields, rules:rules.map(({id, name, join, groups, skip}) => ({id, name, join, groups, skip})), items:[...items.values()]});
 function backupDone(msg) {
   lastBackup = Date.now(); changes = 0;
   Storage.set('lastBackup', lastBackup).catch(() => {}); Storage.set('changes', 0).catch(() => {});
@@ -3684,15 +3855,16 @@ function readImport(text) {
   }
   const list = d?.app === 'filmregal' && Array.isArray(d.items) ? d.items.map(cleanItem).filter(Boolean) : [];
   if (!list.length) return fail(T('In diesem Backup sind keine Titel.'));
-  pendingImport = list; pendingFields = Array.isArray(d.fields) ? cleanFields(d.fields) : null; if ($('#imp')) $('#imp').innerHTML = importHtml();
+  pendingImport = list; pendingRules = (Array.isArray(d.rules) ? d.rules : []).map(cleanRule).filter(Boolean); pendingFields = Array.isArray(d.fields) ? cleanFields(d.fields) : null; if ($('#imp')) $('#imp').innerHTML = importHtml();
 }
-let pendingFields = null;
+let pendingFields = null, pendingRules = [];
 async function finishImport(replace) {
   const list = pendingImport.map(i => { const mine = !replace && items.get(key(i)); return mine ? mergeItem(mine, i) : i; }).filter(i => { const mine = items.get(key(i)); return replace || !mine || !sameUser(mine, i); });
   if (!await persist(() => Storage.putMany(list, replace))) return;
   if (replace) items.clear();
   list.forEach(i => items.set(key(i), i));
   if (pendingFields) { fields = replace ? pendingFields : mergeFields(fields, pendingFields); await persist(() => Storage.putFields(fields)); }
+  const fresh = pendingRules.filter(n => !rules.some(x => x.id === n.id || x.name.toLowerCase() === n.name.toLowerCase())); if (fresh.length) { rules = [...rules, ...fresh]; await saveRules(); } pendingRules = [];
   pendingImport = pendingFields = null; countChange();
   toast(replace ? `${T('Sammlung ersetzt: {0} Titel.', list.length)}` : `${T('{0} Titel übernommen.', list.length)}`); renderView();
 }
@@ -4018,7 +4190,7 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, sammlungen:openJc, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, sammlungen:openJc, regel:openRule, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
 // Jeder Reiter merkt sich, wie weit gescrollt war. Unterseiten beginnen immer oben.
 const spots = {}, TABS = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'];
 history.scrollRestoration = 'manual';
@@ -4126,14 +4298,32 @@ const actions = {
   jcretry: openJc,
   async jcdel(b) {
     const box = b.closest('[data-jc]'), id = box.dataset.jc, it = jcMembers.get(id).find(r => r.id === b.dataset.v), at = [...box.querySelectorAll('.jcm .ibtn')].indexOf(b); b.disabled = true;
-    const again = async () => { try { await jcEdit($(`[data-jc="${CSS.escape(id)}"]`), id, it, true); toast(T('Wieder hinzugefügt.')); } catch (e) { toast(jcFail(e)); } };
-    try { await jcEdit(box, id, it, false); const l = box.querySelectorAll('.jcm .ibtn'); (l[Math.min(at, l.length - 1)] || box.querySelector('summary')).focus({preventScroll:true}); toast(T('„{0}“ herausgenommen.', it.name), T('Rückgängig'), again); }
+    const k = Object.keys(jf.map).find(k => jf.map[k] === it.id), mine = k ? rules.filter(x => x.jid === id) : [], mark = on => { mine.forEach(x => { x.skip = x.skip.filter(y => y !== k); if (on) { x.skip.push(k); x.added = x.added.filter(y => y !== k); } }); if (mine.length) saveRules(); };
+    const again = async () => { try { mark(false); await jcEdit($(`[data-jc="${CSS.escape(id)}"]`), id, it, true); toast(T('Wieder hinzugefügt.')); } catch (e) { toast(jcFail(e)); } };
+    try { await jcEdit(box, id, it, false); mark(true); const l = box.querySelectorAll('.jcm .ibtn'); (l[Math.min(at, l.length - 1)] || box.querySelector('summary')).focus({preventScroll:true}); toast(T('„{0}“ herausgenommen.', it.name), T('Rückgängig'), again); }
     catch (e) { b.disabled = false; toast(jcFail(e)); }
   },
   async jcadd(b) {
     const box = b.closest('[data-jc]'), it = box.jcFound.find(r => r.id === b.dataset.v); b.disabled = true;
     try { await jcEdit(box, box.dataset.jc, it, true); toast(T('„{0}“ hinzugefügt.', it.name)); } catch (e) { b.disabled = false; toast(jcFail(e)); }
   },
+  rulenew() { rEdit = null; location.hash = 'regel'; },
+  ruleedit(b) { rEdit = structuredClone(rules.find(r => r.id === b.dataset.v)); location.hash = 'regel'; },
+  rulerun() { return runRules(); },
+  condadd(b) { rEdit.groups[b.dataset.v].conds.push(newCond()); renderRule(); const l = document.querySelectorAll(`[data-rf^="${b.dataset.v}-"]`); l[l.length - 1].focus(); },
+  conddel(b) { const [g, n] = b.dataset.v.split('-').map(Number), c = rEdit.groups[g].conds; c.splice(n, 1); if (!c.length) { if (rEdit.groups.length > 1) rEdit.groups.splice(g, 1); else c.push(newCond()); } const y = scrollY; renderRule(); scrollTo(0, y); },
+  groupadd() { rEdit.groups.push({join:'and', conds:[newCond()]}); renderRule(); $(`[data-rf="${rEdit.groups.length - 1}-0"]`).focus(); },
+  groupdel(b) { rEdit.groups.splice(+b.dataset.v, 1); const y = scrollY; renderRule(); scrollTo(0, y); },
+  rulejoin(b) { const {k, v} = b.dataset; (k === 'rule' ? rEdit : rEdit.groups[k]).join = v; const y = scrollY; renderRule(); scrollTo(0, y); $(`[data-act=rulejoin][data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true}); },
+  ruleallow(b) { rEdit.skip = rEdit.skip.filter(k => k !== b.dataset.v); const y = scrollY; renderRule(); scrollTo(0, y); },
+  async rulesave() {
+    const err = $('#rerr'), fail = m => { err.textContent = m; err.hidden = false; }, F = new Map(ruleFields().map(f => [f[0], f])); rEdit.name = $('#rname').value.trim().replace(/\s+/g, ' ');
+    if (!rEdit.name) return fail(T('Gib zuerst einen Namen ein.')); if (rules.some(x => x.id !== rEdit.id && x.name.toLowerCase() === rEdit.name.toLowerCase())) return fail(T('Für „{0}“ gibt es schon eine Regel.', rEdit.name));
+    if (rEdit.groups.some(g => g.conds.some(c => !condReady(c, F)))) return fail(T('Fülle alle Bedingungen aus oder entferne die leeren.'));
+    const done = cleanRule({...rEdit, id:rEdit.id || newId('r')}), old = rules; rules = old.some(x => x.id === done.id) ? old.map(x => x.id === done.id ? done : x) : [...old, done];
+    if (!await saveRules()) { rules = old; return; } rEdit = null; location.hash = 'sammlungen'; while (rulesBusy) await new Promise(ok => setTimeout(ok, 200)); await runRules(done.id); if (view === 'sammlungen') openJc();
+  },
+  async ruledel() { const old = rules, gone = rules.find(x => x.id === rEdit.id); rules = rules.filter(x => x !== gone); if (!await saveRules()) { rules = old; return; } rEdit = null; location.hash = 'sammlungen'; toast(T('Regel gelöscht. Die Sammlung bleibt, wie sie ist.'), T('Rückgängig'), async () => { rules = [...rules, gone]; await saveRules(); drawRules(); }); },
   jcmenu() { jcOne = openKey; openSheet(renderJcMenu); },
   async jcpick() { const one = jcOne; closeBulk(); jcOne = one; jcList = null; openSheet(renderJcPick); try { await jcLoad(); if ($('#jcpn') || $('#bulk h2')?.textContent === T('In Jellyfin-Sammlung legen')) { const v = $('#jcpn')?.value; renderJcPick(); if (v) $('#jcpn').value = v; } } catch (e) { if (!$('#bulk').hidden) renderJcPick(jcFail(e)); } },
   jcpnew(b) { const name = $('#jcpn').value; return jcPut(b, async ids => { await jcCreate(name, ids); return name.trim(); }); },
@@ -4345,6 +4535,8 @@ document.addEventListener('click', e => { if (e.target.closest?.('[data-jcout]')
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.jcq !== undefined) return jcSearch(t);
+  if (t.id === 'rname') { rEdit.name = t.value; return; }
+  if (t.dataset.rv) { condAt(t.dataset.rv).v = t.value; if (t.list) fillHints(t); clearTimeout(ruleTimer); ruleTimer = setTimeout(rulePreview, 250); return; }
   if (t.id === 'fq') { filters[mode()].q = t.value; renderList(); }
   else if (t.id === 'sq') { search.q = t.value; search.run++; clearTimeout(search.tab); search.tab = setTimeout(runSearch, 350); }
   else if (t.dataset.ctext) { const it = current(); setCustom(it, t.dataset.ctext, t.value.trim() ? t.value : ''); Storage.put(it).catch(() => {}); }
@@ -4361,6 +4553,9 @@ document.addEventListener('change', async e => {
     if (!matchMedia('(pointer:coarse)').matches) $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true});
     return;
   }
+  if (t.dataset.rv) { condAt(t.dataset.rv).v = t.value; return rulePreview(); }
+  if (t.dataset.rf) { const c = condAt(t.dataset.rf), kind = ruleFields().find(f => f[0] === t.value)[2], y = scrollY; c.f = t.value; c.o = RULE_OPS[kind][0][0]; c.v = ''; renderRule(); scrollTo(0, y); $(`[data-rf="${t.dataset.rf}"]`).focus({preventScroll:true}); return; }
+  if (t.dataset.ro) { condAt(t.dataset.ro).o = t.value; return rulePreview(); }
   if (t.dataset.jflib) { jf.libs = t.checked ? [...jf.libs, t.dataset.jflib] : jf.libs.filter(x => x !== t.dataset.jflib); jfData = null; $('[data-act=jfgo]').disabled = !jf.libs.length; saveJf(); return; }
   if (t.dataset.jf) { t.checked ? jfSkip.delete(t.dataset.jf) : jfSkip.add(t.dataset.jf); const g = jfGroups(), b = $('[data-act=jfapply]'); b.textContent = jfApplyLabel(g); b.disabled = !(jfChosen(g, 'rip').length + jfChosen(g, 'seen').length); return; }
   if (t.dataset.csv) { csvPick[t.dataset.csv] = t.checked; Storage.set('csvPick', csvPick).catch(() => {}); return; }
@@ -4405,7 +4600,7 @@ addEventListener('hashchange', route);
     await Storage.open();
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => { items.set(key(i), i); remember(i); });
-    token = await Storage.get('token') || ''; jf = {...JF0, ...await Storage.get('jellyfin')}; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
+    token = await Storage.get('token') || ''; jf = {...JF0, ...await Storage.get('jellyfin')}; rules = (await Storage.get('rules') || []).map(cleanRule).filter(Boolean); extraMeta = await Storage.get('extraMeta') || {}; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await loadStack();
     await Sync.load();
   } catch {
@@ -4417,6 +4612,7 @@ addEventListener('hashchange', route);
   // Erst abgleichen: Was ein anderes Gerät schon geladen hat, muss nicht noch einmal von TMDB kommen
   await Sync.run().catch(() => {});
   if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
+  rulesAtStart();
 })();
 document.addEventListener('visibilitychange', () => { if (scan?.step === 'cam' && !scan.camError) document.hidden ? stopCam() : startCam(); Sync.run(); if (!document.hidden) extSoon(); });
 if (tabs) tabs.onmessage = async e => {
