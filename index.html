@@ -175,7 +175,7 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-.years a{color:inherit;text-decoration:none} .ynow{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)} .ynow strong{grid-column:1/-1;font-size:17px} .ynow b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums} .yrow{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} .yrow span{text-align:right} .years .muted{margin:12px 0 0} .stathead{margin:28px 0 12px}
+.years a{color:inherit;text-decoration:none} .ynow{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)} .ynow strong{grid-column:1/-1;font-size:17px} .ynow b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums} .yrow{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} .yrow span{text-align:right} .years .muted{margin:12px 0 0} .stathead{margin:28px 0 12px} .goal{display:block;grid-column:1/-1;font-size:15px} .ynow .goal{margin-top:12px} .yrow .goal{margin:-4px 0 12px} .years .goal span{text-align:left} .gbar{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden} .gbar i{display:block;height:100%;border-radius:7px;background:var(--chart)} .gtext{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-variant-numeric:tabular-nums} .goal.done .gtext{font-weight:700} .goalrow{margin:12px 0 4px} :root:is([data-theme="16bit"],[data-theme="brutal"],[data-theme="bauhaus"]) :is(.gbar,.gbar i){border-radius:0} :root[data-theme="16bit"] .gbar{background:var(--deep)} :root[data-theme="brutal"] .gbar,:root[data-theme="bauhaus"] .gbar{background:none;border:2px solid var(--line);height:18px}
 .seenrow>i.jcthumb{display:block} .seenrow>span{flex:1;min-width:0;overflow-wrap:anywhere} .lognew{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end} .lognew label{flex:1 1 120px;margin:0;font-weight:500} .lognew input{margin:6px 0 0;width:100%;min-width:0} .logs .srows{padding:3px} .logy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px} .logy h3{margin:0} .logr{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--line)} .logr>span{flex:1;min-width:0;line-height:1.3} .logr input{margin:0;min-width:0;width:auto;padding-left:8px;padding-right:8px} .logr input[data-logn]{width:54px;text-align:center} .logr .ibtn{margin:0;flex:none} .logr.hand{flex-wrap:wrap;padding:6px 0} .logr.hand>span{flex:1 0 76px} .logs input[type=date]{box-sizing:border-box;min-height:46px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;font:inherit;-webkit-appearance:none;appearance:none} .logs .logr input{min-height:42px} .lognew input{min-height:50px!important} .lognew label{display:block} .settings a.btn{text-decoration:none} .settings .row+h3{margin-top:24px}
 :root:is([data-theme="16bit"],[data-theme="brutal"],[data-theme="bauhaus"]) .logs input[type=date]{border-width:3px;border-radius:0} :root[data-theme="16bit"] .logs input[type=date]{background:var(--deep);color-scheme:dark}
 :root[data-theme="16bit"] .ynow,:root[data-theme="brutal"] .ynow,:root[data-theme="bauhaus"] .ynow{border-width:3px;border-radius:0}
@@ -399,6 +399,16 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Ziel erreicht: {0} von {1} Filmen': 'Goal reached: {0} of {1} films',
+  '{0} von {1} Filmen': '{0} of {1} films',
+  'Ziel ändern': 'Change goal',
+  'Ziel festlegen': 'Set a goal',
+  'Ziel für {0}': 'Goal for {0}',
+  'Wie viele Filme möchtest du sehen?': 'How many films do you want to watch?',
+  'Speichern': 'Save',
+  'Ziel entfernen': 'Remove goal',
+  'Ziel gespeichert.': 'Goal saved.',
+  'Ziel entfernt.': 'Goal removed.',
   'Neu aus Jellyfin: {0}.': 'New from Jellyfin: {0}.',
   'Nichts Neues in Jellyfin.': 'Nothing new in Jellyfin.',
   'Jellyfin wird gelesen …': 'Reading Jellyfin …',
@@ -2523,7 +2533,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.61';
+const VERSION = '1.62';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', gesehen:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
 const PAGE = {mehr:T('Mehr'), statistik:T('Statistik'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
@@ -3747,10 +3757,27 @@ const seenDue = ms => { if (jf.token && !seenBusy && Date.now() - (jf.seenAt || 
 const seenState2 = () => seenBusy ? T('Jellyfin wird gelesen …') : seenNote || (jf.seenAt ? T('Zuletzt aus Jellyfin gelesen: {0}.', new Date(jf.seenAt).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'})) : '');
 function drawSeenState() { const el = $('#seenstate'); if (el) el.textContent = seenState2(); const b = $('[data-act=seenread]'); if (b) b.disabled = seenBusy; }
 const count = (n, one, many) => `${whole(n)} ${n === 1 ? one : many}`, films = n => count(n, T('Film'), T('Filme')), episodes = n => count(n, T('Folge'), T('Folgen'));
+/* Jahresziel für Filme: ein Eintrag im Protokoll, so wandert es mit Abgleich und Backup. Der Tag 1970 hält es aus jeder Zählung heraus. */
+const goalId = y => `${y}0101|m-ziel|ziel`, goalOf = y => { const g = seenLog.get(goalId(y)); return g && !g.x ? g.n : 0; };
+const saveGoal = (y, n) => logSave([{id:goalId(y), k:'m-ziel', e:'', n:n || 1, d:'1970-01-01', t:'', x:!n, u:logStamp(seenLog.get(goalId(y)))}]);
+function goalHtml(y, n) {
+  const g = goalOf(y); if (!g) return ''; const pct = Math.floor(100 * n / g);
+  return `<span class="goal${n >= g ? ' done' : ''}"><span class="gbar" aria-hidden="true"><i style="width:${Math.min(100, 100 * n / g)}%"></i></span><span class="gtext"><span>${n >= g ? T('Ziel erreicht: {0} von {1} Filmen', whole(n), whole(g)) : T('{0} von {1} Filmen', whole(n), whole(g))}</span><span>${pct}${EN ? '' : '\u00a0'}%</span></span></span>`;
+}
+const goalButton = y => `<button class="btn small" data-act="goalopen" data-v="${y}">${goalOf(y) ? T('Ziel ändern') : T('Ziel festlegen')}</button>`;
+function renderGoal() {
+  const y = goalYear, g = goalOf(y);
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('Ziel für {0}', y)}</h2><label for="goaln">${T('Wie viele Filme möchtest du sehen?')}</label><input type="text" inputmode="numeric" id="goaln" maxlength="3" autocomplete="off" value="${g || goalOf(y - 1) || ''}"><p class="err" id="goalerr" role="alert" hidden></p><div class="row"><button class="btn main" data-act="goalsave">${T('Speichern')}</button><button class="btn" data-act="bclose">${T('Abbrechen')}</button>${g ? `<button class="btn danger" data-act="goaldel">${T('Ziel entfernen')}</button>` : ''}</div></div>`;
+}
+let goalYear = 0;
+async function goalDone(n) {
+  const y = goalYear, old = goalOf(y); if (!await saveGoal(y, n)) return; countChange(); closeBulk(); const redo = () => { if (['statistik', 'gesehen'].includes(view) && !openKey) { const top = scrollY; renderView(); scrollTo(0, top); } }; redo(); $(`[data-act=goalopen][data-v="${y}"]`)?.focus({preventScroll:true});
+  if (n) toast(T('Ziel gespeichert.')); else toast(T('Ziel entfernt.'), T('Rückgängig'), async () => { await saveGoal(y, old); redo(); });
+}
 function yearsHtml() {
   const [[y, [m, e]], ...old] = yearSums();
-  return `<section class="years"><h2>${T('Gesehen pro Jahr')}</h2><a class="ynow" href="#gesehen" data-act="seenyear" data-v="${y}"><strong>${y}</strong><span><b>${whole(m)}</b> ${m === 1 ? T('Film') : T('Filme')}</span><span><b>${whole(e)}</b> ${e === 1 ? T('Folge') : T('Folgen')}</span></a>
-  ${old.map(([y, [m, e]]) => `<a class="yrow" href="#gesehen" data-act="seenyear" data-v="${y}"><strong>${y}</strong><span>${films(m)}</span><span>${episodes(e)}</span></a>`).join('')}<p class="muted">${T('Tippe auf ein Jahr, um die Titel zu sehen und zu ändern.')}</p></section>`;
+  return `<section class="years"><h2>${T('Gesehen pro Jahr')}</h2><a class="ynow" href="#gesehen" data-act="seenyear" data-v="${y}"><strong>${y}</strong><span><b>${whole(m)}</b> ${m === 1 ? T('Film') : T('Filme')}</span><span><b>${whole(e)}</b> ${e === 1 ? T('Folge') : T('Folgen')}</span>${goalHtml(y, m)}</a><div class="row goalrow">${goalButton(y)}</div>
+  ${old.map(([y, [m, e]]) => `<a class="yrow" href="#gesehen" data-act="seenyear" data-v="${y}"><strong>${y}</strong><span>${films(m)}</span><span>${episodes(e)}</span>${goalHtml(y, m)}</a>`).join('')}<p class="muted">${T('Tippe auf ein Jahr, um die Titel zu sehen und zu ändern.')}</p></section>`;
 }
 const shortDay = d => new Date(d + 'T12:00').toLocaleDateString(LOCALE, {day:'numeric', month:'long'});
 function renderSeen() {
@@ -3760,7 +3787,7 @@ function renderSeen() {
   const line = ({k, l, day}) => { const n = logSum(l), p = items.get(k)?.poster; return `<button class="jcpick seenrow" data-act="logopen" data-v="${esc(k)}">${p ? `<img class="jcthumb" src="${poster(p, 92)}" alt="" loading="lazy" decoding="async">` : '<i class="jcthumb"></i>'}<span>${esc(logName(k))}<span class="sub">${isFilm(l[0]) ? n > 1 ? T('{0}-mal, zuletzt am {1}', n, shortDay(day)) : shortDay(day) : `${episodes(n)}, ${T('zuletzt am {0}', shortDay(day))}`}</span></span></button>`; };
   const part = (title, l) => l.length ? `<section><h2>${title}</h2>${l.map(line).join('')}</section>` : '';
   $('#main').innerHTML = `${pageHead(T('Gesehen'))}${sums.length > 1 ? `<div class="chips">${sums.map(([y]) => `<button class="chip" data-act="seenset" data-v="${y}" aria-pressed="${y === seenYear}">${y}</button>`).join('')}</div>` : ''}
-  <p class="lead">${T('{0}: {1} und {2} gesehen.', seenYear, films(films_), episodes(eps))}</p><div class="settings">
+  <p class="lead">${T('{0}: {1} und {2} gesehen.', seenYear, films(films_), episodes(eps))}</p>${goalHtml(seenYear, films_)}<div class="row goalrow">${goalButton(seenYear)}</div><div class="settings">
   ${part(T('Filme'), rows.filter(r => isFilm(r)))}${part(T('Serien'), rows.filter(r => !isFilm(r)))}
   <section><h2>${T('Titel eintragen')}</h2><p class="muted">${T('Woanders gesehen, zum Beispiel im Kino? Such den Titel und tippe auf seiner Seite auf „Ansehen eintragen“. Wiederholtes Ansehen zählt jedes Mal.')}</p><div class="row"><a class="btn" href="#suche">${T('Titel suchen')}</a></div></section>
   <section><h2>Jellyfin</h2>${jf.token ? `<p class="muted" id="seenstate" role="status">${esc(seenState2())}</p><div class="row"><button class="btn" data-act="seenread"${seenBusy ? ' disabled' : ''}>${T('Jetzt aktualisieren')}</button></div><h3>${T('Diese Bibliotheken zählen')}</h3>${jf.all.filter(l => ['movies', 'tvshows', 'mixed', '', 'homevideos'].includes(l.type)).map(l => `<label class="sw"><span>${esc(l.name)}</span><input type="checkbox" data-seenlib="${esc(l.id)}"${seenLibs().includes(l.id) ? ' checked' : ''}></label>`).join('')}`
@@ -4631,6 +4658,9 @@ const actions = {
     try { await jcSort(id, want); toast(want ? T('Reihenfolge gespeichert.') : T('Nach Erscheinungsjahr sortiert.')); } catch (e) { toast(jcFail(e)); await jcRead(id).catch(() => {}); }
     const now = $(`[data-jc="${CSS.escape(id)}"]`); if (now) { jcFill(now); now.querySelector('[data-act=jcsort]')?.focus({preventScroll:true}); }
   },
+  goalopen(b) { goalYear = +b.dataset.v; openSheet(renderGoal); },
+  goalsave() { const v = $('#goaln').value; if (!okNum(v)) { const e = $('#goalerr'); e.textContent = T('Gib eine Zahl von 1 bis 999 ein.'); e.hidden = false; return; } return goalDone(+v); },
+  goaldel() { return goalDone(0); },
   seenyear(b) { seenYear = +b.dataset.v; location.hash = 'gesehen'; },
   seenset(b) { seenYear = +b.dataset.v; renderSeen(); $(`[data-act=seenset][data-v="${seenYear}"]`).focus({preventScroll:true}); },
   seenread() { return readSeen(); },
