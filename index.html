@@ -175,6 +175,10 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.years a{color:inherit;text-decoration:none} .ynow{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)} .ynow strong{grid-column:1/-1;font-size:17px} .ynow b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums} .yrow{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} .yrow span{text-align:right} .years .muted{margin:12px 0 0} .stathead{margin:28px 0 12px}
+.seenrow>i.jcthumb{display:block} .seenrow>span{flex:1;min-width:0;overflow-wrap:anywhere} .lognew{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end} .lognew label{flex:1 1 120px;margin:0;font-weight:500} .lognew input{margin:6px 0 0;width:100%;min-width:0} .logs .srows{padding:3px} .logy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px} .logy h3{margin:0} .logr{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--line)} .logr>span{flex:1;min-width:0;line-height:1.3} .logr input{margin:0;min-width:0;width:auto;padding-left:8px;padding-right:8px} .logr input[data-logn]{width:54px;text-align:center} .logr .ibtn{margin:0;flex:none} .logr.hand{flex-wrap:wrap;padding:6px 0} .logr.hand>span{flex:1 0 76px} .logs input[type=date]{box-sizing:border-box;min-height:46px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;font:inherit;-webkit-appearance:none;appearance:none} .logs .logr input{min-height:42px} .lognew input{min-height:50px!important} .lognew label{display:block} .settings a.btn{text-decoration:none} .settings .row+h3{margin-top:24px}
+:root:is([data-theme="16bit"],[data-theme="brutal"],[data-theme="bauhaus"]) .logs input[type=date]{border-width:3px;border-radius:0} :root[data-theme="16bit"] .logs input[type=date]{background:var(--deep);color-scheme:dark}
+:root[data-theme="16bit"] .ynow,:root[data-theme="brutal"] .ynow,:root[data-theme="bauhaus"] .ynow{border-width:3px;border-radius:0}
 .jcthumb{flex:none;width:34px;height:51px;border-radius:4px;object-fit:cover;background:var(--line);margin:6px 2px 6px 0} .jfgroup.sorting>.jcpicrow{display:none} .pics{padding:3px} .pics h3:first-of-type{margin-top:4px} .pics h3 label{margin:0;font:inherit} .pics h4{margin:16px 0 8px;font-size:15px} .pics a.btn{text-decoration:none;display:inline-flex;align-items:center} .pics input[type=file]{display:block;width:100%;max-width:100%;min-width:0;margin-bottom:8px} .pics .row{margin-bottom:24px} .picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px} .picgrid button{padding:0;border:0;background:var(--line);aspect-ratio:2/3;border-radius:6px;overflow:hidden;cursor:pointer} .picgrid img{display:block;width:100%;height:100%;object-fit:cover} .picgrid button:disabled{opacity:.5}
 :root[data-theme="16bit"] :is(.jcthumb,.picgrid button),:root[data-theme="brutal"] :is(.jcthumb,.picgrid button),:root[data-theme="bauhaus"] :is(.jcthumb,.picgrid button){border-radius:0}
 .jfgroup .jcorder{margin:0 0 14px} .jfgroup.sorting>label,.jfgroup.sorting>.jch,.jfgroup.sorting>.jcmore{display:none} .jcsort.busy{opacity:.5} .jcsort .jfline.drag{background:var(--surface);outline:2px solid var(--action);position:relative;z-index:1} .jcsort .ibtn{margin:0;width:38px} .jfline>.grip:first-child{flex:none;width:40px;height:48px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:linear-gradient(var(--soft) 0 0) 50% 17px/18px 2px,linear-gradient(var(--soft) 0 0) 50% 23px/18px 2px,linear-gradient(var(--soft) 0 0) 50% 29px/18px 2px;background-repeat:no-repeat} .jcsort .jfrow{flex:1;min-width:0;border:0;overflow-wrap:anywhere} .jcsort .drag{user-select:none;-webkit-user-select:none}
@@ -395,6 +399,39 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Neu aus Jellyfin: {0}.': 'New from Jellyfin: {0}.',
+  'Nichts Neues in Jellyfin.': 'Nothing new in Jellyfin.',
+  'Jellyfin wird gelesen …': 'Reading Jellyfin …',
+  'Zuletzt aus Jellyfin gelesen: {0}.': 'Last read from Jellyfin: {0}.',
+  'Gesehen pro Jahr': 'Watched per year',
+  'Tippe auf ein Jahr, um die Titel zu sehen und zu ändern.': 'Tap a year to see and change the titles.',
+  '{0}-mal, zuletzt am {1}': '{0} times, last on {1}',
+  'zuletzt am {0}': 'last on {0}',
+  '{0}: {1} und {2} gesehen.': '{0}: {1} and {2} watched.',
+  'Titel eintragen': 'Add a title',
+  'Woanders gesehen, zum Beispiel im Kino? Such den Titel und tippe auf seiner Seite auf „Ansehen eintragen“. Wiederholtes Ansehen zählt jedes Mal.': 'Watched somewhere else, for example at the cinema? Search for the title and tap “Add viewing” on its page. Every repeat viewing counts.',
+  'Diese Bibliotheken zählen': 'These libraries count',
+  'Verbinde deinen Server unter „Mehr / Konten“, dann zählt die App automatisch mit.': 'Connect your server under “More / Accounts” and the app counts automatically.',
+  'Verlauf': 'History',
+  '{0}-mal gesehen': 'watched {0} time|watched {0} times',
+  'Seit 2027 noch nichts eingetragen.': 'Nothing recorded since 2027 yet.',
+  'Verlauf bearbeiten': 'Edit history',
+  'Ansehen eintragen': 'Add viewing',
+  'Special {0}': 'Special {0}',
+  'Staffel {0}, Folge {1}': 'Season {0}, episode {1}',
+  'Gesehen am': 'Watched on',
+  'Von Hand': 'By hand',
+  'Datum': 'Date',
+  'Anzahl Folgen': 'Number of episodes',
+  'Alle entfernen': 'Remove all',
+  'Eintrag entfernen': 'Remove entry',
+  'Eintrag entfernt.': 'Entry removed.',
+  '{0} Einträge entfernt.': '{0} entries removed.',
+  'Das Datum muss zwischen dem 1. Januar 2027 und heute liegen.': 'The date must be between 1 January 2027 and today.',
+  'Gib eine Zahl von 1 bis 999 ein.': 'Enter a number from 1 to 999.',
+  'Gespeichert.': 'Saved.',
+  'Eingetragen.': 'Added.',
+  'Deine Titel': 'Your titles',
   'Bilder darf in Jellyfin nur ein Administrator ändern.': 'Only an administrator can change images in Jellyfin.',
   'Jellyfin konnte das Bild nicht übernehmen.': 'Jellyfin could not use this image.',
   'Das Bild wird übertragen …': 'Transferring the image …',
@@ -2486,10 +2523,10 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.60';
+const VERSION = '1.61';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
-const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
-const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
+const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', gesehen:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
+const PAGE = {mehr:T('Mehr'), statistik:T('Statistik'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
 const pageHead = title => `<div class="top"><h1${title.length > 9 ? ' class="long"' : ''}>${title}</h1></div>${PARENT[view] ? `<p class="up"><a href="#${PARENT[view]}">${BACK}${PAGE[PARENT[view]]}</a></p>` : ''}`;
 const menuIcon = (d, rows) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="${rows.map((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
 const MENU_ICONS = {
@@ -3047,13 +3084,14 @@ function toggleTile(a) {
   a.setAttribute('aria-checked', selecting.has(k)); drawSelection();
 }
 function closeBulk() {
+  if (logEdit) { const k = logEdit.k; logEdit = null; $('#detail').inert = false; if (openKey) renderDetail(); else if (['gesehen', 'statistik'].includes(view)) { const y = scrollY; renderView(); scrollTo(0, y); } setTimeout(() => $('#bulk').hidden && $(`${openKey ? '#detail' : '#main'} [data-act=logopen][data-v="${CSS.escape(k)}"]`)?.focus({preventScroll:true})); }
   if (jcPic) { const id = jcPic.id; jcPic = null; setTimeout(() => $('#bulk').hidden && $(`[data-jc="${CSS.escape(id)}"] [data-act=jcpicopen]`)?.focus({preventScroll:true})); }
   if (jcOne) { jcOne = ''; $('#detail').inert = false; if (openKey) setTimeout(() => $('#bulk').hidden && $('#detail [data-act=jcmenu]')?.focus({preventScroll:true})); }
   autoSet = null; endScan(); pdf.run++; pdf.file = null; $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; if (!openKey) document.documentElement.classList.remove('locked');
 }
 function openSheet(draw) {
   $('#toast').hidden = true;
-  draw(); $('#bulk').hidden = false; $('#detail').inert = !!jcOne; $('#main').inert = $('#selbar').inert = $('nav').inert = true;
+  draw(); $('#bulk').hidden = false; $('#detail').inert = !!jcOne || (!!logEdit && !!openKey); $('#main').inert = $('#selbar').inert = $('nav').inert = true;
   document.documentElement.classList.add('locked'); $('#bulk').setAttribute('aria-label', $('#bulk h2').textContent); $('#bulk h2').focus();
 }
 function redraw(draw, k, v) {
@@ -3630,9 +3668,132 @@ function renderPicks() {
 }
 function renderStats() {
   const list = statList(), seen = list.filter(i => i.seen).length, hours = list.filter(i => i.type === 'movie').reduce((a, i) => a + (i.runtime || 0), 0) / 60;
-  $('#main').innerHTML = `${pageHead(T('Statistik'))}<div class="chips">${[['all', T('Sammlung')], ...LISTS].map(([k, l]) => `<button class="chip" data-act="statscope" data-v="${k}" aria-pressed="${statScope === k}">${l}</button>`).join('')}</div><div class="fillinfo">${fillHtml()}</div>
+  $('#main').innerHTML = `${pageHead(T('Statistik'))}<div class="settings">${yearsHtml()}</div><h2 class="stathead">${T('Deine Titel')}</h2><div class="chips">${[['all', T('Sammlung')], ...LISTS].map(([k, l]) => `<button class="chip" data-act="statscope" data-v="${k}" aria-pressed="${statScope === k}">${l}</button>`).join('')}</div><div class="fillinfo">${fillHtml()}</div>
   ${list.length ? `<p class="lead">${T('{0} Titel, davon {1} gesehen.', list.length, whole(seen))}${hours >= 1 ? ` ${T('Alle Filme zusammen dauern rund {0} Stunden.', whole(hours))}` : ''}</p><p class="muted">${T('Tippe auf eine Zeile, um die Titel zu sehen.')}</p><div class="settings stats">${statGroups(list).map(g => statHtml(g, g.total || list.length)).join('')}</div>` : `<div class="empty"><h2>${T('Hier steht noch nichts')}</h2></div>`}`;
 }
+
+/* ---------- Gesehen pro Jahr ----------
+   Jellyfin merkt sich je Film und Folge nur das letzte Ansehen. Die App führt deshalb ein Protokoll und ergänzt es bei jedem Lesen.
+   Ein Eintrag: {id, k: Titel, e: Folge, n: Anzahl, d: Tag, t: Name, u: geändert am, x: herausgenommen}. Die Kennung beginnt mit einem festen Tag,
+   deshalb legen zwei Geräte für dasselbe Ansehen denselben Eintrag an. Von Hand Geändertes (größeres u) gewinnt immer. */
+const LOG_FROM = '2027-01-01';
+let seenLog = new Map, seenUp = {}, seenYear = 0, seenBusy = false, seenNote = '', logEdit = null;
+const localDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function cleanLog(r) {
+  if (!r || typeof r.id !== 'string' || !/^20\d{6}\|[^|]{1,60}\|[\w.-]{1,40}$/.test(r.id) || !/^((movie|tv)\/\d{1,12}|[mt]-[\w-]{1,40})$/.test(r.k) || !/^\d{4}-\d\d-\d\d$/.test(r.d)) return null;
+  return {id:r.id, k:r.k, e:/^[\w.-]{0,40}$/.test(r.e || '') ? r.e || '' : '', n:Number.isInteger(r.n) && r.n > 0 && r.n < 1000 ? r.n : 1, d:r.d, t:typeof r.t === 'string' ? r.t.slice(0, 150) : '', u:Number.isFinite(r.u) && r.u > 0 ? r.u : 1, x:!!r.x};
+}
+const logWins = (a, b) => !b || a.u > b.u || (a.u === b.u && JSON.stringify(a) > JSON.stringify(b));
+/* Abgleich: ein Datenbankeintrag je Tag. Die Nummern (9 und das Datum) liegen weit über denen von TMDB, so braucht die Datenbank keine Änderung. */
+const LOG_ROW = /^movie\/9(20\d{6})$/, logRow = id => 'movie/9' + id.slice(0, 8);
+const logPack = k => { const day = k.match(LOG_ROW)[1], t = {}, e = []; for (const r of seenLog.values()) if (r.id.startsWith(day)) { t[r.k] = r.t; e.push([r.id.slice(9), r.k, r.e, r.n, r.d, r.u, r.x ? 1 : 0]); } return {log:1, day, t, e}; };
+const logUnpack = d => d?.log && Array.isArray(d.e) ? d.e.map(r => Array.isArray(r) ? cleanLog({id:d.day + '|' + r[0], k:r[1], e:r[2], n:r[3], d:r[4], t:d.t?.[r[1]], u:r[5], x:r[6]}) : null).filter(Boolean) : [];
+// In einem Schritt lesen, zusammenführen und speichern, damit ein zweiter Tab nichts verliert
+async function logSave(list, push = true) {
+  const rows = list.map(cleanLog).filter(Boolean); if (!rows.length) return true;
+  return persist(async () => {
+    await Storage.write((s, out) => { const q = out.get('seenLog'); q.onsuccess = () => { const all = new Map((q.result || []).map(r => [r.id, r])); for (const r of rows) if (logWins(r, all.get(r.id))) all.set(r.id, r); out.put([...all.values()], 'seenLog'); seenLog = all; }; }, push ? [...new Set(rows.map(r => logRow(r.id)))].map(k => [k, false]) : []);
+    if (!push) tellTabs({keys:['log']});
+  });
+}
+// Aus der Datenbank: Weiß dieses Gerät mehr, geht der Tag wieder zurück
+async function logPull(rows) {
+  const back = []; let any = false;
+  for (const row of rows) {
+    const there = new Map(logUnpack(row.data).map(r => [r.id, r])), day = row.key.match(LOG_ROW)[1]; seenUp[row.key] = Math.max(seenUp[row.key] || 0, row.updated);
+    const news = [...there.values()].filter(r => logWins(r, seenLog.get(r.id))); if (news.length) { await logSave(news, false); any = true; }
+    if ([...seenLog.values()].some(r => r.id.startsWith(day) && (!there.has(r.id) || logWins(r, there.get(r.id))))) back.push(row.key);
+  }
+  if (back.length) await Storage.markAll(back); await Storage.set('seenUp', seenUp); return any;
+}
+const logRows = () => [...new Set([...seenLog.keys()].map(logRow))];
+const logList = (test = () => true) => [...seenLog.values()].filter(r => !r.x && r.d >= LOG_FROM && test(r));
+const isFilm = r => /^m/.test(r.k), logSum = l => l.reduce((n, r) => n + r.n, 0);
+function yearSums() {
+  const now = new Date().getFullYear(), years = new Map; for (let y = Math.max(now, 2027); y >= 2027; y--) years.set(y, [0, 0]);
+  for (const r of logList()) { const y = years.get(+r.d.slice(0, 4)); if (y) y[isFilm(r) ? 0 : 1] += r.n; }
+  return [...years];
+}
+/* Lesen: alles, was als gesehen gilt, neuestes zuerst, bis zum letzten Stand. Vier Wochen Überlappung, falls ein Gerät offline war. */
+async function readSeen(quiet) {
+  if (seenBusy || !jf.token) return; seenBusy = true; seenNote = ''; drawSeenState(); const start = Date.now(), fresh = [];
+  try {
+    if (!jf.all.length) await jfViews();
+    const from = Math.max(new Date(LOG_FROM + 'T00:00').getTime(), (jf.seenAt || 0) - 28 * 864e5), names = Object.fromEntries(Object.entries(jf.map).map(([k, id]) => [id, k])), lastOf = new Map, raw = [];
+    for (const r of seenLog.values()) lastOf.set(r.k + '|' + r.e, [...(lastOf.get(r.k + '|' + r.e) || []), r.id]);
+    for (const lib of seenLibs()) for (let at = 0; ; at += 200) {
+      const l = (await jfAsk('/Items', {userId:jf.uid, parentId:lib, recursive:true, includeItemTypes:'Movie,Episode', filters:'IsPlayed', sortBy:'DatePlayed', sortOrder:'Descending', fields:'ProviderIds', enableUserData:true, enableImages:false, startIndex:at, limit:200})).Items || [];
+      const hit = l.filter(i => i.UserData?.Played && Date.parse(i.UserData.LastPlayedDate) >= from); raw.push(...hit); if (l.length < 200 || !hit.length) break;
+    }
+    // Serien, die der Vergleich nicht kennt, einmal nachschlagen
+    const open = [...new Set(raw.filter(i => i.Type === 'Episode' && i.SeriesId && !names[i.SeriesId]).map(i => i.SeriesId))];
+    for (let n = 0; n < open.length; n += 40) for (const s of (await jfAsk('/Items', {userId:jf.uid, ids:open.slice(n, n + 40).join(), fields:'ProviderIds', enableImages:false})).Items || []) names[s.Id] = await logMatch(s, 'tv');
+    for (const i of raw) {
+      const film = i.Type === 'Movie', k = film ? names[i.Id] || (names[i.Id] = await logMatch(i, 'movie')) : names[i.SeriesId] || 't-' + String(i.SeriesId || i.Id).replace(/[^\w-]/g, '').slice(0, 40);
+      const when = Date.parse(i.UserData.LastPlayedDate), e = film ? 'f' : Number.isInteger(i.ParentIndexNumber) && Number.isInteger(i.IndexNumber) ? `${i.ParentIndexNumber}.${i.IndexNumber}` : 'i' + String(i.Id).replace(/\W/g, '').slice(0, 36);
+      const day = new Date(when).toISOString().slice(0, 10).replace(/-/g, ''), id = `${day}|${k}|${e}`, own = film ? '' : e, loose = (film ? 'm-' : 't-') + String(film ? i.Id : i.SeriesId).replace(/[^\w-]/g, '').slice(0, 40), known = [...(lastOf.get(k + '|' + own) || []), ...(k !== loose && lastOf.get(loose + '|' + own) || [])];
+      // Dasselbe Ansehen rund um Mitternacht nicht doppelt zählen
+      if (seenLog.has(id) || known.some(x => { const t = x.slice(0, 8), other = Date.parse(`${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6)}T12:00Z`); return !/\.h\w+$/.test(x) && Math.abs(when - other) < 18 * 36e5; })) continue;
+      fresh.push({id, k, e:film ? '' : e, n:film ? 1 : Math.min(20, Math.max(1, (i.IndexNumberEnd || 0) - i.IndexNumber + 1 || 1)), d:localDay(when), t:film ? i.Name : i.SeriesName || i.Name, u:1});
+    }
+    if (await logSave(fresh)) { jf.seenAt = start; await saveJf(); }
+    if (!quiet) seenNote = fresh.length ? T('Neu aus Jellyfin: {0}.', whole(logSum(fresh))) : T('Nichts Neues in Jellyfin.');
+  } catch (e) { seenNote = e.message; }
+  seenBusy = false; if (fresh.length && ['statistik', 'gesehen'].includes(view) && !logEdit && !openKey) { const y = scrollY; renderView(); scrollTo(0, y); } else drawSeenState();
+}
+const logMatch = async (i, type) => (token ? await jfMatch(i, type) : /^\d+$/.test(i.ProviderIds?.Tmdb || '') && type + '/' + i.ProviderIds.Tmdb) || type[0] + '-' + String(i.Id).replace(/[^\w-]/g, '').slice(0, 40);
+const seenLibs = () => (jf.seenLibs || jf.libs).filter(id => jf.all.some(l => l.id === id));
+const seenDue = ms => { if (jf.token && !seenBusy && Date.now() - (jf.seenAt || 0) > ms) readSeen(true); };
+const seenState2 = () => seenBusy ? T('Jellyfin wird gelesen …') : seenNote || (jf.seenAt ? T('Zuletzt aus Jellyfin gelesen: {0}.', new Date(jf.seenAt).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'})) : '');
+function drawSeenState() { const el = $('#seenstate'); if (el) el.textContent = seenState2(); const b = $('[data-act=seenread]'); if (b) b.disabled = seenBusy; }
+const count = (n, one, many) => `${whole(n)} ${n === 1 ? one : many}`, films = n => count(n, T('Film'), T('Filme')), episodes = n => count(n, T('Folge'), T('Folgen'));
+function yearsHtml() {
+  const [[y, [m, e]], ...old] = yearSums();
+  return `<section class="years"><h2>${T('Gesehen pro Jahr')}</h2><a class="ynow" href="#gesehen" data-act="seenyear" data-v="${y}"><strong>${y}</strong><span><b>${whole(m)}</b> ${m === 1 ? T('Film') : T('Filme')}</span><span><b>${whole(e)}</b> ${e === 1 ? T('Folge') : T('Folgen')}</span></a>
+  ${old.map(([y, [m, e]]) => `<a class="yrow" href="#gesehen" data-act="seenyear" data-v="${y}"><strong>${y}</strong><span>${films(m)}</span><span>${episodes(e)}</span></a>`).join('')}<p class="muted">${T('Tippe auf ein Jahr, um die Titel zu sehen und zu ändern.')}</p></section>`;
+}
+const shortDay = d => new Date(d + 'T12:00').toLocaleDateString(LOCALE, {day:'numeric', month:'long'});
+function renderSeen() {
+  const sums = yearSums(); if (!sums.some(([y]) => y === seenYear)) seenYear = sums[0][0];
+  const [films_, eps] = sums.find(([y]) => y === seenYear)[1], by = new Map; for (const r of logList(r => +r.d.slice(0, 4) === seenYear)) by.set(r.k, [...(by.get(r.k) || []), r]);
+  const last = l => l.reduce((a, r) => r.d > a ? r.d : a, ''), rows = [...by].map(([k, l]) => ({k, l, day:last(l)})).sort((a, b) => b.day.localeCompare(a.day) || logName(a.k).localeCompare(logName(b.k), LOCALE));
+  const line = ({k, l, day}) => { const n = logSum(l), p = items.get(k)?.poster; return `<button class="jcpick seenrow" data-act="logopen" data-v="${esc(k)}">${p ? `<img class="jcthumb" src="${poster(p, 92)}" alt="" loading="lazy" decoding="async">` : '<i class="jcthumb"></i>'}<span>${esc(logName(k))}<span class="sub">${isFilm(l[0]) ? n > 1 ? T('{0}-mal, zuletzt am {1}', n, shortDay(day)) : shortDay(day) : `${episodes(n)}, ${T('zuletzt am {0}', shortDay(day))}`}</span></span></button>`; };
+  const part = (title, l) => l.length ? `<section><h2>${title}</h2>${l.map(line).join('')}</section>` : '';
+  $('#main').innerHTML = `${pageHead(T('Gesehen'))}${sums.length > 1 ? `<div class="chips">${sums.map(([y]) => `<button class="chip" data-act="seenset" data-v="${y}" aria-pressed="${y === seenYear}">${y}</button>`).join('')}</div>` : ''}
+  <p class="lead">${T('{0}: {1} und {2} gesehen.', seenYear, films(films_), episodes(eps))}</p><div class="settings">
+  ${part(T('Filme'), rows.filter(r => isFilm(r)))}${part(T('Serien'), rows.filter(r => !isFilm(r)))}
+  <section><h2>${T('Titel eintragen')}</h2><p class="muted">${T('Woanders gesehen, zum Beispiel im Kino? Such den Titel und tippe auf seiner Seite auf „Ansehen eintragen“. Wiederholtes Ansehen zählt jedes Mal.')}</p><div class="row"><a class="btn" href="#suche">${T('Titel suchen')}</a></div></section>
+  <section><h2>Jellyfin</h2>${jf.token ? `<p class="muted" id="seenstate" role="status">${esc(seenState2())}</p><div class="row"><button class="btn" data-act="seenread"${seenBusy ? ' disabled' : ''}>${T('Jetzt aktualisieren')}</button></div><h3>${T('Diese Bibliotheken zählen')}</h3>${jf.all.filter(l => ['movies', 'tvshows', 'mixed', '', 'homevideos'].includes(l.type)).map(l => `<label class="sw"><span>${esc(l.name)}</span><input type="checkbox" data-seenlib="${esc(l.id)}"${seenLibs().includes(l.id) ? ' checked' : ''}></label>`).join('')}`
+    : `<p class="muted">${T('Verbinde deinen Server unter „Mehr / Konten“, dann zählt die App automatisch mit.')}</p>`}</section></div>`;
+}
+const logName = k => { const i = items.get(k) || (preview && key(preview) === k ? preview : null); return i ? nameOf(i) : [...seenLog.values()].find(r => r.k === k && r.t)?.t || k; };
+const openSeen = () => { renderSeen(); seenDue(5 * 6e4); };
+// Abschnitt auf der Seite eines Titels
+function logSection(it) {
+  const k = key(it), l = logList(r => r.k === k), by = new Map; for (const r of l) by.set(r.d.slice(0, 4), (by.get(r.d.slice(0, 4)) || 0) + r.n);
+  return `<div class="sec"><h2>${T('Verlauf')}</h2>${by.size ? `<p>${[...by].sort().reverse().map(([y, n]) => `${y}: ${it.type === 'tv' ? episodes(n) : T('{0}-mal gesehen', n)}`).join('<br>')}</p>` : `<p class="muted">${T('Seit 2027 noch nichts eingetragen.')}</p>`}<button class="btn" data-act="logopen" data-v="${k}">${by.size ? T('Verlauf bearbeiten') : T('Ansehen eintragen')}</button></div>`;
+}
+const epText = e => { const m = e.match(/^(\d+)\.(\d+)$/); return m ? +m[1] === 0 ? T('Special {0}', m[2]) : T('Staffel {0}, Folge {1}', m[1], m[2]) : T('Folge'); };
+function renderLog() {
+  const {k, year, error} = logEdit, film = /^m/.test(k), all = logList(r => r.k === k), years = [...new Set(all.map(r => r.d.slice(0, 4)))].sort().reverse();
+  const order = (a, b) => b.d.localeCompare(a.d) || b.e.localeCompare(a.e, 'de', {numeric:true}), tag = r => r.e ? epText(r.e) : film ? T('Gesehen am') : T('Von Hand');
+  $('#bulk').innerHTML = `<div class="sheet logs"><h2 tabindex="-1">${esc(logName(k))}</h2><div class="srows"><h3>${T('Ansehen eintragen')}</h3><div class="lognew"><label>${T('Datum')}<input type="date" id="logd" min="${LOG_FROM}" max="${today()}" value="${year && +year !== +today().slice(0, 4) ? year + '-12-31' : today()}"></label>${film ? '' : `<label>${T('Anzahl Folgen')}<input type="text" inputmode="numeric" id="logn" value="1" maxlength="3"></label>`}<button class="btn main" data-act="logadd">${T('Hinzufügen')}</button></div><p class="err" id="logerr" role="alert"${error ? '' : ' hidden'}>${esc(error || '')}</p>
+  ${years.map(y => { const l = all.filter(r => r.d.startsWith(y)).sort(order); return `<div class="logy"><h3>${y}</h3>${l.length > 1 ? `<button class="btn small" data-act="logclear" data-v="${y}">${T('Alle entfernen')}</button>` : ''}</div>${l.map(r => `<div class="logr${!film && !r.e ? ' hand' : ''}" data-id="${esc(r.id)}"><span>${tag(r)}</span>${!film && !r.e ? `<input type="text" inputmode="numeric" data-logn value="${r.n}" maxlength="3" aria-label="${T('Anzahl Folgen')}">` : ''}<input type="date" data-logd min="${LOG_FROM}" max="${today()}" value="${r.d}" aria-label="${esc(tag(r))}, ${T('Datum')}"><button class="ibtn" data-act="logdel" aria-label="${T('Eintrag entfernen')}"><span aria-hidden="true">×</span></button></div>`).join('')}`; }).join('')}</div>
+  <div class="row"><button class="btn" data-act="bclose">${T('Fertig')}</button></div></div>`;
+}
+const drawLog = () => { const top = $('#bulk .srows').scrollTop; renderLog(); $('#bulk .srows').scrollTop = top; };
+const okDay = d => /^\d{4}-\d\d-\d\d$/.test(d) && d >= LOG_FROM && d <= today(), okNum = v => /^\d{1,3}$/.test(v.trim()) && +v > 0;
+const logStamp = r => Math.max(Date.now(), (r?.u || 0) + 1);
+async function logDrop(list) {
+  if (!await logSave(list.map(r => ({...r, x:true, u:logStamp(r)})))) return; countChange(); drawLog(); $('#bulk h2').focus({preventScroll:true});
+  toast(list.length === 1 ? T('Eintrag entfernt.') : T('{0} Einträge entfernt.', list.length), T('Rückgängig'), async () => { await logSave(list.map(r => { const now = seenLog.get(r.id); return {...r, x:false, u:logStamp(now)}; })); if (logEdit) drawLog(); else if (openKey) renderDetail(); else if (['gesehen', 'statistik'].includes(view)) renderView(); });
+}
+async function logChange(t) {
+  const r = seenLog.get(t.closest('.logr').dataset.id), v = t.value, day = t.matches('[data-logd]'); if (!r) return;
+  if (day ? !okDay(v) : !okNum(v)) { t.value = day ? r.d : r.n; return toast(day ? T('Das Datum muss zwischen dem 1. Januar 2027 und heute liegen.') : T('Gib eine Zahl von 1 bis 999 ein.')); }
+  if (await logSave([{...r, ...(day ? {d:v} : {n:+v}), u:logStamp(r)}])) { countChange(); toast(T('Gespeichert.')); }
+}
+const openStats = () => { renderStats(); seenDue(5 * 6e4); };
 
 /* ---------- Metadaten anpassen ---------- */
 let askField = '', fieldError = '';
@@ -3931,13 +4092,14 @@ function renderDetail() {
   }).join('')}</div>` : ''}
   ${saved && it.wish ? priceSection(it) : ''}
   ${fields.map(f => fieldSection(f, it, saved)).join('')}
+  ${it.title ? logSection(it) : ''}
   <div class="sec"><h2>${T('Über {0}', it.type === 'tv' ? T('die Serie') : T('den Film'))}</h2>${tmdbText(it, 'overview') ? `<p>${esc(tmdbText(it, 'overview'))}</p>` : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
   ${saved ? `<div class="sec">${confirmDelete ? `<p><strong>${T('Titel mit Bewertung und Notiz entfernen?')}</strong></p><div class="row"><button class="btn danger" data-act="delete">${T('Entfernen')}</button><button class="btn" data-act="keep">${T('Behalten')}</button></div>` : `<button class="btn danger" data-act="askdelete">${T('Aus der Sammlung entfernen')}</button>`}</div>` : ''}` : ''}</div>`;
   el.scrollTop = top;
 }
 
 /* ---------- Backup ---------- */
-const backupText = () => JSON.stringify({app:'filmregal', version:1, created:new Date().toISOString(), fields, rules:rules.map(({id, name, join, groups, skip}) => ({id, name, join, groups, skip})), items:[...items.values()]});
+const backupText = () => JSON.stringify({app:'filmregal', version:1, created:new Date().toISOString(), fields, rules:rules.map(({id, name, join, groups, skip}) => ({id, name, join, groups, skip})), seenLog:[...seenLog.values()], items:[...items.values()]});
 function backupDone(msg) {
   lastBackup = Date.now(); changes = 0;
   Storage.set('lastBackup', lastBackup).catch(() => {}); Storage.set('changes', 0).catch(() => {});
@@ -4002,15 +4164,16 @@ function readImport(text) {
   }
   const list = d?.app === 'filmregal' && Array.isArray(d.items) ? d.items.map(cleanItem).filter(Boolean) : [];
   if (!list.length) return fail(T('In diesem Backup sind keine Titel.'));
-  pendingImport = list; pendingRules = (Array.isArray(d.rules) ? d.rules : []).map(cleanRule).filter(Boolean); pendingFields = Array.isArray(d.fields) ? cleanFields(d.fields) : null; if ($('#imp')) $('#imp').innerHTML = importHtml();
+  pendingImport = list; pendingLog = [...(Array.isArray(d.seenLog) ? d.seenLog.map(cleanLog).filter(Boolean) : []), ...d.items.flatMap(logUnpack)]; pendingRules = (Array.isArray(d.rules) ? d.rules : []).map(cleanRule).filter(Boolean); pendingFields = Array.isArray(d.fields) ? cleanFields(d.fields) : null; if ($('#imp')) $('#imp').innerHTML = importHtml();
 }
-let pendingFields = null, pendingRules = [];
+let pendingFields = null, pendingRules = [], pendingLog = [];
 async function finishImport(replace) {
   const list = pendingImport.map(i => { const mine = !replace && items.get(key(i)); return mine ? mergeItem(mine, i) : i; }).filter(i => { const mine = items.get(key(i)); return replace || !mine || !sameUser(mine, i); });
   if (!await persist(() => Storage.putMany(list, replace))) return;
   if (replace) items.clear();
   list.forEach(i => items.set(key(i), i));
   if (pendingFields) { fields = replace ? pendingFields : mergeFields(fields, pendingFields); await persist(() => Storage.putFields(fields)); }
+  await logSave(pendingLog.filter(x => logWins(x, seenLog.get(x.id)))); pendingLog = [];
   const fresh = pendingRules.filter(n => !rules.some(x => x.id === n.id || x.name.toLowerCase() === n.name.toLowerCase())); if (fresh.length) { rules = [...rules, ...fresh]; await saveRules(); } pendingRules = [];
   pendingImport = pendingFields = null; countChange();
   toast(replace ? `${T('Sammlung ersetzt: {0} Titel.', list.length)}` : `${T('{0} Titel übernommen.', list.length)}`); renderView();
@@ -4079,9 +4242,9 @@ const Sync = {
   },
   async link(uid, col, upload) {
     this.choice = null;
-    if (!upload) { await Storage.wipe(); items.clear(); fields = cleanFields(); fieldsAt = 0; await Storage.set('fields', fields); await Storage.set('fieldsAt', 0); }
+    if (!upload) { await Storage.wipe(); items.clear(); seenLog = new Map; seenUp = {}; await Storage.set('seenLog', []); await Storage.set('seenUp', {}); fields = cleanFields(); fieldsAt = 0; await Storage.set('fields', fields); await Storage.set('fieldsAt', 0); }
     await Storage.clearOutbox();
-    if (upload) await Storage.markAll([...items.keys(), 'fields']);
+    if (upload) await Storage.markAll([...items.keys(), 'fields', ...logRows()]);
     this.info = {owner:uid, col, rev:0, merge:upload, last:0, out:false};
     await this.keep(); Storage.track = true;
     return this.run();
@@ -4109,9 +4272,10 @@ const Sync = {
       const rows = await this.rpc('pull', {p_collection:this.info.col, p_since:this.info.rev, p_limit:500});
       if (!this.session || !rows.length) break;
       const waiting = new Map((await Storage.outbox()).map(o => [o.k, o])), puts = [], dels = [];
-      let remoteFields = null;
+      let remoteFields = null; const logs = [];
       for (const row of rows) {
         if (row.key === 'fields') { remoteFields = row; continue; }
+        if (LOG_ROW.test(row.key)) { if (!row.deleted) logs.push(row); continue; }
         const mine = items.get(row.key), wait = waiting.get(row.key), at = mine ? mine.updated || 0 : wait?.del ? wait.t : -1;
         if (row.deleted) { if (mine && at <= row.updated) dels.push(row.key); continue; }
         const it = cleanItem(row.data); if (!it || key(it) !== row.key) continue;
@@ -4120,6 +4284,7 @@ const Sync = {
         if (mine && at >= row.updated && sameUser(mine, it) && extAt(mine) >= extAt(it) && awAt(mine) >= awAt(it) && (mine.metaV || 0) >= it.metaV && mine.meta >= it.meta) continue;
         puts.push(it);
       }
+      if (logs.length && await logPull(logs)) any = true;
       if (puts.length || dels.length) { await Storage.absorb(puts, dels); any = true; }
       if (remoteFields && Array.isArray(remoteFields.data?.fields)) {
         const other = cleanFields(remoteFields.data.fields);
@@ -4137,7 +4302,7 @@ const Sync = {
     for (let i = 0; i < all.length; i += 200) {
       // Immer den gespeicherten Stand senden, er enthält auch Änderungen aus anderen Tabs
       const part = all.slice(i, i + 200), disk = await Storage.many(part.map(o => o.k));
-      const rows = part.map(o => o.k === 'fields' ? {key:'fields', updated:fieldsAt || o.t, data:{fields}}
+      const rows = part.map(o => LOG_ROW.test(o.k) ? {key:o.k, updated:seenUp[o.k] = Math.max(Date.now(), (seenUp[o.k] || 0) + 1), data:logPack(o.k)} : o.k === 'fields' ? {key:'fields', updated:fieldsAt || o.t, data:{fields}}
         : disk.has(o.k) ? {key:o.k, updated:disk.get(o.k).updated || 0, data:disk.get(o.k)} : {key:o.k, updated:o.t, deleted:true});
       await this.rpc('push', {p_collection:this.info.col, p_rows:rows});
       await Storage.settle(part);
@@ -4150,7 +4315,7 @@ const Sync = {
     if (selecting || !$('#bulk').hidden || typing) { this.stale = true; return; }
     this.stale = false;
     if (openKey) { if (current()) renderDetail(); return; }
-    if (['filme', 'serien', 'wunschliste', 'mehr', 'konten', 'backup', 'lose', 'statistik', 'treffer'].includes(view)) { const y = scrollY; renderView(); scrollTo(0, y); }
+    if (['filme', 'serien', 'wunschliste', 'mehr', 'konten', 'backup', 'lose', 'statistik', 'gesehen', 'treffer'].includes(view)) { const y = scrollY; renderView(); scrollTo(0, y); }
   },
   draw() { const el = $('#sync'); if (el && !el.contains(document.activeElement)) el.innerHTML = syncHtml(); else if ($('#syncstate')) $('#syncstate').innerHTML = syncState(); }
 };
@@ -4337,7 +4502,7 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, sammlungen:openJc, regel:openRule, zuordnen:renderAssign, metadaten:renderFields, statistik:renderStats, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, sammlungen:openJc, regel:openRule, zuordnen:renderAssign, metadaten:renderFields, statistik:openStats, gesehen:openSeen, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
 // Jeder Reiter merkt sich, wie weit gescrollt war. Unterseiten beginnen immer oben.
 const spots = {}, TABS = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'];
 history.scrollRestoration = 'manual';
@@ -4346,7 +4511,7 @@ function toTop() {
   scrollTo({top:0, behavior:calm ? 'auto' : 'smooth'});
 }
 function route() {
-  if (jcOne) closeBulk();
+  if (jcOne || logEdit) closeBulk();
   const h = location.hash.slice(1), m = h.match(/^t\/((?:movie|tv)\/\d+)(?:\/(\w+))?$/);
   if (m) { if (scan) closeBulk(); if (!$('#main').innerHTML) renderView();
     const was = awView, d = $('#detail'); if (openKey !== m[1]) awTop = 0; else if (!was) awTop = d.scrollTop;
@@ -4466,6 +4631,17 @@ const actions = {
     try { await jcSort(id, want); toast(want ? T('Reihenfolge gespeichert.') : T('Nach Erscheinungsjahr sortiert.')); } catch (e) { toast(jcFail(e)); await jcRead(id).catch(() => {}); }
     const now = $(`[data-jc="${CSS.escape(id)}"]`); if (now) { jcFill(now); now.querySelector('[data-act=jcsort]')?.focus({preventScroll:true}); }
   },
+  seenyear(b) { seenYear = +b.dataset.v; location.hash = 'gesehen'; },
+  seenset(b) { seenYear = +b.dataset.v; renderSeen(); $(`[data-act=seenset][data-v="${seenYear}"]`).focus({preventScroll:true}); },
+  seenread() { return readSeen(); },
+  logopen(b) { logEdit = {k:b.dataset.v, year:openKey ? 0 : seenYear}; openSheet(renderLog); },
+  async logadd() {
+    const d = $('#logd').value, v = $('#logn')?.value ?? '1', {k} = logEdit; logEdit.error = !okDay(d) ? T('Das Datum muss zwischen dem 1. Januar 2027 und heute liegen.') : !okNum(v) ? T('Gib eine Zahl von 1 bis 999 ein.') : '';
+    if (logEdit.error) { const e = $('#logerr'); e.textContent = logEdit.error; e.hidden = false; return; }
+    if (!await logSave([{id:`${d.replace(/-/g, '')}|${k}|${newId('.h')}`, k, e:'', n:+v, d, t:logName(k), u:Date.now()}])) return; countChange(); drawLog(); toast(T('Eingetragen.')); $('#bulk h2').focus({preventScroll:true});
+  },
+  logdel(b) { return logDrop([seenLog.get(b.closest('.logr').dataset.id)]); },
+  logclear(b) { const {k} = logEdit; return logDrop(logList(r => r.k === k && r.d.startsWith(b.dataset.v))); },
   rulenew() { rEdit = null; location.hash = 'regel'; },
   ruleedit(b) { rEdit = structuredClone(rules.find(r => r.id === b.dataset.v)); location.hash = 'regel'; },
   rulerun() { return runRules(); },
@@ -4619,7 +4795,7 @@ const actions = {
     if (!url) return fail(T('Trage die Adresse mit https:// ein. Sie muss auf .ts.net enden, also von Tailscale stammen.')); if (!user) return fail(T('Trage deinen Benutzernamen ein.'));
     b.disabled = true; b.textContent = T('Wird geprüft …'); err.hidden = true;
     const was = jf, same = was.url === url && was.user === user;
-    jf = {...JF0, url, user, device:was.device || newId('fr'), ids:was.ids, ...(same ? {libs:was.libs, ignore:was.ignore, map:was.map, last:was.last} : {})};
+    jf = {...JF0, url, user, device:was.device || newId('fr'), ids:was.ids, ...(same ? {libs:was.libs, ignore:was.ignore, map:was.map, last:was.last, seenLibs:was.seenLibs} : {})};
     try {
       const d = await jfAsk('/Users/AuthenticateByName', {}, {Username:user, Pw:pw});
       Object.assign(jf, {token:d.AccessToken, uid:d.User.Id, user:d.User.Name || user, server:d.ServerId || ''}); await jfViews();
@@ -4712,6 +4888,8 @@ document.addEventListener('change', async e => {
     focusPick($(`#detail [data-price=${t.dataset.price}]`));
     return;
   }
+  if (t.dataset.logd !== undefined || t.dataset.logn !== undefined) return logChange(t);
+  if (t.dataset.seenlib) { const old = seenLibs(), id = t.dataset.seenlib; jf.seenLibs = t.checked ? [...old, id] : old.filter(x => x !== id); if (t.checked) jf.seenAt = 0; await saveJf(); if (t.checked) readSeen(); return; }
   if (t.dataset.rv) { condAt(t.dataset.rv).v = t.value; return rulePreview(); }
   if (t.dataset.rf) { const c = condAt(t.dataset.rf), kind = ruleFields().find(f => f[0] === t.value)[2], y = scrollY; c.f = t.value; c.o = RULE_OPS[kind][0][0]; c.v = ''; renderRule(); scrollTo(0, y); focusPick($(`[data-rf="${t.dataset.rf}"]`)); return; }
   if (t.dataset.ro) { condAt(t.dataset.ro).o = t.value; return rulePreview(); }
@@ -4761,7 +4939,7 @@ addEventListener('hashchange', route);
     await Storage.open();
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => { items.set(key(i), i); remember(i); });
-    token = await Storage.get('token') || ''; jf = {...JF0, ...await Storage.get('jellyfin')}; rules = (await Storage.get('rules') || []).map(cleanRule).filter(Boolean); extraMeta = await Storage.get('extraMeta') || {}; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
+    token = await Storage.get('token') || ''; jf = {...JF0, ...await Storage.get('jellyfin')}; rules = (await Storage.get('rules') || []).map(cleanRule).filter(Boolean); extraMeta = await Storage.get('extraMeta') || {}; seenLog = new Map((await Storage.get('seenLog') || []).map(cleanLog).filter(Boolean).map(r => [r.id, r])); seenUp = await Storage.get('seenUp') || {}; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await loadStack();
     await Sync.load();
   } catch {
@@ -4773,14 +4951,15 @@ addEventListener('hashchange', route);
   // Erst abgleichen: Was ein anderes Gerät schon geladen hat, muss nicht noch einmal von TMDB kommen
   await Sync.run().catch(() => {});
   if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
-  rulesAtStart();
+  rulesAtStart(); setTimeout(() => seenDue(36e5), 6000);
 })();
 document.addEventListener('visibilitychange', () => { if (scan?.step === 'cam' && !scan.camError) document.hidden ? stopCam() : startCam(); Sync.run(); if (!document.hidden) extSoon(); });
 if (tabs) tabs.onmessage = async e => {
   const d = e.data || {};
   if (d.all) { items.clear(); base.clear(); (await Storage.all()).forEach(i => Storage.adopt(i)); }
   else if (d.keys?.length) {
-    const ks = d.keys.filter(k => k !== 'fields'), now = await Storage.many(ks);
+    if (d.keys.some(k => k === 'log' || LOG_ROW.test(k))) seenLog = new Map((await Storage.get('seenLog') || []).map(r => [r.id, r]));
+    const ks = d.keys.filter(k => k !== 'fields' && k !== 'log' && !LOG_ROW.test(k)), now = await Storage.many(ks);
     ks.forEach(k => { if (now.has(k)) Storage.adopt(now.get(k)); else { items.delete(k); base.delete(k); } });
   }
   if (d.all || d.keys?.includes('fields')) { const at = await Storage.get('fieldsAt') || 0; if (at >= fieldsAt) { fields = cleanFields(await Storage.get('fields')); fieldsAt = at; } }
