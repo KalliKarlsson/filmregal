@@ -175,6 +175,7 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#jccloud p{margin:0 0 12px;font-size:15px} #jccloud>p:first-child{margin-top:12px} .jcpick:disabled{opacity:.45}
 .menu{list-style:none;margin:0;padding:0} .menu li+li{border-top:1px solid var(--line)} .menu a{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;text-decoration:none}
 .micon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--surface)} .micon svg{width:24px;height:24px} .mtext{flex:1;min-width:0} .mtext strong{display:block;font-size:18px;line-height:1.3} .mtext span{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .mgo{flex:none;color:var(--soft);transform:scaleX(-1)} .mgo svg{width:20px;height:20px;vertical-align:middle}
 .ihead{display:flex;align-items:center;margin:-8px 0 0} .ihead h2{margin:0}
@@ -388,6 +389,19 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Cloud-Ablage': 'Cloud storage',
+  'Legt Filme vom Server vorübergehend in Google Drive ab, zum Beispiel für unterwegs. Dafür muss auf dem Jellyfin-Rechner einmal ein kleines Skript eingerichtet werden.': 'Puts films from your server into Google Drive for a while, for example when travelling. This needs a small script set up once on the Jellyfin computer.',
+  'Zur Anleitung': 'Instructions (German)',
+  'Cloud-Ablage verwenden': 'Use cloud storage',
+  'Cloud-Ablage wird geprüft …': 'Checking cloud storage …',
+  'Aus der Cloud löschen': 'Delete from cloud',
+  'Liegt im Drive-Ordner. Gelöscht wird nur die Kopie, nicht der Film auf dem Server.': 'In the Drive folder. Only the copy is deleted, not the film on the server.',
+  'Speichern in der Cloud abbrechen': 'Cancel saving to cloud',
+  'Wartet auf den Jellyfin-Rechner. Er muss eingeschaltet sein.': 'Waiting for the Jellyfin computer. It must be switched on.',
+  'In der Cloud speichern': 'Save to cloud',
+  'Vorgemerkt. Der Jellyfin-Rechner legt den Film in Google Drive ab.': 'Queued. The Jellyfin computer will put the film into Google Drive.',
+  'Die Kopie in Google Drive wird gelöscht.': 'The copy in Google Drive will be deleted.',
+  'Abgebrochen.': 'Cancelled.',
   'Zu Sammlung hinzufügen': 'Add to collection',
   'Dein Jellyfin-Benutzer darf keine Sammlungen verwalten. Ein Administrator kann das in Jellyfin in der Benutzerverwaltung erlauben.': 'Your Jellyfin user may not manage collections. An administrator can allow this in the user settings of Jellyfin.',
   'Jellyfin kennt die Sammlung oder einen der Titel nicht mehr. Vergleiche neu und versuche es noch einmal.': 'Jellyfin no longer knows the collection or one of the titles. Compare again and retry.',
@@ -2401,7 +2415,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.56';
+const VERSION = '1.57';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', lose:T('Weitere Titel')};
@@ -2454,7 +2468,7 @@ function renderMore() {
 /* ---------- Jellyfin ----------
    Liest vom eigenen Server, was dort liegt und was gesehen ist. Ändern kann die App dort nur Sammlungen.
    Adresse und Anmeldung bleiben in diesem Browser, sie stehen weder im Abgleich noch im Backup. */
-const JF0 = {url:'', user:'', uid:'', token:'', server:'', device:'', all:[], libs:[], ignore:[], ids:{}, map:{}, last:0};
+const JF0 = {url:'', user:'', uid:'', token:'', server:'', device:'', all:[], libs:[], ignore:[], cloud:false, ids:{}, map:{}, last:0};
 let jf = {...JF0}, jfData = null, jfBusy = '', jfError = '', jfRun = 0, jfPick = false;
 const jfSkip = new Set(), jfOpen = new Set(), saveJf = () => persist(() => Storage.set('jellyfin', jf));
 // Eigenes Zeichen für Jellyfin: eine kleine Qualle, nicht das Logo des Projekts
@@ -2606,6 +2620,7 @@ function renderJf() {
       ${jfList('unknown', T('Nicht zugeordnet'), g.unknown, T('Für diese Titel kennt Jellyfin keine Nummer, die TMDB übersetzen kann.'))}${jfList('hidden', T('Ignoriert'), g.hidden, T('Diese Titel hast du aus dem Vergleich genommen. Hier holst du sie zurück.'))}</section>` : ''}` : ''}`;
   }
   if (jf.token && !jfBusy) body += `<section><h2>${T('Sammlungen')}</h2><p>${T('Lege Sammlungen auf deinem Server an und bestimme, welche Titel hineingehören.')}</p><div class="row"><a href="#sammlungen"><button class="btn" tabindex="-1">${T('Sammlungen verwalten')}</button></a></div></section>
+  <section><h2>${T('Cloud-Ablage')}</h2><p>${T('Legt Filme vom Server vorübergehend in Google Drive ab, zum Beispiel für unterwegs. Dafür muss auf dem Jellyfin-Rechner einmal ein kleines Skript eingerichtet werden.')} <a href="https://github.com/KalliKarlsson/filmregal/blob/main/cloud/README.md" target="_blank" rel="noopener noreferrer">${T('Zur Anleitung')}</a></p><label class="sw"><span>${T('Cloud-Ablage verwenden')}</span><input type="checkbox" data-jfcloud${jf.cloud ? ' checked' : ''}></label></section>
   <section><h2>${T('Verbindung')}</h2><p>${T('Angemeldet als {0}', esc(jf.user))}</p><div class="row"><button class="btn danger" data-act="jfoff">${T('Verbindung trennen')}</button></div></section>`;
   $('#main').innerHTML = `${pageHead('Jellyfin')}<div class="settings">${body}</div>`;
 }
@@ -2684,9 +2699,27 @@ async function openJc() {
 }
 // Auswahl aus dem Regal in eine Sammlung legen
 let jcOne = '';
+// Cloud-Ablage: Zwei Sammlungen sind die Verbindung zum Skript auf dem Jellyfin-Rechner (cloud/filmregal-cloud.ps1).
+// Die Namen sind fest und werden nicht übersetzt, das Skript sucht genau danach.
+const CLOUD_WAIT = 'Für die Cloud', CLOUD_IN = 'In der Cloud';
+let cloudState = {};
+const cloudHtml = () => cloudState.error ? `<p class="err" role="alert">${esc(cloudState.error)}</p>` : !cloudState.at ? `<p class="muted" role="status">${T('Cloud-Ablage wird geprüft …')}</p>`
+  : cloudState.at === 'in' ? `<button class="jcpick" data-act="cloudoff">${T('Aus der Cloud löschen')}</button><p class="muted">${T('Liegt im Drive-Ordner. Gelöscht wird nur die Kopie, nicht der Film auf dem Server.')}</p>`
+  : cloudState.at === 'wait' ? `<button class="jcpick" data-act="cloudoff">${T('Speichern in der Cloud abbrechen')}</button><p class="muted">${T('Wartet auf den Jellyfin-Rechner. Er muss eingeschaltet sein.')}</p>`
+  : `<button class="jcpick" data-act="cloudon">${T('In der Cloud speichern')}</button>`;
+const cloudFind = async name => (jcList || await jcLoad()).find(c => c.name === name);
+async function cloudCheck() {
+  const k = jcOne, id = jf.map[k], now = () => jcOne === k && $('#jccloud'); cloudState = {};
+  try {
+    jcList = null; let at = 'none';
+    for (const [name, v] of [[CLOUD_WAIT, 'wait'], [CLOUD_IN, 'in']]) { const c = await cloudFind(name); if (c && (await jcRead(c.id)).some(r => r.id === id)) at = v; }
+    if (!now()) return; cloudState = {at};
+  } catch (e) { if (!now()) return; cloudState = {error:jcFail(e)}; }
+  $('#jccloud').innerHTML = cloudHtml();
+}
 const jcKeys = () => jcOne ? [jcOne] : [...selecting || []];
 function renderJcMenu() {
-  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${esc(nameOf(current()))}</h2><div class="srows"><a class="jcpick" href="${esc(jfLink(jcOne))}" target="_blank" rel="noopener noreferrer" data-jcout><span>${T('In Jellyfin öffnen')}</span></a><button class="jcpick" data-act="jcpick">${T('Zu Sammlung hinzufügen')}</button></div><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${esc(nameOf(current()))}</h2><div class="srows"><a class="jcpick" href="${esc(jfLink(jcOne))}" target="_blank" rel="noopener noreferrer" data-jcout><span>${T('In Jellyfin öffnen')}</span></a><button class="jcpick" data-act="jcpick">${T('Zu Sammlung hinzufügen')}</button><div id="jccloud">${jf.cloud && jcOne.startsWith('movie/') ? cloudHtml() : ''}</div></div><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
 }
 const jcPicked = () => jcKeys().map(k => jf.map[k]).filter(Boolean);
 function renderJcPick(error = '') {
@@ -4134,7 +4167,17 @@ const actions = {
     const box = b.closest('[data-jc]'), it = box.jcFound.find(r => r.id === b.dataset.v); b.disabled = true;
     try { await jcEdit(box, box.dataset.jc, it, true); toast(T('„{0}“ hinzugefügt.', it.name)); } catch (e) { b.disabled = false; toast(jcFail(e)); }
   },
-  jcmenu() { jcOne = openKey; openSheet(renderJcMenu); },
+  jcmenu() { jcOne = openKey; cloudState = {}; openSheet(renderJcMenu); if ($('#jccloud').innerHTML) return cloudCheck(); },
+  async cloudon(b) {
+    const id = jf.map[jcOne]; b.disabled = true;
+    try { const c = await cloudFind(CLOUD_WAIT); if (c) await jcChange(c.id, [id], true); else await jcCreate(CLOUD_WAIT, [id]); closeBulk(); toast(T('Vorgemerkt. Der Jellyfin-Rechner legt den Film in Google Drive ab.')); }
+    catch (e) { b.disabled = false; cloudState = {error:jcFail(e)}; if ($('#jccloud')) $('#jccloud').innerHTML = cloudHtml(); }
+  },
+  async cloudoff(b) {
+    const id = jf.map[jcOne], was = cloudState.at; b.disabled = true;
+    try { for (const name of [CLOUD_WAIT, CLOUD_IN]) { const c = await cloudFind(name); if (c && (await jcRead(c.id)).some(r => r.id === id)) await jcChange(c.id, [id], false); } closeBulk(); toast(was === 'in' ? T('Die Kopie in Google Drive wird gelöscht.') : T('Abgebrochen.')); }
+    catch (e) { b.disabled = false; cloudState = {error:jcFail(e)}; if ($('#jccloud')) $('#jccloud').innerHTML = cloudHtml(); }
+  },
   async jcpick() { const one = jcOne; closeBulk(); jcOne = one; jcList = null; openSheet(renderJcPick); try { await jcLoad(); if ($('#jcpn') || $('#bulk h2')?.textContent === T('In Jellyfin-Sammlung legen')) { const v = $('#jcpn')?.value; renderJcPick(); if (v) $('#jcpn').value = v; } } catch (e) { if (!$('#bulk').hidden) renderJcPick(jcFail(e)); } },
   jcpnew(b) { const name = $('#jcpn').value; return jcPut(b, async ids => { await jcCreate(name, ids); return name.trim(); }); },
   jcput(b) { const c = jcList.find(c => c.id === b.dataset.v); return jcPut(b, async ids => { await jcChange(c.id, ids, true); return c.name; }); },
@@ -4270,14 +4313,14 @@ const actions = {
     if (!url) return fail(T('Trage die Adresse mit https:// ein. Sie muss auf .ts.net enden, also von Tailscale stammen.')); if (!user) return fail(T('Trage deinen Benutzernamen ein.'));
     b.disabled = true; b.textContent = T('Wird geprüft …'); err.hidden = true;
     const was = jf, same = was.url === url && was.user === user;
-    jf = {...JF0, url, user, device:was.device || newId('fr'), ids:was.ids, ...(same ? {libs:was.libs, ignore:was.ignore, map:was.map, last:was.last} : {})};
+    jf = {...JF0, url, user, device:was.device || newId('fr'), ids:was.ids, ...(same ? {libs:was.libs, ignore:was.ignore, cloud:was.cloud, map:was.map, last:was.last} : {})};
     try {
       const d = await jfAsk('/Users/AuthenticateByName', {}, {Username:user, Pw:pw});
       Object.assign(jf, {token:d.AccessToken, uid:d.User.Id, user:d.User.Name || user, server:d.ServerId || ''}); await jfViews();
     } catch (e) { jf = {...was, url, user}; return fail(e.status === 401 ? T('Benutzername oder Passwort stimmt nicht.') : e.message); }
     jfData = null; jfError = ''; jfPick = !jf.libs.length; await saveJf(); toast(T('Jellyfin verbunden.')); if (view === 'jellyfin') { document.activeElement?.blur(); renderJf(); scrollTo(0, 0); }
   },
-  async jfoff() { const gone = jf.token ? jfAsk('/Sessions/Logout', {}, {}).catch(() => {}) : null; jfRun++; jfBusy = jfError = ''; jfData = null; jf = {...JF0, url:jf.url, user:jf.user, device:jf.device, libs:jf.libs, ignore:jf.ignore, ids:jf.ids}; await saveJf(); renderJf(); scrollTo(0, 0); toast(T('Verbindung getrennt.')); await gone; },
+  async jfoff() { const gone = jf.token ? jfAsk('/Sessions/Logout', {}, {}).catch(() => {}) : null; jfRun++; jfBusy = jfError = ''; jfData = null; jf = {...JF0, url:jf.url, user:jf.user, device:jf.device, libs:jf.libs, ignore:jf.ignore, cloud:jf.cloud, ids:jf.ids}; await saveJf(); renderJf(); scrollTo(0, 0); toast(T('Verbindung getrennt.')); await gone; },
   async jflibs(b) { b.disabled = true; jfError = ''; try { await jfViews(); await saveJf(); } catch (e) { jfError = e.message; } jfPick = true; if (view === 'jellyfin') { renderJf(); scrollTo(0, 0); } },
   jfgo() { jfPick = false; jfCompare(); }, jfstop() { jfRun++; jfBusy = ''; renderJf(); }, jfapply(b) { b.disabled = true; return jfApply(); },
   jfign(b) { return jfIgnore([b.dataset.v], true, b); }, jfback(b) { return jfIgnore([b.dataset.v], false, b); },
@@ -4361,6 +4404,7 @@ document.addEventListener('change', async e => {
     if (!matchMedia('(pointer:coarse)').matches) $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true});
     return;
   }
+  if (t.dataset.jfcloud !== undefined) { jf.cloud = t.checked; saveJf(); return; }
   if (t.dataset.jflib) { jf.libs = t.checked ? [...jf.libs, t.dataset.jflib] : jf.libs.filter(x => x !== t.dataset.jflib); jfData = null; $('[data-act=jfgo]').disabled = !jf.libs.length; saveJf(); return; }
   if (t.dataset.jf) { t.checked ? jfSkip.delete(t.dataset.jf) : jfSkip.add(t.dataset.jf); const g = jfGroups(), b = $('[data-act=jfapply]'); b.textContent = jfApplyLabel(g); b.disabled = !(jfChosen(g, 'rip').length + jfChosen(g, 'seen').length); return; }
   if (t.dataset.csv) { csvPick[t.dataset.csv] = t.checked; Storage.set('csvPick', csvPick).catch(() => {}); return; }
