@@ -521,7 +521,7 @@ const WORDS = {en:{
   'Verbindung trennen': 'Disconnect',
   'Verbindung getrennt.': 'Disconnected.',
   'Vergleiche deine Sammlung mit deinem eigenen Jellyfin-Server.': 'Compare your collection with your own Jellyfin server.',
-  'Zum Vergleich': 'Go to comparison',
+  'Jellyfin verwalten': 'Manage Jellyfin',
   'Jellyfin einrichten': 'Set up Jellyfin',
   'In Jellyfin öffnen': 'Open in Jellyfin',
   'Trage die Adresse mit https:// ein. Sie muss auf .ts.net enden, also von Tailscale stammen.': 'Enter the address with https://. It must end in .ts.net, i.e. come from Tailscale.',
@@ -2452,7 +2452,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.57';
+const VERSION = '1.58';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
@@ -2486,7 +2486,7 @@ function renderMore() {
     konten:() => `${Sync.on ? `<section id="sync">${syncHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
   ${token ? `<section>${omdbHtml()}</section>
-  <section><h2>Jellyfin</h2><p>${jf.token ? T('Verbunden.') : T('Vergleiche deine Sammlung mit deinem eigenen Jellyfin-Server.')}</p><div class="row"><a href="#jellyfin"><button class="btn${jf.token ? '' : ' main'}" tabindex="-1">${jf.token ? T('Zum Vergleich') : T('Jellyfin einrichten')}</button></a></div></section>` : ''}`,
+  <section><h2>Jellyfin</h2><p>${jf.token ? T('Verbunden.') : T('Vergleiche deine Sammlung mit deinem eigenen Jellyfin-Server.')}</p><div class="row"><a href="#jellyfin"><button class="btn${jf.token ? '' : ' main'}" tabindex="-1">${jf.token ? T('Jellyfin verwalten') : T('Jellyfin einrichten')}</button></a></div></section>` : ''}`,
     einstellungen:() => `<section><h2>Sprache / Language</h2><div class="designs" role="group" aria-label="Sprache / Language">${[['de', 'Deutsch'], ['en', 'English']].map(([k, l]) => `<button class="btn${LANG === k ? ' main' : ''}" data-act="language" data-v="${k}" lang="${k}" aria-pressed="${LANG === k}">${l}</button>`).join('')}</div></section>
   <section>${infoHead('metadaten', T('Metadaten'), T('Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.'))}<div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">${T('Metadaten anpassen')}</button></a></div></section>
   <section>${infoHead('design', T('Design'), T('Gilt nur für dieses Gerät.'))}<div class="designs" role="group" aria-label="${T('Design')}">${DESIGNS.map(([k, l]) => `<button class="btn${design() === k ? ' main' : ''}" data-act="design" data-v="${k}" aria-pressed="${design() === k}">${l}</button>`).join('')}</div></section>`,
@@ -2825,6 +2825,8 @@ function condHtml(c, g, n, F) {
   return `<div class="cond"><select data-rf="${at}" aria-label="${T('Angabe')}">${opt([...F.values()].map(x => [x[0], x[1]]), f[0])}</select><select data-ro="${at}" aria-label="${T('Vergleich')}">${opt(RULE_OPS[f[2]], c.o)}</select>${value}<button class="ibtn" data-act="conddel" data-v="${at}" aria-label="${T('Bedingung entfernen')}"><span aria-hidden="true">×</span></button></div>`;
 }
 const joinHtml = (attr, v) => `<div class="chips join" role="group">${[['and', T('UND')], ['or', T('ODER')]].map(([k, t]) => `<button class="chip" data-act="rulejoin" data-k="${attr}" data-v="${k}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>`;
+// Auf dem iPhone würde der Fokus eine Auswahlliste gleich (noch einmal) öffnen
+const focusPick = el => { if (!el) return; if (matchMedia('(pointer:coarse)').matches) el.scrollIntoView({block:'nearest'}); else el.focus(); };
 function renderRule() {
   if (!jf.token) return renderJc(); if (!rEdit) rEdit = {id:'', name:'', join:'or', groups:[{join:'and', conds:[newCond()]}], skip:[], added:[], jid:''};
   const F = new Map(ruleFields().map(f => [f[0], f])), r = rEdit, many = r.groups.length > 1;
@@ -4310,9 +4312,9 @@ const actions = {
   rulenew() { rEdit = null; location.hash = 'regel'; },
   ruleedit(b) { rEdit = structuredClone(rules.find(r => r.id === b.dataset.v)); location.hash = 'regel'; },
   rulerun() { return runRules(); },
-  condadd(b) { rEdit.groups[b.dataset.v].conds.push(newCond()); renderRule(); const l = document.querySelectorAll(`[data-rf^="${b.dataset.v}-"]`); l[l.length - 1].focus(); },
+  condadd(b) { rEdit.groups[b.dataset.v].conds.push(newCond()); renderRule(); const l = document.querySelectorAll(`[data-rf^="${b.dataset.v}-"]`); focusPick(l[l.length - 1]); },
   conddel(b) { const [g, n] = b.dataset.v.split('-').map(Number), c = rEdit.groups[g].conds; c.splice(n, 1); if (!c.length) { if (rEdit.groups.length > 1) rEdit.groups.splice(g, 1); else c.push(newCond()); } const y = scrollY; renderRule(); scrollTo(0, y); },
-  groupadd() { rEdit.groups.push({join:'and', conds:[newCond()]}); renderRule(); $(`[data-rf="${rEdit.groups.length - 1}-0"]`).focus(); },
+  groupadd() { rEdit.groups.push({join:'and', conds:[newCond()]}); renderRule(); const el = $(`[data-rf="${rEdit.groups.length - 1}-0"]`); focusPick(el); },
   groupdel(b) { rEdit.groups.splice(+b.dataset.v, 1); const y = scrollY; renderRule(); scrollTo(0, y); },
   rulejoin(b) { const {k, v} = b.dataset; (k === 'rule' ? rEdit : rEdit.groups[k]).join = v; const y = scrollY; renderRule(); scrollTo(0, y); $(`[data-act=rulejoin][data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true}); },
   ruleallow(b) { rEdit.skip = rEdit.skip.filter(k => k !== b.dataset.v); const y = scrollY; renderRule(); scrollTo(0, y); },
@@ -4549,12 +4551,11 @@ document.addEventListener('change', async e => {
   if (t.dataset.price) {
     const it = current(), p = {dvd:null, blu:null, ...it.price, own:true, date:today()}; p[t.dataset.price] = t.value === '' ? null : +t.value;
     it.price = cleanPrice(p); await touch(it); renderDetail();
-    // Auf dem iPhone würde der Fokus die Auswahl gleich noch einmal öffnen
-    if (!matchMedia('(pointer:coarse)').matches) $(`#detail [data-price=${t.dataset.price}]`)?.focus({preventScroll:true});
+    focusPick($(`#detail [data-price=${t.dataset.price}]`));
     return;
   }
   if (t.dataset.rv) { condAt(t.dataset.rv).v = t.value; return rulePreview(); }
-  if (t.dataset.rf) { const c = condAt(t.dataset.rf), kind = ruleFields().find(f => f[0] === t.value)[2], y = scrollY; c.f = t.value; c.o = RULE_OPS[kind][0][0]; c.v = ''; renderRule(); scrollTo(0, y); $(`[data-rf="${t.dataset.rf}"]`).focus({preventScroll:true}); return; }
+  if (t.dataset.rf) { const c = condAt(t.dataset.rf), kind = ruleFields().find(f => f[0] === t.value)[2], y = scrollY; c.f = t.value; c.o = RULE_OPS[kind][0][0]; c.v = ''; renderRule(); scrollTo(0, y); focusPick($(`[data-rf="${t.dataset.rf}"]`)); return; }
   if (t.dataset.ro) { condAt(t.dataset.ro).o = t.value; return rulePreview(); }
   if (t.dataset.jflib) { jf.libs = t.checked ? [...jf.libs, t.dataset.jflib] : jf.libs.filter(x => x !== t.dataset.jflib); jfData = null; $('[data-act=jfgo]').disabled = !jf.libs.length; saveJf(); return; }
   if (t.dataset.jf) { t.checked ? jfSkip.delete(t.dataset.jf) : jfSkip.add(t.dataset.jf); const g = jfGroups(), b = $('[data-act=jfapply]'); b.textContent = jfApplyLabel(g); b.disabled = !(jfChosen(g, 'rip').length + jfChosen(g, 'seen').length); return; }
