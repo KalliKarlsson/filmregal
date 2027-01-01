@@ -175,6 +175,7 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.jfgroup .jcorder{margin:0 0 14px} .jfgroup.sorting>label,.jfgroup.sorting>.jch,.jfgroup.sorting>.jcmore{display:none} .jcsort.busy{opacity:.5} .jcsort .jfline.drag{background:var(--surface);outline:2px solid var(--action);position:relative;z-index:1} .jcsort .ibtn{margin:0;width:38px} .jfline>.grip:first-child{flex:none;width:40px;height:48px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:linear-gradient(var(--soft) 0 0) 50% 17px/18px 2px,linear-gradient(var(--soft) 0 0) 50% 23px/18px 2px,linear-gradient(var(--soft) 0 0) 50% 29px/18px 2px;background-repeat:no-repeat} .jcsort .jfrow{flex:1;min-width:0;border:0;overflow-wrap:anywhere} .jcsort .drag{user-select:none;-webkit-user-select:none}
 .jcpick .sub{display:block;font-weight:400} .rgroup{margin:12px 0;padding:14px 12px;border:1px solid var(--line);border-radius:12px} .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px} .between{margin:0;text-align:center;font-weight:700} .join{margin:0 0 12px!important;padding:0!important} .settings .row+p.muted{margin-top:12px}
 .cond{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)} .cond>*{margin:0!important;width:100%;min-width:0} .cond .ibtn{width:44px} .cond [data-rv]{grid-column:1} .cond{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px} .cond select[data-ro]{grid-column:2/4} .cond [data-rv]{grid-column:1/3}
 @media (min-width:640px){.cond{grid-template-columns:1fr 1fr 1.5fr 44px} .cond select[data-ro]{grid-column:2} .cond [data-rv]{grid-column:3}}
@@ -392,6 +393,19 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Jellyfin hat unerwartet geantwortet. Es wurde nichts geändert.': 'Jellyfin gave an unexpected answer. Nothing was changed.',
+  'Die Reihenfolge darf in Jellyfin nur ein Administrator ändern.': 'Only an administrator can change the order in Jellyfin.',
+  '{0} nach oben': 'Move {0} up',
+  '{0} nach unten': 'Move {0} down',
+  'Zieh die Titel am Griff an ihren Platz oder nimm die Pfeile.': 'Drag the titles into place by the handle, or use the arrows.',
+  'Reihenfolge speichern': 'Save order',
+  'Eigene Reihenfolge. Neue Titel kommen ans Ende.': 'Custom order. New titles go to the end.',
+  'Nach Namen sortiert.': 'Sorted by name.',
+  'Nach Erscheinungsjahr sortiert.': 'Sorted by release year.',
+  'Reihenfolge ändern': 'Change order',
+  'Nach Jahr sortieren': 'Sort by year',
+  'Wird gespeichert …': 'Saving …',
+  'Reihenfolge gespeichert.': 'Order saved.',
   'enthält': 'contains',
   'ist genau': 'is exactly',
   'enthält nicht': 'does not contain',
@@ -1735,6 +1749,7 @@ const sortBy = k => SORT[k] || numSorts().find(x => x[0] === k)?.[1] || SORT.tit
 const sorts = () => [...Object.entries(SORT).filter(([k]) => k === 'rating' ? isOn('rating', mode()) : k === 'price' ? mode() === 'wish' : ['imdb', 'rt', 'mc'].includes(k) ? pool(mode()).some(i => (i.ext?.[k] ?? null) !== null) : true), ...numSorts()];
 const yearSort = dir => (a, b) => !year(a) - !year(b) || dir * year(a).localeCompare(year(b));
 const SORT = {title:[T('Titel A–Z'), () => 0], yearNew:[T('Jahr, neueste zuerst'), yearSort(-1)], yearOld:[T('Jahr, älteste zuerst'), yearSort(1)], added:[T('Zuletzt hinzugefügt'), (a, b) => b.added - a.added], rating:[T('Beste Bewertung'), (a, b) => b.rating - a.rating], price:[T('Preis, günstigste zuerst'), (a, b) => cheapest(a) - cheapest(b)], ...Object.fromEntries(['imdb', 'rt', 'mc'].map((k, i) => [k, [[T('Beste bei IMDb'), T('Beste bei Rotten Tomatoes'), T('Beste bei Metacritic')][i], (a, b) => (b.ext?.[k] ?? -1) - (a.ext?.[k] ?? -1)]]))};
+const byDate = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || byTitle(a, b);
 const byTitle = (a, b) => nameOf(a).localeCompare(nameOf(b), LANG, {numeric:true});
 const mode = () => ({serien:'tv', wunschliste:'wish'})[view] || 'movie';
 const pool = m => [...items.values()].filter(i => m === 'wish' ? i.wish : i.own && i.type === m);
@@ -2452,7 +2467,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.58';
+const VERSION = '1.59';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
@@ -2684,6 +2699,59 @@ async function jcRead(id) {
   const d = await jfAsk('/Items', {userId:jf.uid, parentId:id, enableImages:false, limit:2000}), l = (d.Items || []).map(i => ({id:i.Id, name:i.Name, year:i.ProductionYear || '', type:i.Type}));
   jcMembers.set(id, l); const c = jcList?.find(c => c.id === id); if (c) c.count = l.length; return l;
 }
+// Reihenfolge: Jellyfin sortiert von sich aus nach Erscheinungsdatum. Steht die Anzeigereihenfolge auf „Default“,
+// zeigt es die Titel so, wie sie in die Sammlung gelegt wurden. Darauf beruht die eigene Reihenfolge.
+const jcOrder = new Map, pause = ms => new Promise(ok => setTimeout(ok, ms)); let jcMoving = false;
+async function jcInfo(id) {
+  let d; try { d = await jfAsk('/Items/' + encodeURIComponent(id), {userId:jf.uid}); } catch (e) { if (e.status !== 404) throw e; d = await jfAsk(`/Users/${jf.uid}/Items/${encodeURIComponent(id)}`); }
+  jcOrder.set(id, d.DisplayOrder || 'PremiereDate'); return d;
+}
+// Ändert nur die Anzeigereihenfolge der Sammlung. Alle übrigen Angaben gehen unverändert zurück, sonst würde Jellyfin sie leeren.
+async function jcDisplay(id, order) {
+  const d = await jcInfo(id); if (jcOrder.get(id) === order) return; if (d.Type !== 'BoxSet' || typeof d.LockData !== 'boolean') throw new Error(T('Jellyfin hat unerwartet geantwortet. Es wurde nichts geändert.'));
+  const body = {Genres:[], Tags:[], ProviderIds:{}}; for (const k of ['Id', 'Name', 'OriginalTitle', 'OriginalLanguage', 'ForcedSortName', 'CommunityRating', 'CriticRating', 'IndexNumber', 'ParentIndexNumber', 'Overview', 'Genres', 'Tags', 'PremiereDate', 'DateCreated', 'EndDate', 'ProductionYear', 'AspectRatio', 'OfficialRating', 'CustomRating', 'LockData', 'LockedFields', 'ProviderIds', 'PreferredMetadataLanguage', 'PreferredMetadataCountryCode', 'Taglines', 'ProductionLocations']) if (d[k] !== undefined && d[k] !== null) body[k] = d[k];
+  if (d.Studios) body.Studios = d.Studios.map(x => ({Name:x.Name}));
+  try { await jfAsk('/Items/' + encodeURIComponent(id), {}, {...body, DisplayOrder:order}); } catch (e) { if (e.status === 403) throw new Error(T('Die Reihenfolge darf in Jellyfin nur ein Administrator ändern.')); throw e; }
+  jcOrder.set(id, order);
+}
+// Was schon richtig steht, bleibt liegen. Der Rest wird herausgenommen und in der neuen Folge wieder angehängt.
+async function jcArrange(id, want) {
+  const have = (await jcRead(id)).map(r => r.id); want = [...want, ...have.filter(x => !want.includes(x))]; let n = 0; for (const x of have) if (x === want[n]) n++;
+  const rest = want.slice(n); if (!rest.length) return;
+  // Bricht die Verbindung ab, holt jcRepair die Titel beim nächsten Öffnen zurück
+  jf.redo = {id, ids:want}; await saveJf();
+  for (let i = 0; i < rest.length; i += 40) {
+    const part = rest.slice(i, i + 40), out = part.filter(x => have.includes(x)); if (out.length) await jcChange(id, out, false);
+    for (let t = 0; ; t++) try { await ruleChange(id, part, true); break; } catch (e) { if (t === 2) throw e; await pause(1500); }
+  }
+  delete jf.redo; await saveJf(); await jcRead(id);
+}
+async function jcRepair() {
+  const {id, ids} = jf.redo || {}; if (!id || jcMoving) return;
+  if (!jcList?.some(c => c.id === id)) { delete jf.redo; return void await saveJf(); }
+  jcMoving = true; try { await jcArrange(id, ids); } finally { jcMoving = false; }
+}
+// Ohne Liste gilt wieder das Erscheinungsjahr
+async function jcSort(id, want) {
+  while (rulesBusy || jcMoving) await pause(200); jcMoving = true;
+  try { await jcDisplay(id, want ? 'Default' : 'PremiereDate'); if (want) await jcArrange(id, want); else await jcRead(id); } finally { jcMoving = false; }
+}
+const jcSortRow = r => `<div class="jfline" data-v="${esc(r.id)}"><span class="grip" data-grip aria-hidden="true"></span><div class="jfrow">${esc(r.name)}<span class="sub">${esc(jcSub(r))}</span></div><button class="ibtn" data-act="jcup" aria-label="${T('{0} nach oben', esc(r.name))}"><span aria-hidden="true">↑</span></button><button class="ibtn" data-act="jcdown" aria-label="${T('{0} nach unten', esc(r.name))}"><span aria-hidden="true">↓</span></button></div>`;
+const jcSortHtml = l => `<p class="muted">${T('Zieh die Titel am Griff an ihren Platz oder nimm die Pfeile.')}</p><div class="jcsort">${l.map(jcSortRow).join('')}</div><div class="row"><button class="btn main" data-act="jcsortsave">${T('Reihenfolge speichern')}</button><button class="btn" data-act="jcsortoff">${T('Abbrechen')}</button></div>`;
+function jcOrderHtml(id, l) {
+  const o = jcOrder.get(id); if (!o || l.length < 2) return '';
+  return `<p class="muted">${o === 'Default' ? T('Eigene Reihenfolge. Neue Titel kommen ans Ende.') : o === 'SortName' ? T('Nach Namen sortiert.') : T('Nach Erscheinungsjahr sortiert.')}</p><div class="row jcorder"><button class="btn small" data-act="jcsort">${T('Reihenfolge ändern')}</button>${o === 'Default' || o === 'SortName' ? `<button class="btn small" data-act="jcyear">${T('Nach Jahr sortieren')}</button>` : ''}</div>`;
+}
+// Ziehen: Verschoben werden die Nachbarn, nie die angefasste Zeile. Sonst verliert das iPhone den Finger.
+function jcDrag(e) {
+  const row = e.target.closest('.jfline'), list = row.parentElement; let y = e.clientY, on = true; e.preventDefault(); row.classList.add('drag');
+  const place = () => { const mid = el => { const b = el.getBoundingClientRect(); return b.top + b.height / 2; }; let n; while ((n = row.nextElementSibling) && y > mid(n)) list.insertBefore(n, row); while ((n = row.previousElementSibling) && y < mid(n)) row.after(n); };
+  const move = ev => { if (ev.pointerId !== e.pointerId) return; y = ev.clientY; place(); };
+  const end = ev => { if (ev.pointerId !== e.pointerId) return; on = false; row.classList.remove('drag'); ['pointermove', 'pointerup', 'pointercancel'].forEach(t => document.removeEventListener(t, t === 'pointermove' ? move : end)); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  // Am Rand läuft die Seite mit
+  (function edge() { if (!on || !row.isConnected) return; const v = y < 90 ? -7 : y > innerHeight - 130 ? 7 : 0; if (v) { scrollBy(0, v); place(); } requestAnimationFrame(edge); })();
+}
 // In kleinen Gruppen, damit die Adresse nicht zu lang wird
 async function jcChange(id, ids, add) { for (let i = 0; i < ids.length; i += 40) await jfAsk(jcUrl(id), {ids:ids.slice(i, i + 40).join(',')}, undefined, add ? 'POST' : 'DELETE'); }
 async function jcCreate(name, ids = []) {
@@ -2697,7 +2765,7 @@ const jcRow = (r, act, label, sign) => `<div class="jfline"><div class="jfrow">$
 const jcMemberHtml = l => l.length ? l.map(r => jcRow(r, 'jcdel', T('{0} herausnehmen', esc(r.name)), '×')).join('') : `<p class="muted">${T('Noch keine Titel in dieser Sammlung.')}</p>`;
 function jcFill(box) {
   const id = box.dataset.jc, l = jcMembers.get(id), c = jcList.find(c => c.id === id); if (!l) return;
-  box.querySelector('.count').textContent = jcCount(c); box.querySelector('.jcm').innerHTML = jcMemberHtml(l); jcHits(box);
+  box.querySelector('.count').textContent = jcCount(c); box.classList.remove('sorting'); box.querySelector('.jcm').innerHTML = jcOrderHtml(id, l) + jcMemberHtml(l); jcHits(box);
 }
 function jcHits(box) {
   const l = box.jcFound, have = new Set((jcMembers.get(box.dataset.jc) || []).map(r => r.id));
@@ -2705,7 +2773,7 @@ function jcHits(box) {
 }
 async function jcOpen(box) {
   if (jcMembers.has(box.dataset.jc)) return jcFill(box);
-  try { await jcRead(box.dataset.jc); if (box.isConnected) jcFill(box); } catch (e) { if (box.isConnected) box.querySelector('.jcm').innerHTML = `<p class="err" role="alert">${esc(jcFail(e))}</p>`; }
+  try { await Promise.all([jcRead(box.dataset.jc), jcInfo(box.dataset.jc).catch(() => {})]); if (box.isConnected) jcFill(box); } catch (e) { if (box.isConnected) box.querySelector('.jcm').innerHTML = `<p class="err" role="alert">${esc(jcFail(e))}</p>`; }
 }
 function jcSearch(input) {
   clearTimeout(jcTimer); const box = input.closest('[data-jc]'), q = input.value.trim(), run = ++jcRun;
@@ -2730,7 +2798,7 @@ function renderJc() {
 }
 async function openJc() {
   jcError = ''; jcList = null; jcMembers.clear(); renderJc(); if (!jf.token) return;
-  try { await jcLoad(); } catch (e) { jcError = jcFail(e); }
+  try { await jcLoad(); await jcRepair(); } catch (e) { jcError = jcFail(e); }
   // Ein schon begonnener Name bleibt stehen
   if (view === 'sammlungen') { const v = $('#jcn')?.value, f = document.activeElement?.id === 'jcn'; renderJc(); if (v) $('#jcn').value = v; if (f) $('#jcn').focus({preventScroll:true}); }
 }
@@ -2790,9 +2858,9 @@ async function ruleChange(id, ids, add) {
 async function runRules(only) {
   if (rulesBusy || !jf.token || !rules.length) return; rulesBusy = true; rulesNote = ''; drawRules(); let plus = 0, minus = 0;
   try {
-    await loadExtra(); await jcLoad();
+    while (jcMoving) await pause(200); await loadExtra(); await jcLoad(); await jcRepair();
     for (const rule of rules.filter(r => !only || r.id === only)) {
-      const test = ruleTest(rule), all = new Map(ruleTitles().map(i => [key(i), i])), skip = new Set(rule.skip), want = [...all].filter(([k, i]) => jf.map[k] && ruleKnown(i) && !skip.has(k) && test(i)).map(([k]) => k);
+      const test = ruleTest(rule), all = new Map(ruleTitles().map(i => [key(i), i])), skip = new Set(rule.skip), want = [...all].filter(([k, i]) => jf.map[k] && ruleKnown(i) && !skip.has(k) && test(i)).sort((a, b) => byDate(a[1], b[1])).map(([k]) => k);
       let c = jcList.find(c => c.id === rule.jid) || jcList.find(c => c.name.toLowerCase() === rule.name.toLowerCase());
       if (!c) { if (!want.length) continue; const id = await jcCreate(rule.name); c = jcList.find(x => x.id === id); rule.added = []; }
       rule.jid = c.id; const have = new Set((await jcRead(c.id)).map(r => r.id)), add = want.filter(k => !have.has(jf.map[k]));
@@ -2849,7 +2917,7 @@ function fillHints(input) {
 }
 function rulePreview() {
   const box = $('#rprev'); if (!box || !rEdit) return;
-  const open = box.querySelector('details')?.open, test = ruleTest(rEdit), hits = ruleTitles().filter(i => test(i) && !rEdit.skip.includes(key(i))).sort(byTitle), on = hits.filter(i => jf.map[key(i)]), off = hits.length - on.length;
+  const open = box.querySelector('details')?.open, test = ruleTest(rEdit), hits = ruleTitles().filter(i => test(i) && !rEdit.skip.includes(key(i))).sort(byDate), on = hits.filter(i => jf.map[key(i)]), off = hits.length - on.length;
   box.innerHTML = `<h2>${T('Vorschau')}</h2>${on.length ? `<details class="jfgroup"${open ? ' open' : ''}><summary><strong>${T('Passende Titel auf dem Server')}</strong> <span class="count">${on.length}</span></summary>${on.map(i => `<div class="jfline"><div class="jfrow">${esc(nameOf(i))}<span class="sub">${[i.type === 'tv' ? T('Serie') : T('Film'), year(i)].filter(Boolean).join(', ')}</span></div></div>`).join('')}</details>` : `<p>${T('Noch passt kein Titel auf dem Server.')}</p>`}${off ? `<p class="muted">${T('Weitere Treffer, die nicht auf dem Server liegen: {0}', off)}</p>` : ''}`;
 }
 function openRule() { if (jf.token && Object.keys(jf.map).some(k => !items.has(k) && extraMeta[k]?.metaV !== META)) loadExtra().then(() => { if (view === 'regel') { document.querySelectorAll('[data-rv][list]').forEach(fillHints); rulePreview(); } }); renderRule(); }
@@ -4309,6 +4377,16 @@ const actions = {
     const box = b.closest('[data-jc]'), it = box.jcFound.find(r => r.id === b.dataset.v); b.disabled = true;
     try { await jcEdit(box, box.dataset.jc, it, true); toast(T('„{0}“ hinzugefügt.', it.name)); } catch (e) { b.disabled = false; toast(jcFail(e)); }
   },
+  jcsort(b) { const box = b.closest('[data-jc]'); box.classList.add('sorting'); box.querySelector('.jcm').innerHTML = jcSortHtml(jcMembers.get(box.dataset.jc)); box.scrollIntoView({block:'nearest'}); box.querySelector('[data-act=jcdown]').focus({preventScroll:true}); },
+  jcsortoff(b) { const box = b.closest('[data-jc]'); jcFill(box); box.querySelector('[data-act=jcsort]')?.focus({preventScroll:true}); },
+  jcup(b) { const row = b.closest('.jfline'), n = row.previousElementSibling; if (n) row.after(n); },
+  jcdown(b) { const row = b.closest('.jfline'), n = row.nextElementSibling; if (n) row.before(n); },
+  jcyear(b) { return actions.jcsortsave(b, true); },
+  async jcsortsave(b, year) {
+    const box = b.closest('[data-jc]'), id = box.dataset.jc, want = year === true ? null : [...box.querySelectorAll('.jcsort .jfline')].map(x => x.dataset.v); box.querySelectorAll('.jcm button').forEach(x => x.disabled = true); b.textContent = T('Wird gespeichert …'); box.querySelector('.jcsort')?.classList.add('busy');
+    try { await jcSort(id, want); toast(want ? T('Reihenfolge gespeichert.') : T('Nach Erscheinungsjahr sortiert.')); } catch (e) { toast(jcFail(e)); await jcRead(id).catch(() => {}); }
+    const now = $(`[data-jc="${CSS.escape(id)}"]`); if (now) { jcFill(now); now.querySelector('[data-act=jcsort]')?.focus({preventScroll:true}); }
+  },
   rulenew() { rEdit = null; location.hash = 'regel'; },
   ruleedit(b) { rEdit = structuredClone(rules.find(r => r.id === b.dataset.v)); location.hash = 'regel'; },
   rulerun() { return runRules(); },
@@ -4593,6 +4671,7 @@ document.addEventListener('keydown', e => {
 // Poster, die nicht laden, geben den Titel darunter frei
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 landscapes();
+document.addEventListener('pointerdown', e => { if (e.button === 0 && e.target.closest?.('[data-grip]') && !e.target.closest('.busy')) jcDrag(e); });
 document.addEventListener('toggle', e => { if (e.target.dataset?.jc) { if (e.target.open) jcOpen(e.target); } else if (e.target.matches?.('.jfgroup')) e.target.open ? jfOpen.add(e.target.dataset.id) : jfOpen.delete(e.target.dataset.id); }, true);
 addEventListener('hashchange', route);
 
