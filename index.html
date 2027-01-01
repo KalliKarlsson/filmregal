@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org data:; font-src data:; connect-src https://api.themoviedb.org https://www.omdbapi.com https://image.tmdb.org https://*.supabase.co https://query-next.wikidata.org https://query.wikidata.org https://*.ts.net https://*.ts.net:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org https://*.ts.net https://*.ts.net:* data:; font-src data:; connect-src https://api.themoviedb.org https://www.omdbapi.com https://image.tmdb.org https://*.supabase.co https://query-next.wikidata.org https://query.wikidata.org https://*.ts.net https://*.ts.net:*; base-uri 'none'; form-action 'none'">
 <title>Filmregal</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M7 6h5v20H7z' fill='%23f2b705'/%3E%3Cpath d='M14 6h5v20h-5z' fill='%23fff'/%3E%3Cpath d='M21 6h4v20h-4z' fill='%234a90e2'/%3E%3C/svg%3E">
 <script>
@@ -175,6 +175,8 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.jcthumb{flex:none;width:34px;height:51px;border-radius:4px;object-fit:cover;background:var(--line);margin:6px 2px 6px 0} .jfgroup.sorting>.jcpicrow{display:none} .pics{padding:3px} .pics h3:first-of-type{margin-top:4px} .pics h3 label{margin:0;font:inherit} .pics h4{margin:16px 0 8px;font-size:15px} .pics a.btn{text-decoration:none;display:inline-flex;align-items:center} .pics input[type=file]{display:block;width:100%;max-width:100%;min-width:0;margin-bottom:8px} .pics .row{margin-bottom:24px} .picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px} .picgrid button{padding:0;border:0;background:var(--line);aspect-ratio:2/3;border-radius:6px;overflow:hidden;cursor:pointer} .picgrid img{display:block;width:100%;height:100%;object-fit:cover} .picgrid button:disabled{opacity:.5}
+:root[data-theme="16bit"] :is(.jcthumb,.picgrid button),:root[data-theme="brutal"] :is(.jcthumb,.picgrid button),:root[data-theme="bauhaus"] :is(.jcthumb,.picgrid button){border-radius:0}
 .jfgroup .jcorder{margin:0 0 14px} .jfgroup.sorting>label,.jfgroup.sorting>.jch,.jfgroup.sorting>.jcmore{display:none} .jcsort.busy{opacity:.5} .jcsort .jfline.drag{background:var(--surface);outline:2px solid var(--action);position:relative;z-index:1} .jcsort .ibtn{margin:0;width:38px} .jfline>.grip:first-child{flex:none;width:40px;height:48px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:linear-gradient(var(--soft) 0 0) 50% 17px/18px 2px,linear-gradient(var(--soft) 0 0) 50% 23px/18px 2px,linear-gradient(var(--soft) 0 0) 50% 29px/18px 2px;background-repeat:no-repeat} .jcsort .jfrow{flex:1;min-width:0;border:0;overflow-wrap:anywhere} .jcsort .drag{user-select:none;-webkit-user-select:none}
 .jcpick .sub{display:block;font-weight:400} .rgroup{margin:12px 0;padding:14px 12px;border:1px solid var(--line);border-radius:12px} .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px} .between{margin:0;text-align:center;font-weight:700} .join{margin:0 0 12px!important;padding:0!important} .settings .row+p.muted{margin-top:12px}
 .cond{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)} .cond>*{margin:0!important;width:100%;min-width:0} .cond .ibtn{width:44px} .cond [data-rv]{grid-column:1} .cond{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px} .cond select[data-ro]{grid-column:2/4} .cond [data-rv]{grid-column:1/3}
@@ -393,6 +395,23 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Bilder darf in Jellyfin nur ein Administrator ändern.': 'Only an administrator can change images in Jellyfin.',
+  'Jellyfin konnte das Bild nicht übernehmen.': 'Jellyfin could not use this image.',
+  'Das Bild wird übertragen …': 'Transferring the image …',
+  'Neues Bild für „{0}“ gespeichert.': 'New image saved for “{0}”.',
+  'Das vorige Bild ist wieder da.': 'The previous image is back.',
+  'Diese Datei lässt sich nicht als Bild lesen.': 'This file cannot be read as an image.',
+  'Bild für „{0}“': 'Image for “{0}”',
+  'Eigenes Bild': 'Your own image',
+  'Für ein Poster von ThePosterDB: Such dort nach der Sammlung, lade das Poster herunter und wähle es hier aus.': 'For a poster from ThePosterDB: search for the collection there, download the poster and choose it here.',
+  'ThePosterDB öffnen': 'Open ThePosterDB',
+  'Vorschläge von TMDB': 'Suggestions from TMDB',
+  'Filmreihe oder Person': 'Film series or person',
+  'Bild {0} von {1} verwenden': 'Use image {0} of {1}',
+  'Wird gesucht …': 'Searching …',
+  'Poster aus der Sammlung': 'Posters from the collection',
+  'Keine Bilder gefunden. Versuche einen anderen Namen.': 'No images found. Try another name.',
+  'Bild ändern': 'Change image',
   'Jellyfin hat unerwartet geantwortet. Es wurde nichts geändert.': 'Jellyfin gave an unexpected answer. Nothing was changed.',
   'Die Reihenfolge darf in Jellyfin nur ein Administrator ändern.': 'Only an administrator can change the order in Jellyfin.',
   '{0} nach oben': 'Move {0} up',
@@ -2467,7 +2486,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.59';
+const VERSION = '1.60';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
 const PAGE = {mehr:T('Mehr'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
@@ -2533,12 +2552,12 @@ function jfUrl(v) {
   v = v.trim(); if (!v) return ''; if (!/^\w+:\/\//.test(v)) v = 'https://' + v;
   try { const u = new URL(v); return u.protocol === 'https:' && /\.ts\.net$/.test(u.hostname) && !u.username ? u.origin + u.pathname.replace(/\/web(\/.*)?$/, '').replace(/\/+$/, '') : ''; } catch { return ''; }
 }
-async function jfAsk(path, params = {}, body, method = body ? 'POST' : 'GET') {
+async function jfAsk(path, params = {}, body, method = body ? 'POST' : 'GET', kind = 'application/json') {
   const u = new URL(jf.url + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   const auth = {Client:'Filmregal', Device:'Browser', DeviceId:jf.device, Version:VERSION, ...(jf.token ? {Token:jf.token} : {})}, stop = new AbortController(), t = setTimeout(() => stop.abort(), 45000);
   let r, d;
   try {
-    r = await fetch(u, {signal:stop.signal, method, body:body ? JSON.stringify(body) : undefined, headers:{Authorization:'MediaBrowser ' + Object.entries(auth).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body ? {'Content-Type':'application/json'} : {})}});
+    r = await fetch(u, {signal:stop.signal, method, body:!body ? undefined : typeof body === 'string' ? body : JSON.stringify(body), headers:{Authorization:'MediaBrowser ' + Object.entries(auth).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body ? {'Content-Type':kind} : {})}});
     if (r.ok && r.status !== 204) d = await r.json();
   } catch { throw new Error(T('Der Server antwortet nicht. Ist Tailscale auf diesem Gerät eingeschaltet und Jellyfin gestartet?')); }
   finally { clearTimeout(t); }
@@ -2692,8 +2711,8 @@ let jcList = null, jcError = '', jcTimer = 0, jcRun = 0;
 const jcMembers = new Map, jcCount = c => c.count ?? '', jcUrl = id => '/Collections/' + encodeURIComponent(id) + '/Items';
 const jcFail = e => e.status === 403 ? T('Dein Jellyfin-Benutzer darf keine Sammlungen verwalten. Ein Administrator kann das in Jellyfin in der Benutzerverwaltung erlauben.') : e.status === 400 || e.status === 404 ? T('Jellyfin kennt die Sammlung oder einen der Titel nicht mehr. Vergleiche neu und versuche es noch einmal.') : e.message;
 async function jcLoad() {
-  const d = await jfAsk('/Items', {userId:jf.uid, recursive:true, includeItemTypes:'BoxSet', fields:'ChildCount', sortBy:'SortName', enableImages:false, limit:2000});
-  return jcList = (d.Items || []).map(i => ({id:i.Id, name:i.Name, count:i.ChildCount})).sort((a, b) => a.name.localeCompare(b.name, LOCALE));
+  const d = await jfAsk('/Items', {userId:jf.uid, recursive:true, includeItemTypes:'BoxSet', fields:'ChildCount', sortBy:'SortName', enableImageTypes:'Primary', imageTypeLimit:1, limit:2000});
+  return jcList = (d.Items || []).map(i => ({id:i.Id, name:i.Name, count:i.ChildCount, img:i.ImageTags?.Primary || ''})).sort((a, b) => a.name.localeCompare(b.name, LOCALE));
 }
 async function jcRead(id) {
   const d = await jfAsk('/Items', {userId:jf.uid, parentId:id, enableImages:false, limit:2000}), l = (d.Items || []).map(i => ({id:i.Id, name:i.Name, year:i.ProductionYear || '', type:i.Type}));
@@ -2752,6 +2771,63 @@ function jcDrag(e) {
   // Am Rand läuft die Seite mit
   (function edge() { if (!on || !row.isConnected) return; const v = y < 90 ? -7 : y > innerHeight - 130 ? 7 : 0; if (v) { scrollBy(0, v); place(); } requestAnimationFrame(edge); })();
 }
+/* Bilder der Sammlungen: Vorschläge von TMDB holt der Server selbst, eigene Dateien schickt die App als Text (Base64).
+   ThePosterDB untersagt automatischen Zugriff, deshalb nur ein Link zur Startseite und der Weg über die eigene Datei. */
+let jcPic = null, picTimer = 0;
+const jcImg = (c, h) => `${jf.url}/Items/${encodeURIComponent(c.id)}/Images/Primary?${h ? `maxHeight=${h}&quality=85&` : ''}tag=${encodeURIComponent(c.img)}`;
+const jcThumb = c => c.img ? `<img class="jcthumb" src="${esc(jcImg(c, 150))}" alt="" loading="lazy" decoding="async">` : '<span class="jcthumb"></span>';
+const toBase64 = blob => new Promise((ok, no) => { const f = new FileReader; f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(blob); });
+async function jcSendImage(id, job) {
+  try { await job(); } catch (e) { if (e.status === 403) throw new Error(T('Bilder darf in Jellyfin nur ein Administrator ändern.')); if (e.status) throw new Error(T('Jellyfin konnte das Bild nicht übernehmen.')); throw e; }
+  const d = await jcInfo(id), c = jcList?.find(c => c.id === id); if (c) c.img = d.ImageTags?.Primary || '';
+  const box = $(`[data-jc="${CSS.escape(id)}"]`); if (box && c) box.querySelector('.jcthumb').outerHTML = jcThumb(c);
+}
+const jcUpload = (id, blob) => jcSendImage(id, async () => jfAsk(`/Items/${encodeURIComponent(id)}/Images/Primary`, {}, await toBase64(blob), 'POST', blob.type));
+async function jcUseImage(job) {
+  const {id} = jcPic, c = jcList.find(c => c.id === id), note = $('#picnote'), set = on => $('#bulk').querySelectorAll('button, input').forEach(x => x.disabled = on); let old = null;
+  set(true); note.hidden = false; note.className = 'muted'; note.textContent = T('Das Bild wird übertragen …');
+  // Das bisherige Bild aufheben, damit sich der Wechsel rückgängig machen lässt
+  if (c.img) try { const r = await fetch(jcImg(c)), b = await r.blob(); if (r.ok && /^image\//.test(b.type)) old = b; } catch {}
+  try {
+    await job(id); if (jcPic?.id === id) closeBulk();
+    toast(T('Neues Bild für „{0}“ gespeichert.', c.name), old && T('Rückgängig'), old && (async () => { try { await jcUpload(id, old); toast(T('Das vorige Bild ist wieder da.')); } catch (e) { toast(e.message); } }));
+  } catch (e) { if (jcPic?.id !== id || $('#bulk').hidden) return toast(e.message); set(false); note.className = 'err'; note.textContent = e.message; note.scrollIntoView({block:'nearest'}); }
+}
+// Große oder seltene Formate (etwa HEIC vom iPhone) werden vorher in ein JPEG umgewandelt
+async function jcFile(file) {
+  let blob = file;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 6e6) {
+    let bmp; try { bmp = await createImageBitmap(file); } catch { throw new Error(T('Diese Datei lässt sich nicht als Bild lesen.')); }
+    const k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .92)); if (!blob) throw new Error(T('Diese Datei lässt sich nicht als Bild lesen.'));
+  }
+  return blob;
+}
+function renderJcPicSheet() {
+  const c = jcList.find(c => c.id === jcPic.id);
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${T('Bild für „{0}“', esc(c.name))}</h2><div class="srows pics"><p id="picnote" role="status" hidden></p>
+  <h3>${T('Eigenes Bild')}</h3><input type="file" id="picfile" accept="image/*" aria-label="${T('Eigenes Bild')}"><p class="muted">${T('Für ein Poster von ThePosterDB: Such dort nach der Sammlung, lade das Poster herunter und wähle es hier aus.')}</p><div class="row"><a class="btn small" href="https://theposterdb.com/" target="_blank" rel="noopener noreferrer">${T('ThePosterDB öffnen')}</a></div>
+  ${token ? `<h3><label for="picq">${T('Vorschläge von TMDB')}</label></h3><input type="search" id="picq" autocomplete="off" value="${esc(jcPic.q)}" placeholder="${T('Filmreihe oder Person')}"><div id="picres"></div>` : ''}</div><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`;
+}
+function drawPics(groups, text = '') {
+  const el = $('#picres'); if (!el) return;
+  el.innerHTML = text ? `<p class="muted" role="status">${esc(text)}</p>` : groups.map(([name, l]) => `<h4>${esc(name)}</h4><div class="picgrid">${l.map((x, n) => `<button data-act="picuse" data-v="${esc(x)}" aria-label="${T('Bild {0} von {1} verwenden', n + 1, esc(name))}"><img src="https://image.tmdb.org/t/p/w185${esc(x)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`).join('');
+}
+async function findPics() {
+  const me = jcPic, q = me.q.trim(), run = ++me.run, lang = EN ? 'en-US' : 'de-DE', mine = EN ? 'en' : 'de', ok = x => /^\/[\w.-]+$/.test(x || ''); if (!q) return drawPics([]);
+  // Bilder in der eigenen Sprache zuerst, dann englische, dann ohne Text
+  const best = l => { const rank = i => i.iso_639_1 === mine ? 0 : i.iso_639_1 === 'en' ? 1 : 2; return (l || []).filter(i => ok(i.file_path)).sort((a, b) => rank(a) - rank(b) || (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 18).map(i => i.file_path); };
+  drawPics([], T('Wird gesucht …'));
+  try {
+    const [sets, people] = await Promise.all([api('/search/collection', {query:q, language:lang, include_adult:'false'}), api('/search/person', {query:q, language:lang, include_adult:'false'})]), n = norm(q);
+    const who = (people.results || []).find(x => norm(x.name) === n), take = (sets.results || []).slice(0, who ? 1 : 3);
+    const got = await Promise.all([...(who ? [api(`/person/${who.id}/images`).then(d => [who.name, best(d.profiles)])] : []), ...take.map(x => api(`/collection/${x.id}/images`, {include_image_language:`${mine},en,null`}).then(d => [x.name, best(d.posters)]))].map(x => x.catch(() => null)));
+    // Poster der Titel, die schon in der Sammlung liegen
+    let inside = []; try { const ids = new Set((jcMembers.get(me.id) || await jcRead(me.id)).map(r => r.id)); inside = Object.keys(jf.map).filter(k => ids.has(jf.map[k])).map(k => (items.get(k) || extraMeta[k])?.poster).filter(ok).slice(0, 18); } catch {}
+    if (jcPic !== me || me.run !== run) return; const all = [...got, [T('Poster aus der Sammlung'), inside]].filter(g => g && g[1].length);
+    drawPics(all, all.length ? '' : T('Keine Bilder gefunden. Versuche einen anderen Namen.'));
+  } catch (e) { if (jcPic === me && me.run === run) drawPics([], e.message); }
+}
 // In kleinen Gruppen, damit die Adresse nicht zu lang wird
 async function jcChange(id, ids, add) { for (let i = 0; i < ids.length; i += 40) await jfAsk(jcUrl(id), {ids:ids.slice(i, i + 40).join(',')}, undefined, add ? 'POST' : 'DELETE'); }
 async function jcCreate(name, ids = []) {
@@ -2794,7 +2870,7 @@ function renderJc() {
   draw(`<section><h2>${T('Neue Sammlung')}</h2><label for="jcn">${T('Name')}</label><input type="text" id="jcn" maxlength="120" autocomplete="off"><div class="row"><button class="btn main" data-act="jcnew">${T('Anlegen')}</button></div><p class="err" id="jcerr" role="alert" hidden></p></section>
   <section id="rules">${rulesHtml()}</section>
   <section><h2>${T('Auf deinem Server')}</h2>${jcError ? `<p class="err" role="alert">${esc(jcError)}</p><div class="row"><button class="btn" data-act="jcretry">${T('Erneut versuchen')}</button></div>` : !jcList ? `<p role="status">${T('Sammlungen werden gelesen …')}</p>` : !jcList.length ? `<p>${T('Noch keine Sammlungen vorhanden.')}</p>`
-    : `<p class="muted">${T('Tippe auf eine Sammlung, um Titel hinzuzufügen oder herauszunehmen. Deine Filme und Serien bleiben dabei immer auf dem Server.')}</p>` + jcList.map(c => `<details class="jfgroup" data-jc="${esc(c.id)}"><summary><strong>${esc(c.name)}</strong> <span class="count">${jcCount(c)}</span></summary><div class="jcm"><p class="muted" role="status">${T('Wird geladen …')}</p></div><label>${T('Titel hinzufügen')}<input type="search" data-jcq autocomplete="off" placeholder="${T('Auf dem Server suchen')}"></label><div class="jch"></div><p class="jcmore"><a href="${esc(`${jf.url}/web/#/details?id=${encodeURIComponent(c.id)}${jf.server ? '&serverId=' + jf.server : ''}`)}" target="_blank" rel="noopener noreferrer">${T('In Jellyfin umbenennen oder löschen')}</a></p></details>`).join('')}</section>`);
+    : `<p class="muted">${T('Tippe auf eine Sammlung, um Titel hinzuzufügen oder herauszunehmen. Deine Filme und Serien bleiben dabei immer auf dem Server.')}</p>` + jcList.map(c => `<details class="jfgroup" data-jc="${esc(c.id)}"><summary>${jcThumb(c)}<strong>${esc(c.name)}</strong> <span class="count">${jcCount(c)}</span></summary><div class="row jcorder jcpicrow"><button class="btn small" data-act="jcpicopen">${T('Bild ändern')}</button></div><div class="jcm"><p class="muted" role="status">${T('Wird geladen …')}</p></div><label>${T('Titel hinzufügen')}<input type="search" data-jcq autocomplete="off" placeholder="${T('Auf dem Server suchen')}"></label><div class="jch"></div><p class="jcmore"><a href="${esc(`${jf.url}/web/#/details?id=${encodeURIComponent(c.id)}${jf.server ? '&serverId=' + jf.server : ''}`)}" target="_blank" rel="noopener noreferrer">${T('In Jellyfin umbenennen oder löschen')}</a></p></details>`).join('')}</section>`);
 }
 async function openJc() {
   jcError = ''; jcList = null; jcMembers.clear(); renderJc(); if (!jf.token) return;
@@ -2971,6 +3047,7 @@ function toggleTile(a) {
   a.setAttribute('aria-checked', selecting.has(k)); drawSelection();
 }
 function closeBulk() {
+  if (jcPic) { const id = jcPic.id; jcPic = null; setTimeout(() => $('#bulk').hidden && $(`[data-jc="${CSS.escape(id)}"] [data-act=jcpicopen]`)?.focus({preventScroll:true})); }
   if (jcOne) { jcOne = ''; $('#detail').inert = false; if (openKey) setTimeout(() => $('#bulk').hidden && $('#detail [data-act=jcmenu]')?.focus({preventScroll:true})); }
   autoSet = null; endScan(); pdf.run++; pdf.file = null; $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; if (!openKey) document.documentElement.classList.remove('locked');
 }
@@ -4377,6 +4454,8 @@ const actions = {
     const box = b.closest('[data-jc]'), it = box.jcFound.find(r => r.id === b.dataset.v); b.disabled = true;
     try { await jcEdit(box, box.dataset.jc, it, true); toast(T('„{0}“ hinzugefügt.', it.name)); } catch (e) { b.disabled = false; toast(jcFail(e)); }
   },
+  jcpicopen(b) { const id = b.closest('[data-jc]').dataset.jc; jcPic = {id, q:jcList.find(c => c.id === id).name, run:0}; openSheet(renderJcPicSheet); if (token) findPics(); },
+  picuse(b) { const f = b.dataset.v; return jcUseImage(id => jcSendImage(id, () => jfAsk(`/Items/${encodeURIComponent(id)}/RemoteImages/Download`, {type:'Primary', imageUrl:'https://image.tmdb.org/t/p/original' + f}, undefined, 'POST'))); },
   jcsort(b) { const box = b.closest('[data-jc]'); box.classList.add('sorting'); box.querySelector('.jcm').innerHTML = jcSortHtml(jcMembers.get(box.dataset.jc)); box.scrollIntoView({block:'nearest'}); box.querySelector('[data-act=jcdown]').focus({preventScroll:true}); },
   jcsortoff(b) { const box = b.closest('[data-jc]'); jcFill(box); box.querySelector('[data-act=jcsort]')?.focus({preventScroll:true}); },
   jcup(b) { const row = b.closest('.jfline'), n = row.previousElementSibling; if (n) row.after(n); },
@@ -4615,6 +4694,7 @@ document.addEventListener('click', e => { if (e.target.closest?.('[data-jcout]')
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.jcq !== undefined) return jcSearch(t);
+  if (t.id === 'picq') { jcPic.q = t.value; clearTimeout(picTimer); picTimer = setTimeout(() => jcPic && findPics(), 400); return; }
   if (t.id === 'rname') { rEdit.name = t.value; return; }
   if (t.dataset.rv) { condAt(t.dataset.rv).v = t.value; if (t.list) fillHints(t); clearTimeout(ruleTimer); ruleTimer = setTimeout(rulePreview, 250); return; }
   if (t.id === 'fq') { filters[mode()].q = t.value; renderList(); }
@@ -4646,6 +4726,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'note' || t.dataset.ctext || t.dataset.cnum) { const it = current(); if (t.dataset.cnum) t.value = numText(field(t.dataset.cnum), it?.custom?.[t.dataset.cnum]); if (it && inShelf(it)) await save(it); }
   else if (t.dataset.box) { scan.box.picks[t.dataset.box].on = t.checked; scan.box.q = $('#scanq').value; scan.keep = true; renderScan(); $(`[data-box="${t.dataset.box}"]`).focus({preventScroll:true}); }
   else if (t.id === 'multi') { multi = multiPref = t.checked; try { localStorage.setItem('sammelscan', multi ? '1' : ''); } catch {} scan.note = ''; renderScan(); $('#multi').focus(); if (multi) runStack(); }
+  else if (t.id === 'picfile' && t.files[0]) { const f = t.files[0]; await jcUseImage(async id => jcUpload(id, await jcFile(f))); t.value = ''; }
   else if (t.id === 'shot' && t.files[0]) readPhoto(t.files[0]);
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
