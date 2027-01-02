@@ -175,7 +175,7 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-.libbar{display:grid;gap:10px;margin:0 0 14px} .libbar>*{margin:0} @media (min-width:640px){.libbar{grid-template-columns:2fr 1fr}} #libres .grid{margin-top:14px} #libres .sub{display:block} .top h1.long{overflow-wrap:anywhere;hyphens:auto}
+.libbar{display:grid;gap:10px;margin:0 0 14px} .libbar>*{margin:0} @media (min-width:640px){.libbar{grid-template-columns:2fr 1fr}} #libres .grid{margin-top:14px} #libres .sub{display:block} .libfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px} .libfoot p{margin:0} .top h1.long{overflow-wrap:anywhere;hyphens:auto}
 .years a{color:inherit;text-decoration:none} .ynow{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)} .ynow strong{grid-column:1/-1;font-size:17px} .ynow b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums} .yrow{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} .yrow span{text-align:right} .years .muted{margin:12px 0 0} .stathead{margin:28px 0 12px} .goal{display:block;grid-column:1/-1;font-size:15px} .ynow .goal{margin-top:12px} .yrow .goal{margin:-4px 0 12px} .years .goal span{text-align:left} .gbar{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden} .gbar i{display:block;height:100%;border-radius:7px;background:var(--chart)} .gtext{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-variant-numeric:tabular-nums} .goal.done .gtext{font-weight:700} .goalrow{margin:12px 0 4px} :root:is([data-theme="16bit"],[data-theme="brutal"],[data-theme="bauhaus"]) :is(.gbar,.gbar i){border-radius:0} :root[data-theme="16bit"] .gbar{background:var(--deep)} :root[data-theme="brutal"] .gbar,:root[data-theme="bauhaus"] .gbar{background:none;border:2px solid var(--line);height:18px}
 #logq{margin-bottom:10px} .seenrow>i.jcthumb{display:block} .seenrow>span{flex:1;min-width:0;overflow-wrap:anywhere} .lognew{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end} .lognew label{flex:1 1 120px;margin:0;font-weight:500} .lognew input{margin:6px 0 0;width:100%;min-width:0} .logs .srows{padding:3px} .logy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px} .logy h3{margin:0} .logr{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--line)} .logr>span{flex:1;min-width:0;line-height:1.3} .logr input{margin:0;min-width:0;width:auto;padding-left:8px;padding-right:8px} .logr input[data-logn]{width:54px;text-align:center} .logr .ibtn{margin:0;flex:none} .logr.hand{flex-wrap:wrap;padding:6px 0} .logr.hand>span{flex:1 0 76px} .logs input[type=date]{box-sizing:border-box;min-height:46px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;font:inherit;-webkit-appearance:none;appearance:none} .logs .logr input{min-height:42px} .lognew input{min-height:50px!important} .lognew label{display:block} .settings a.btn{text-decoration:none} .settings .row+h3{margin-top:24px}
 :root:is([data-theme="16bit"],[data-theme="brutal"],[data-theme="bauhaus"]) .logs input[type=date]{border-width:3px;border-radius:0} :root[data-theme="16bit"] .logs input[type=date]{background:var(--deep);color-scheme:dark}
@@ -2547,7 +2547,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.65';
+const VERSION = '1.66';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', gesehen:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'mehr', vergleich:'jellyfin', sammlungen:'jellyfin', bibliothek:'jellyfin', bibliotheken:'jellyfin', regel:'sammlungen'};
 const PAGE = {mehr:T('Mehr'), statistik:T('Statistik'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', vergleich:T('Vergleich'), sammlungen:T('Sammlungen'), bibliotheken:T('Weitere Bibliotheken'), lose:T('Weitere Titel')};
@@ -2766,9 +2766,11 @@ function renderJf() {
   $('#main').innerHTML = `${pageHead(T('Vergleich'))}<div class="settings">${body}</div>`;
 }
 /* ---------- Einzelne Bibliotheken ----------
-   Zeigt, was in einer Bibliothek liegt. In die Sammlung kommt dadurch nichts. */
+   Zeigt, was in einer Bibliothek liegt. In die Sammlung kommt dadurch nichts.
+   Der Stand liegt in diesem Browser und wird einmal am Tag oder auf Knopfdruck neu gelesen. */
 const libData = new Map, FILM_LIBS = ['movies', 'tvshows', 'mixed', '', 'homevideos'];
-let libId = '', libQ = '', libBusy = '', libError = '';
+const libBusy = new Set, LIB_DAY = 864e5, saveLibs = () => Storage.set('libs', Object.fromEntries(libData)).catch(() => {});
+let libId = '', libQ = '', libError = '';
 const libsShown = () => jf.all.filter(l => jf.shown.includes(l.id)), libSort = () => ['name', 'year', 'added'].includes(jf.libSort) ? jf.libSort : 'name';
 const libNote = id => { const d = libData.get(id); return d ? T('{0} Titel', d.list.length) : T('Inhalt dieser Bibliothek'); };
 const noServer = () => `<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#konten"><button class="btn main" tabindex="-1">${T('Zu den Konten')}</button></a></div></section>`;
@@ -2779,20 +2781,24 @@ async function openLibs() {
   // Neue Bibliotheken auf dem Server auch anbieten
   const old = JSON.stringify(jf.all); try { await jfViews(); if (JSON.stringify(jf.all) !== old) await saveJf(); } catch (e) { libError = e.message; } if (view === 'bibliotheken' && (libError || JSON.stringify(jf.all) !== old)) draw();
 }
-async function loadLib(id) {
-  if (libBusy === id) return; libBusy = id; libError = ''; drawLib();
+async function loadLib(id, quiet) {
+  if (libBusy.has(id) || !jf.token) return; libBusy.add(id); if (id === libId) libError = ''; drawLib(); const from = jf.url + jf.token;
   try {
-    const raw = await jfAll(id, 'Movie,Series,Video', {fields:'ProviderIds,DateCreated', enableImages:true, enableImageTypes:'Primary', imageTypeLimit:1, sortBy:'SortName'});
-    const list = raw.map(i => ({id:i.Id, name:i.Name || T('Ohne Titel'), year:i.ProductionYear || 0, type:i.Type === 'Series' ? 'tv' : 'movie', img:i.ImageTags?.Primary || '', seen:!!i.UserData?.Played, added:i.DateCreated || '', k:'', raw:i}));
-    for (const r of list) if (r.raw.Type !== 'Video' && /^\d+$/.test(r.raw.ProviderIds?.Tmdb || '')) r.k = r.type + '/' + r.raw.ProviderIds.Tmdb;
-    libData.set(id, {list, at:Date.now()}); drawLib();
+    const raw = await jfAll(id, 'Movie,Series,Video', {fields:'ProviderIds,DateCreated', enableImages:true, enableImageTypes:'Primary', imageTypeLimit:1, sortBy:'SortName'}), known = new Map((libData.get(id)?.list || []).map(r => [r.id, r.k])), ask = [];
+    const list = raw.map(i => {
+      const type = i.Type === 'Series' ? 'tv' : 'movie', video = i.Type === 'Video', num = i.ProviderIds?.Tmdb, k = !video && /^\d+$/.test(num || '') ? type + '/' + num : '';
+      const r = {id:i.Id, name:i.Name || T('Ohne Titel'), year:i.ProductionYear || 0, type, img:i.ImageTags?.Primary || '', seen:!!i.UserData?.Played, added:i.DateCreated || '', k:k || (video ? '' : known.get(i.Id) || '')}; if (!k && !video) ask.push([r, i]); return r;
+    });
+    if (from !== jf.url + jf.token) return; libData.set(id, {list, at:Date.now()}); drawLib();
     // Ohne TMDB-Nummer: über IMDb oder TVDB nachschlagen
-    const todo = token ? list.filter(r => !r.k && r.raw.Type !== 'Video') : []; let bad = false;
-    await Promise.all([1, 2, 3, 4].map(async () => { while (todo.length && !bad) { const r = todo.shift(); try { r.k = await jfMatch(r.raw, r.type); } catch { bad = true; } } }));
-    for (const r of list) { delete r.raw; if (r.k) jf.more[r.k] = r.id; } await saveJf();
-  } catch (e) { if (libId === id) libError = e.message; }
-  libBusy = ''; drawLib();
+    let bad = !token; await Promise.all([1, 2, 3, 4].map(async () => { while (ask.length && !bad) { const [r, i] = ask.shift(); try { r.k = await jfMatch(i, r.type); } catch { bad = true; } } }));
+    if (from !== jf.url + jf.token) return; for (const r of list) if (r.k) jf.more[r.k] = r.id; await saveJf(); await saveLibs();
+  } catch (e) { if (libId === id && !quiet) libError = e.message; }
+  finally { libBusy.delete(id); drawLib(); }
 }
+const libDue = id => !libData.has(id) || Date.now() - libData.get(id).at > LIB_DAY;
+// Nach dem Start der App: fällige Bibliotheken nacheinander und ohne Meldung
+async function libsAtStart() { for (const l of libsShown()) if (libDue(l.id)) await loadLib(l.id, true); }
 function libTile(r) {
   const own = r.k && items.get(r.k), sub = [r.year || '', own?.own ? T('in der Sammlung') : own?.wish ? T('auf der Wunschliste') : ''].filter(Boolean).join(', ');
   return `<li><a class="tile" ${r.k ? `href="#t/${r.k}"` : `href="${esc(jfWeb(r.id))}" target="_blank" rel="noopener noreferrer"`}><span class="case"><span class="cover">${esc(r.name)}${r.img ? `<img src="${esc(jcImg(r, 500))}" alt="" loading="lazy" decoding="async">` : ''}</span>${r.seen ? `<span class="badges"><span class="eyes s2">${EYES[2]}<span class="sr">${SEEN[2]}</span></span></span>` : ''}</span><span class="info"><span class="name">${esc(r.name)}</span><span class="sub">${sub}</span>${r.k ? '' : `<span class="sub">${T('Öffnet sich in Jellyfin')}</span>`}</span></a></li>`;
@@ -2802,13 +2808,13 @@ function drawLib() {
   const name = (a, b) => a.name.localeCompare(b.name, LOCALE, {numeric:true}), list = d ? d.list.filter(r => !q || norm(r.name).includes(q)) : [];
   // Die Namensfolge kommt von Jellyfin, samt dessen Sortiertiteln
   if (by === 'year') list.sort((a, b) => b.year - a.year || name(a, b)); else if (by === 'added') list.sort((a, b) => b.added.localeCompare(a.added) || name(a, b));
-  const seen = list.filter(r => r.seen).length;
-  el.innerHTML = `${libError ? `<p class="err" role="alert">${esc(libError)}</p><div class="row"><button class="btn" data-act="libload">${T('Erneut versuchen')}</button></div>` : ''}${!d ? libError ? '' : `<p role="status">${T('Die Bibliothek wird gelesen …')}</p>` : !d.list.length ? `<p>${T('Diese Bibliothek enthält keine Filme oder Serien.')}</p>` : `<p class="muted" role="status">${T('{0} Titel, davon {1} gesehen.', list.length, seen)}</p>${list.length ? `<ul class="grid${layout ? ' list' : ''}">${list.map(libTile).join('')}</ul>` : ''}`}`;
+  const seen = list.filter(r => r.seen).length, busy = libBusy.has(libId), foot = d ? `<div class="libfoot"><p class="muted" role="status">${busy ? T('Wird aktualisiert …') : T('Stand: {0}', new Date(d.at).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}))}</p><button class="btn small" data-act="libload"${busy ? ' disabled' : ''}>${T('Jetzt aktualisieren')}</button></div>` : '';
+  el.innerHTML = `${foot}${libError ? `<p class="err" role="alert">${esc(libError)}</p>${d ? '' : `<div class="row"><button class="btn" data-act="libload">${T('Erneut versuchen')}</button></div>`}` : ''}${!d ? libError ? '' : `<p role="status">${T('Die Bibliothek wird gelesen …')}</p>` : !d.list.length ? `<p>${T('Diese Bibliothek enthält keine Filme oder Serien.')}</p>` : `<p class="muted" role="status">${T('{0} Titel, davon {1} gesehen.', list.length, seen)}</p>${list.length ? `<ul class="grid${layout ? ' list' : ''}">${list.map(libTile).join('')}</ul>` : ''}`}`;
 }
 function openLib() {
   const lib = jf.all.find(l => l.id === libId); if (!jf.token || !lib) return void ($('#main').innerHTML = `${pageHead(T('Bibliothek'))}<div class="settings">${jf.token ? `<section><p>${T('Diese Bibliothek gibt es auf deinem Server nicht mehr.')}</p></section>` : noServer()}</div>`);
   $('#main').innerHTML = `${pageHead(esc(lib.name))}<div class="libbar"><input type="search" id="libq" autocomplete="off" value="${esc(libQ)}" placeholder="${T('In dieser Bibliothek suchen')}" aria-label="${T('In dieser Bibliothek suchen')}"><select id="libsort" aria-label="${T('Sortierung')}">${[['name', T('Name')], ['year', T('Jahr, neueste zuerst')], ['added', T('Zuletzt hinzugefügt')]].map(([k, l]) => `<option value="${k}"${libSort() === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div><div id="libres"></div>`;
-  drawLib(); const d = libData.get(libId); if (!d || Date.now() - d.at > 5 * 6e4) loadLib(libId);
+  drawLib(); if (libDue(libId)) loadLib(libId, libData.has(libId));
 }
 async function jfApply() {
   const g = jfGroups(), rip = jfChosen(g, 'rip'), seen = jfChosen(g, 'seen'), old = new Map, next = new Map, now = Date.now();
@@ -4931,9 +4937,9 @@ const actions = {
       const d = await jfAsk('/Users/AuthenticateByName', {}, {Username:user, Pw:pw});
       Object.assign(jf, {token:d.AccessToken, uid:d.User.Id, user:d.User.Name || user, server:d.ServerId || ''}); await jfViews();
     } catch (e) { jf = {...was, url, user}; return fail(e.status === 401 ? T('Benutzername oder Passwort stimmt nicht.') : e.message); }
-    jfData = null; jfError = ''; jfPick = !jf.libs.length; await saveJf(); toast(T('Jellyfin verbunden.')); if (view === 'konten') { document.activeElement?.blur(); location.hash = 'jellyfin'; }
+    if (!same) { libData.clear(); saveLibs(); } jfData = null; jfError = ''; jfPick = !jf.libs.length; await saveJf(); toast(T('Jellyfin verbunden.')); if (view === 'konten') { document.activeElement?.blur(); location.hash = 'jellyfin'; }
   },
-  async jfoff() { const gone = jf.token ? jfAsk('/Sessions/Logout', {}, {}).catch(() => {}) : null; jfRun++; jfBusy = jfError = ''; jfData = null; jf = {...JF0, url:jf.url, user:jf.user, device:jf.device, libs:jf.libs, shown:jf.shown, ignore:jf.ignore, ids:jf.ids}; libData.clear(); await saveJf(); if (view === 'konten') { const y = scrollY; renderMore(); scrollTo(0, y); } toast(T('Verbindung getrennt.')); await gone; },
+  async jfoff() { const gone = jf.token ? jfAsk('/Sessions/Logout', {}, {}).catch(() => {}) : null; jfRun++; jfBusy = jfError = ''; jfData = null; jf = {...JF0, url:jf.url, user:jf.user, device:jf.device, libs:jf.libs, shown:jf.shown, ignore:jf.ignore, ids:jf.ids}; libData.clear(); saveLibs(); await saveJf(); if (view === 'konten') { const y = scrollY; renderMore(); scrollTo(0, y); } toast(T('Verbindung getrennt.')); await gone; },
   async jflibs(b) { b.disabled = true; jfError = ''; try { await jfViews(); await saveJf(); } catch (e) { jfError = e.message; } jfPick = true; if (view === 'vergleich') { renderJf(); scrollTo(0, 0); } },
   jfgo() { jfPick = false; jfCompare(); }, jfstop() { jfRun++; jfBusy = ''; renderJf(); }, jfapply(b) { b.disabled = true; return jfApply(); },
   jfign(b) { return jfIgnore([b.dataset.v], true, b); }, jfback(b) { return jfIgnore([b.dataset.v], false, b); },
@@ -5023,7 +5029,7 @@ document.addEventListener('change', async e => {
   }
   if (t.dataset.logd !== undefined || t.dataset.logn !== undefined) return logChange(t);
   if (t.id === 'libsort') { jf.libSort = t.value; await saveJf(); return drawLib(); }
-  if (t.dataset.showlib) { const id = t.dataset.showlib; jf.shown = jf.shown.filter(x => x !== id); if (t.checked) jf.shown.push(id); await saveJf(); return toast(t.checked ? T('Der Knopf ist jetzt unter „Jellyfin“.') : T('Der Knopf ist ausgeblendet.')); }
+  if (t.dataset.showlib) { const id = t.dataset.showlib; jf.shown = jf.shown.filter(x => x !== id); if (t.checked) jf.shown.push(id); else { libData.delete(id); saveLibs(); } await saveJf(); if (t.checked) loadLib(id, true); return toast(t.checked ? T('Der Knopf ist jetzt unter „Jellyfin“.') : T('Der Knopf ist ausgeblendet.')); }
   if (t.dataset.seenlib) { const old = seenLibs(), id = t.dataset.seenlib; jf.seenLibs = t.checked ? [...old, id] : old.filter(x => x !== id); if (t.checked) jf.seenAt = 0; await saveJf(); if (t.checked) readSeen(); return; }
   if (t.dataset.rv) { condAt(t.dataset.rv).v = t.value; return rulePreview(); }
   if (t.dataset.rf) { const c = condAt(t.dataset.rf), kind = ruleFields().find(f => f[0] === t.value)[2], y = scrollY; c.f = t.value; c.o = RULE_OPS[kind][0][0]; c.v = ''; renderRule(); scrollTo(0, y); focusPick($(`[data-rf="${t.dataset.rf}"]`)); return; }
@@ -5074,7 +5080,7 @@ addEventListener('hashchange', route);
     await Storage.open();
     fields = cleanFields(await Storage.get('fields')); fieldsAt = await Storage.get('fieldsAt') || 0;
     (await Storage.all()).forEach(i => { items.set(key(i), i); remember(i); });
-    token = await Storage.get('token') || ''; jf = {...JF0, ...await Storage.get('jellyfin')}; rules = (await Storage.get('rules') || []).map(cleanRule).filter(Boolean); extraMeta = await Storage.get('extraMeta') || {}; seenLog = new Map((await Storage.get('seenLog') || []).map(cleanLog).filter(Boolean).map(r => [r.id, r])); seenUp = await Storage.get('seenUp') || {}; logArt = await Storage.get('logArt') || {}; pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
+    token = await Storage.get('token') || ''; jf = {...JF0, ...await Storage.get('jellyfin')}; rules = (await Storage.get('rules') || []).map(cleanRule).filter(Boolean); extraMeta = await Storage.get('extraMeta') || {}; seenLog = new Map((await Storage.get('seenLog') || []).map(cleanLog).filter(Boolean).map(r => [r.id, r])); seenUp = await Storage.get('seenUp') || {}; logArt = await Storage.get('logArt') || {}; for (const [k, d] of Object.entries(await Storage.get('libs') || {})) if (Array.isArray(d?.list)) libData.set(k, d); pdfPick = await Storage.get('pdfPick') || {}; csvPick = await Storage.get('csvPick') || {}; lastBackup = await Storage.get('lastBackup') || 0; changes = await Storage.get('changes') || 0; queue = await Storage.get('queue') || null; omdb = {...omdb, ...await Storage.get('omdb')};
     await loadStack();
     await Sync.load();
   } catch {
@@ -5086,7 +5092,7 @@ addEventListener('hashchange', route);
   // Erst abgleichen: Was ein anderes Gerät schon geladen hat, muss nicht noch einmal von TMDB kommen
   await Sync.run().catch(() => {});
   if (queue && queue.ready && countQ(['open'])) runList(); else fillMeta();
-  rulesAtStart(); setTimeout(() => seenDue(36e5), 6000);
+  rulesAtStart(); setTimeout(() => seenDue(36e5), 6000); setTimeout(libsAtStart, 8000);
 })();
 document.addEventListener('visibilitychange', () => { if (scan?.step === 'cam' && !scan.camError) document.hidden ? stopCam() : startCam(); Sync.run(); if (!document.hidden) extSoon(); });
 if (tabs) tabs.onmessage = async e => {
