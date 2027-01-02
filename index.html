@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org https://*.ts.net https://*.ts.net:* data:; font-src data:; connect-src https://api.themoviedb.org https://www.omdbapi.com https://image.tmdb.org https://*.supabase.co https://query-next.wikidata.org https://query.wikidata.org https://*.ts.net https://*.ts.net:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://image.tmdb.org https://*.mzstatic.com https://*.ts.net https://*.ts.net:* data:; font-src data:; connect-src https://api.themoviedb.org https://itunes.apple.com https://www.omdbapi.com https://image.tmdb.org https://*.supabase.co https://query-next.wikidata.org https://query.wikidata.org https://*.ts.net https://*.ts.net:*; base-uri 'none'; form-action 'none'">
 <title>Filmregal</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M7 6h5v20H7z' fill='%23f2b705'/%3E%3Cpath d='M14 6h5v20h-5z' fill='%23fff'/%3E%3Cpath d='M21 6h4v20h-4z' fill='%234a90e2'/%3E%3C/svg%3E">
 <script>
@@ -175,7 +175,7 @@ dt{color:var(--soft)} dd{margin:0}
 .jfrow{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500} .jfgroup .sub{display:block;font-weight:400} .jfgroup[open]{padding-bottom:14px} .jfgroup .muted{margin:0 0 8px} .jfgroup~.row{margin-top:18px} .jfline{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)} .jfline>:first-child{flex:1;min-width:0;border:0!important;overflow-wrap:anywhere} .jfline .ibtn{margin-right:-8px} .jfgroup>.row{margin-top:12px}
 .jfgroup label{display:block;margin-top:16px} .jcin{flex:none;font-size:14px} .jcmore{margin:14px 0 0} .jfline .ibtn:disabled{opacity:.35}
 .jcpick{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:500;text-align:left;cursor:pointer} .jcpick span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-.libbar{display:grid;gap:10px;margin:0 0 14px} .libbar>*{margin:0} @media (min-width:640px){.libbar{grid-template-columns:2fr 1fr}} #libres .grid{margin-top:14px} #libres .sub{display:block} .libfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px} .libfoot p{margin:0} .top h1.long{overflow-wrap:anywhere;hyphens:auto}
+.libbar{display:grid;gap:10px;margin:0 0 14px} .libbar>*{margin:0} @media (min-width:640px){.libbar{grid-template-columns:2fr 1fr}} #libres .grid{margin-top:14px} #libres .sub{display:block} .case.sq{aspect-ratio:1} button.tile{appearance:none;background:none;border:0;margin:0;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer} .grid:not(.list) button.tile{padding:0} .covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px 10px;margin:12px 0 24px} .covgrid button{min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer;overflow-wrap:anywhere} .covgrid button:disabled{opacity:.5} .covgrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--line);margin-bottom:6px;border-radius:4px} .covgrid span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .libfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px} .libfoot p{margin:0} .top h1.long{overflow-wrap:anywhere;hyphens:auto}
 .years a{color:inherit;text-decoration:none} .ynow{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)} .ynow strong{grid-column:1/-1;font-size:17px} .ynow b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums} .yrow{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} .yrow span{text-align:right} .years .muted{margin:12px 0 0} .stathead{margin:28px 0 12px} .goal{display:block;grid-column:1/-1;font-size:15px} .ynow .goal{margin-top:12px} .yrow .goal{margin:-4px 0 12px} .years .goal span{text-align:left} .gbar{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden} .gbar i{display:block;height:100%;border-radius:7px;background:var(--chart)} .gtext{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-variant-numeric:tabular-nums} .goal.done .gtext{font-weight:700} .goalrow{margin:12px 0 4px} :root:is([data-theme="16bit"],[data-theme="brutal"],[data-theme="bauhaus"]) :is(.gbar,.gbar i){border-radius:0} :root[data-theme="16bit"] .gbar{background:var(--deep)} :root[data-theme="brutal"] .gbar,:root[data-theme="bauhaus"] .gbar{background:none;border:2px solid var(--line);height:18px}
 #logq{margin-bottom:10px} .seenrow>i.jcthumb{display:block} .seenrow>span{flex:1;min-width:0;overflow-wrap:anywhere} .lognew{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end} .lognew label{flex:1 1 120px;margin:0;font-weight:500} .lognew input{margin:6px 0 0;width:100%;min-width:0} .logs .srows{padding:3px} .logy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px} .logy h3{margin:0} .logr{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid var(--line)} .logr>span{flex:1;min-width:0;line-height:1.3} .logr input{margin:0;min-width:0;width:auto;padding-left:8px;padding-right:8px} .logr input[data-logn]{width:54px;text-align:center} .logr .ibtn{margin:0;flex:none} .logr.hand{flex-wrap:wrap;padding:6px 0} .logr.hand>span{flex:1 0 76px} .logs input[type=date]{box-sizing:border-box;min-height:46px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;font:inherit;-webkit-appearance:none;appearance:none} .logs .logr input{min-height:42px} .lognew input{min-height:50px!important} .lognew label{display:block} .settings a.btn{text-decoration:none} .settings .row+h3{margin-top:24px}
 :root:is([data-theme="16bit"],[data-theme="brutal"],[data-theme="bauhaus"]) .logs input[type=date]{border-width:3px;border-radius:0} :root[data-theme="16bit"] .logs input[type=date]{background:var(--deep);color-scheme:dark}
@@ -400,6 +400,21 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  '{0} Dateien': '{0} file|{0} files',
+  'gehört': 'listened',
+  'Diese Bibliothek ist leer.': 'This library is empty.',
+  'Ohne Cover': 'Without cover',
+  '{0} Titel, davon {1} gehört.': '{0} title, {1} listened.|{0} titles, {1} listened.',
+  'Besteht aus {0} Dateien. Das Cover gilt für alle.': 'Consists of {0} files. The cover applies to all of them.',
+  'Cover suchen': 'Search for a cover',
+  'Titel und Autor': 'Title and author',
+  'Nichts Passendes dabei? Such das Hörbuch bei Audible, speichere das Cover und wähle es hier aus.': 'Nothing suitable? Search for the audiobook on Audible, save the cover and choose it here.',
+  'Bei Audible suchen': 'Search on Audible',
+  'Die Cover-Suche von Apple ist gerade nicht erreichbar. Nimm ein eigenes Bild oder versuche es später noch einmal.': 'Apple’s cover search cannot be reached right now. Use your own image or try again later.',
+  'Zu viele Suchen hintereinander. Warte eine Minute.': 'Too many searches in a row. Wait a minute.',
+  'Kein Cover gefunden. Versuche es nur mit dem Titel.': 'No cover found. Try the title alone.',
+  'Das Bild wird übertragen … {0} von {1}': 'Transferring the image … {0} of {1}',
+  'Neues Cover für „{0}“ gespeichert.': 'New cover saved for “{0}”.',
   'Weitere Bibliotheken': 'Other libraries',
   'Als eigenen Knopf hinzufügen': 'Add as a button of its own',
   'Inhalt dieser Bibliothek': 'What is in this library',
@@ -407,7 +422,6 @@ const WORDS = {en:{
   'auf der Wunschliste': 'on the wishlist',
   'Öffnet sich in Jellyfin': 'Opens in Jellyfin',
   'Die Bibliothek wird gelesen …': 'Reading the library …',
-  'Diese Bibliothek enthält keine Filme oder Serien.': 'This library has no films or series.',
   'Bibliothek': 'Library',
   'Diese Bibliothek gibt es auf deinem Server nicht mehr.': 'This library no longer exists on your server.',
   'In dieser Bibliothek suchen': 'Search this library',
@@ -2547,7 +2561,7 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.66';
+const VERSION = '1.67';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
 const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', gesehen:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'mehr', vergleich:'jellyfin', sammlungen:'jellyfin', bibliothek:'jellyfin', bibliotheken:'jellyfin', regel:'sammlungen'};
 const PAGE = {mehr:T('Mehr'), statistik:T('Statistik'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', vergleich:T('Vergleich'), sammlungen:T('Sammlungen'), bibliotheken:T('Weitere Bibliotheken'), lose:T('Weitere Titel')};
@@ -2769,26 +2783,47 @@ function renderJf() {
    Zeigt, was in einer Bibliothek liegt. In die Sammlung kommt dadurch nichts.
    Der Stand liegt in diesem Browser und wird einmal am Tag oder auf Knopfdruck neu gelesen. */
 const libData = new Map, FILM_LIBS = ['movies', 'tvshows', 'mixed', '', 'homevideos'];
-const libBusy = new Set, LIB_DAY = 864e5, saveLibs = () => Storage.set('libs', Object.fromEntries(libData)).catch(() => {});
-let libId = '', libQ = '', libError = '';
+const AUDIO_LIBS = ['books', 'music'], AUDIO = ['AudioBook', 'Book', 'MusicAlbum', 'Audio'], libBusy = new Set, LIB_DAY = 864e5, saveLibs = () => Storage.set('libs', Object.fromEntries(libData)).catch(() => {});
+let libId = '', libQ = '', libError = '', libBare = false;
 const libsShown = () => jf.all.filter(l => jf.shown.includes(l.id)), libSort = () => ['name', 'year', 'added'].includes(jf.libSort) ? jf.libSort : 'name';
 const libNote = id => { const d = libData.get(id); return d ? T('{0} Titel', d.list.length) : T('Inhalt dieser Bibliothek'); };
 const noServer = () => `<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#konten"><button class="btn main" tabindex="-1">${T('Zu den Konten')}</button></a></div></section>`;
 async function openLibs() {
-  const draw = () => { const l = jf.all.filter(l => FILM_LIBS.includes(l.type));
+  const draw = () => { const l = jf.all.filter(l => [...FILM_LIBS, ...AUDIO_LIBS].includes(l.type));
     $('#main').innerHTML = `${pageHead(PAGE.bibliotheken)}<div class="settings">${!jf.token ? noServer() : `<section><p>${T('Welche Bibliotheken sollen unter „Jellyfin“ einen eigenen Knopf bekommen?')}</p>${l.map(l => `<label class="sw"><span>${esc(l.name)}</span><input type="checkbox" data-showlib="${esc(l.id)}"${jf.shown.includes(l.id) ? ' checked' : ''}></label>`).join('') || `<p>${T('Keine Bibliotheken gefunden.')}</p>`}${libError ? `<p class="err" role="alert">${esc(libError)}</p>` : ''}</section>`}</div>`; };
   libError = ''; draw(); if (!jf.token) return;
   // Neue Bibliotheken auf dem Server auch anbieten
   const old = JSON.stringify(jf.all); try { await jfViews(); if (JSON.stringify(jf.all) !== old) await saveJf(); } catch (e) { libError = e.message; } if (view === 'bibliotheken' && (libError || JSON.stringify(jf.all) !== old)) draw();
 }
+/* Hörbücher: Jellyfin führt bei mehrteiligen Hörbüchern jede Datei einzeln. Gleiches Album (oder gleicher Name ohne Nummer)
+   im selben Ordner gehört zusammen. Der Ordner selbst bekommt das Cover mit, wenn nur dieses eine Hörbuch darin liegt. */
+const partName = n => n.replace(/\b(teil|kapitel|part|chapter|track|cd|disc|disk|folge)\b/gi, ' ').replace(/[\d_.()[\]-]+/g, ' ').replace(/\s+/g, ' ').trim();
+async function audioBooks(raw) {
+  const groups = new Map, dirs = new Map;
+  for (const i of raw) { const many = i.Type === 'AudioBook' || i.Type === 'Audio', k = many && i.ParentId ? `${i.ParentId}|${i.Album ? 'a' + norm(i.Album) : 'n' + norm(partName(i.Name || ''))}` : i.Id; groups.set(k, [...(groups.get(k) || []), i]); if (many && i.ParentId) dirs.set(i.ParentId, (dirs.get(i.ParentId) || new Set).add(k)); }
+  const loose = [...new Set([...groups.values()].filter(l => l.length > 1 && !l[0].Album).map(l => l[0].ParentId))], names = {};
+  for (let n = 0; n < loose.length; n += 40) for (const d of (await jfAsk('/Items', {userId:jf.uid, ids:loose.slice(n, n + 40).join(), enableImages:false})).Items || []) names[d.Id] = d.Name;
+  return [...groups.values()].map(l => {
+    const i = l[0], more = l.length > 1, dir = more && dirs.size > 1 && dirs.get(i.ParentId).size === 1;
+    return {id:i.Id, name:(more ? i.Album || names[i.ParentId] || partName(i.Name || '') : i.Name) || T('Ohne Titel'), by:i.AlbumArtist || (i.Artists || [])[0] || '', year:i.ProductionYear || 0, type:'audio', img:l.find(x => x.ImageTags?.Primary)?.ImageTags.Primary || '', pic:l.find(x => x.ImageTags?.Primary)?.Id || i.Id,
+      seen:l.every(x => x.UserData?.Played), added:l.reduce((a, x) => (x.DateCreated || '') > a ? x.DateCreated : a, ''), k:'', n:l.length, ids:[...l.map(x => x.Id), ...(dir ? [i.ParentId] : [])]};
+  });
+}
+async function readLib(id) {
+  const type = jf.all.find(l => l.id === id)?.type || '', more = {fields:'ProviderIds,DateCreated,ParentId', enableImages:true, enableImageTypes:'Primary', imageTypeLimit:1, sortBy:'SortName'}, mixed = ['', 'mixed'].includes(type);
+  const raw = await jfAll(id, type === 'books' ? 'AudioBook,Book' : type === 'music' ? 'MusicAlbum' : mixed ? 'Movie,Series,Video,AudioBook,Book,MusicAlbum' : 'Movie,Series,Video', more);
+  // Ohne Alben bleiben nur die einzelnen Dateien
+  if ((type === 'music' || mixed) && !raw.some(i => AUDIO.includes(i.Type))) raw.push(...await jfAll(id, 'Audio', more));
+  return raw;
+}
 async function loadLib(id, quiet) {
   if (libBusy.has(id) || !jf.token) return; libBusy.add(id); if (id === libId) libError = ''; drawLib(); const from = jf.url + jf.token;
   try {
-    const raw = await jfAll(id, 'Movie,Series,Video', {fields:'ProviderIds,DateCreated', enableImages:true, enableImageTypes:'Primary', imageTypeLimit:1, sortBy:'SortName'}), known = new Map((libData.get(id)?.list || []).map(r => [r.id, r.k])), ask = [];
+    const all = await readLib(id), raw = all.filter(i => !AUDIO.includes(i.Type)), audio = await audioBooks(all.filter(i => AUDIO.includes(i.Type))), known = new Map((libData.get(id)?.list || []).map(r => [r.id, r.k])), ask = [];
     const list = raw.map(i => {
       const type = i.Type === 'Series' ? 'tv' : 'movie', video = i.Type === 'Video', num = i.ProviderIds?.Tmdb, k = !video && /^\d+$/.test(num || '') ? type + '/' + num : '';
       const r = {id:i.Id, name:i.Name || T('Ohne Titel'), year:i.ProductionYear || 0, type, img:i.ImageTags?.Primary || '', seen:!!i.UserData?.Played, added:i.DateCreated || '', k:k || (video ? '' : known.get(i.Id) || '')}; if (!k && !video) ask.push([r, i]); return r;
-    });
+    }); list.push(...audio);
     if (from !== jf.url + jf.token) return; libData.set(id, {list, at:Date.now()}); drawLib();
     // Ohne TMDB-Nummer: über IMDb oder TVDB nachschlagen
     let bad = !token; await Promise.all([1, 2, 3, 4].map(async () => { while (ask.length && !bad) { const [r, i] = ask.shift(); try { r.k = await jfMatch(i, r.type); } catch { bad = true; } } }));
@@ -2799,17 +2834,23 @@ async function loadLib(id, quiet) {
 const libDue = id => !libData.has(id) || Date.now() - libData.get(id).at > LIB_DAY;
 // Nach dem Start der App: fällige Bibliotheken nacheinander und ohne Meldung
 async function libsAtStart() { for (const l of libsShown()) if (libDue(l.id)) await loadLib(l.id, true); }
+function audioTile(r) {
+  const sub = [r.by, r.year || '', r.n > 1 ? T('{0} Dateien', r.n) : '', r.seen ? T('gehört') : ''].filter(Boolean).join(', ');
+  return `<li><button class="tile" data-act="coveropen" data-v="${esc(r.id)}" aria-haspopup="dialog"><span class="case sq"><span class="cover">${esc(r.name)}${r.img ? `<img src="${esc(jcImg({id:r.pic, img:r.img}, 400))}" alt="" loading="lazy" decoding="async">` : ''}</span></span><span class="info"><span class="name">${esc(r.name)}</span><span class="sub">${esc(sub)}</span></span></button></li>`;
+}
 function libTile(r) {
+  if (r.type === 'audio') return audioTile(r);
   const own = r.k && items.get(r.k), sub = [r.year || '', own?.own ? T('in der Sammlung') : own?.wish ? T('auf der Wunschliste') : ''].filter(Boolean).join(', ');
   return `<li><a class="tile" ${r.k ? `href="#t/${r.k}"` : `href="${esc(jfWeb(r.id))}" target="_blank" rel="noopener noreferrer"`}><span class="case"><span class="cover">${esc(r.name)}${r.img ? `<img src="${esc(jcImg(r, 500))}" alt="" loading="lazy" decoding="async">` : ''}</span>${r.seen ? `<span class="badges"><span class="eyes s2">${EYES[2]}<span class="sr">${SEEN[2]}</span></span></span>` : ''}</span><span class="info"><span class="name">${esc(r.name)}</span><span class="sub">${sub}</span>${r.k ? '' : `<span class="sub">${T('Öffnet sich in Jellyfin')}</span>`}</span></a></li>`;
 }
 function drawLib() {
   const el = $('#libres'); if (view !== 'bibliothek' || !el) return; const d = libData.get(libId), q = norm(libQ), by = libSort();
-  const name = (a, b) => a.name.localeCompare(b.name, LOCALE, {numeric:true}), list = d ? d.list.filter(r => !q || norm(r.name).includes(q)) : [];
+  const name = (a, b) => a.name.localeCompare(b.name, LOCALE, {numeric:true}), audio = !!d && d.list.length > 0 && d.list.every(r => r.type === 'audio'), bare = d ? d.list.filter(r => r.type === 'audio' && !r.img).length : 0;
+  if (!bare) libBare = false; const list = d ? d.list.filter(r => (!q || norm(r.name + ' ' + (r.by || '')).includes(q)) && (!libBare || (r.type === 'audio' && !r.img))) : [];
   // Die Namensfolge kommt von Jellyfin, samt dessen Sortiertiteln
   if (by === 'year') list.sort((a, b) => b.year - a.year || name(a, b)); else if (by === 'added') list.sort((a, b) => b.added.localeCompare(a.added) || name(a, b));
   const seen = list.filter(r => r.seen).length, busy = libBusy.has(libId), foot = d ? `<div class="libfoot"><p class="muted" role="status">${busy ? T('Wird aktualisiert …') : T('Stand: {0}', new Date(d.at).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}))}</p><button class="btn small" data-act="libload"${busy ? ' disabled' : ''}>${T('Jetzt aktualisieren')}</button></div>` : '';
-  el.innerHTML = `${foot}${libError ? `<p class="err" role="alert">${esc(libError)}</p>${d ? '' : `<div class="row"><button class="btn" data-act="libload">${T('Erneut versuchen')}</button></div>`}` : ''}${!d ? libError ? '' : `<p role="status">${T('Die Bibliothek wird gelesen …')}</p>` : !d.list.length ? `<p>${T('Diese Bibliothek enthält keine Filme oder Serien.')}</p>` : `<p class="muted" role="status">${T('{0} Titel, davon {1} gesehen.', list.length, seen)}</p>${list.length ? `<ul class="grid${layout ? ' list' : ''}">${list.map(libTile).join('')}</ul>` : ''}`}`;
+  el.innerHTML = `${foot}${libError ? `<p class="err" role="alert">${esc(libError)}</p>${d ? '' : `<div class="row"><button class="btn" data-act="libload">${T('Erneut versuchen')}</button></div>`}` : ''}${!d ? libError ? '' : `<p role="status">${T('Die Bibliothek wird gelesen …')}</p>` : !d.list.length ? `<p>${T('Diese Bibliothek ist leer.')}</p>` : `${bare ? `<div class="chips"><button class="chip" data-act="libbare" aria-pressed="${libBare}">${T('Ohne Cover')} (${bare})</button></div>` : ''}<p class="muted" role="status">${audio ? T('{0} Titel, davon {1} gehört.', list.length, seen) : T('{0} Titel, davon {1} gesehen.', list.length, seen)}</p>${list.length ? `<ul class="grid${layout ? ' list' : ''}">${list.map(libTile).join('')}</ul>` : ''}`}`;
 }
 function openLib() {
   const lib = jf.all.find(l => l.id === libId); if (!jf.token || !lib) return void ($('#main').innerHTML = `${pageHead(T('Bibliothek'))}<div class="settings">${jf.token ? `<section><p>${T('Diese Bibliothek gibt es auf deinem Server nicht mehr.')}</p></section>` : noServer()}</div>`);
@@ -2905,6 +2946,49 @@ async function jcSendImage(id, job) {
   const box = $(`[data-jc="${CSS.escape(id)}"]`); if (box && c) box.querySelector('.jcthumb').outerHTML = jcThumb(c);
 }
 const jcUpload = (id, blob) => jcSendImage(id, async () => jfAsk(`/Items/${encodeURIComponent(id)}/Images/Primary`, {}, await toBase64(blob), 'POST', blob.type));
+/* Cover für Hörbücher: Treffer aus der öffentlichen Suche von Apple, das gewählte Bild lädt der Server selbst. */
+const coverOf = id => libData.get(libId)?.list.find(r => r.id === id && r.type === 'audio');
+const coverTerm = r => [r.name.replace(/[([][^)\]]*[)\]]/g, ' ').replace(/\b(un)?gekürzt\w*|\bhörbuch\b/gi, ' ').replace(/^\s*\d+\s*[-.]\s*/, ''), r.by].join(' ').replace(/[_\s]+/g, ' ').trim();
+function renderCover() {
+  const r = jcPic.book;
+  $('#bulk').innerHTML = `<div class="sheet"><h2 tabindex="-1">${esc(r.name)}</h2><div class="srows pics"><p id="picnote" role="status" hidden></p>${r.n > 1 ? `<p class="muted">${T('Besteht aus {0} Dateien. Das Cover gilt für alle.', r.n)}</p>` : ''}<div class="row"><a class="btn small" href="${esc(jfWeb(r.id))}" target="_blank" rel="noopener noreferrer">${T('In Jellyfin öffnen')}</a></div>
+  <h3><label for="covq">${T('Cover suchen')}</label></h3><input type="search" id="covq" autocomplete="off" value="${esc(jcPic.q)}" placeholder="${T('Titel und Autor')}"><div id="covres"></div>
+  <h3>${T('Eigenes Bild')}</h3><input type="file" id="picfile" accept="image/*" aria-label="${T('Eigenes Bild')}"><p class="muted">${T('Nichts Passendes dabei? Such das Hörbuch bei Audible, speichere das Cover und wähle es hier aus.')}</p><div class="row"><a class="btn small" id="covlink" target="_blank" rel="noopener noreferrer">${T('Bei Audible suchen')}</a></div></div><div class="row"><button class="btn" data-act="bclose">${T('Zurück')}</button></div></div>`; coverLink();
+}
+const coverLink = () => { const a = $('#covlink'); if (a) a.href = 'https://www.audible.de/search?keywords=' + encodeURIComponent(jcPic.q.trim()); };
+async function appleCovers(term) {
+  const u = new URL('https://itunes.apple.com/search'); for (const [k, v] of Object.entries({term, media:'audiobook', country:'DE', limit:24, t:Date.now()})) u.searchParams.set(k, v);
+  let res; try { res = await fetch(u, {credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout?.(20000)}); } catch { throw new Error(T('Die Cover-Suche von Apple ist gerade nicht erreichbar. Nimm ein eigenes Bild oder versuche es später noch einmal.')); }
+  if (!res.ok) throw new Error(res.status === 403 || res.status === 429 ? T('Zu viele Suchen hintereinander. Warte eine Minute.') : T('Die Cover-Suche von Apple ist gerade nicht erreichbar. Nimm ein eigenes Bild oder versuche es später noch einmal.'));
+  const had = new Set; return ((await res.json()).results || []).filter(x => /^https:\/\/[\w-]+\.mzstatic\.com\/[^"<>\s]+\/\d+x\d+bb[^/]*$/.test(x.artworkUrl100 || '') && !had.has(x.artworkUrl100) && had.add(x.artworkUrl100)).map(x => ({name:x.collectionName || x.trackName || '', by:x.artistName || '', url:x.artworkUrl100}));
+}
+const coverSize = (url, n) => url.replace(/\d+x\d+bb[^/]*$/, `${n}x${n}bb.jpg`);
+async function findCovers() {
+  const me = jcPic, q = me.q.trim(), run = ++me.run, put = h => { const el = $('#covres'); if (el && jcPic === me && me.run === run) el.innerHTML = h; }; coverLink(); if (!q) return put('');
+  put(`<p class="muted" role="status">${T('Wird gesucht …')}</p>`);
+  try {
+    let l = await appleCovers(q); const title = coverTerm({...me.book, by:''});
+    // Steht im Autorenfeld der Sprecher, hilft oft der Titel allein
+    if (!l.length && q === coverTerm(me.book) && title && title !== q && jcPic === me && me.run === run) l = await appleCovers(title);
+    put(l.length ? `<div class="covgrid">${l.map(x => `<button data-act="coveruse" data-v="${esc(x.url)}"><img src="${esc(coverSize(x.url, 200))}" alt="" loading="lazy" decoding="async"><span>${esc(x.name)}</span><span class="sub">${esc(x.by)}</span></button>`).join('')}</div>` : `<p class="muted" role="status">${T('Kein Cover gefunden. Versuche es nur mit dem Titel.')}</p>`);
+  } catch (e) { put(`<p class="err" role="alert">${esc(e.message)}</p>`); }
+}
+const imgUrl = id => `${jf.url}/Items/${encodeURIComponent(id)}/Images/Primary?tag=${Date.now()}`;
+// Ein Hörbuch kann aus vielen Dateien bestehen, jede bekommt das Bild
+async function useCover(job) {
+  const lib = libId, {book} = jcPic, me = jcPic, note = $('#picnote'), set = on => $('#bulk').querySelectorAll('button, input').forEach(x => x.disabled = on), old = new Map; let done = 0;
+  const all = async (ids, fn) => { for (const id of ids) { try { await fn(id); } catch (e) { throw e.status === 403 ? new Error(T('Bilder darf in Jellyfin nur ein Administrator ändern.')) : e.status ? new Error(T('Jellyfin konnte das Bild nicht übernehmen.')) : e; } } };
+  const fresh = async () => { const d = await jcInfo(book.ids[0]), now = libData.get(lib)?.list.find(r => r.id === book.id); if (now) { now.img = d.ImageTags?.Primary || ''; now.pic = book.ids[0]; saveLibs(); } drawLib(); };
+  const send = async (id, blob) => jfAsk(`/Items/${encodeURIComponent(id)}/Images/Primary`, {}, await toBase64(blob), 'POST', blob.type);
+  set(true); note.hidden = false; note.className = 'muted'; note.textContent = T('Das Bild wird übertragen …'); note.scrollIntoView({block:'nearest'});
+  try {
+    const fn = await job(send);
+    if (book.img) for (const id of book.ids) try { const r = await fetch(imgUrl(id)), b = await r.blob(); if (r.ok && /^image\//.test(b.type)) old.set(id, b); } catch {}
+    await all(book.ids, async id => { await fn(id); done++; if (book.ids.length > 1 && jcPic === me) note.textContent = T('Das Bild wird übertragen … {0} von {1}', done, book.ids.length); });
+    await fresh(); if (jcPic === me) closeBulk();
+    const back = old.size === book.ids.length; toast(T('Neues Cover für „{0}“ gespeichert.', book.name), back && T('Rückgängig'), back && (async () => { try { await all([...old.keys()], id => send(id, old.get(id))); await fresh(); toast(T('Das vorige Bild ist wieder da.')); } catch (e) { toast(e.message); } }));
+  } catch (e) { if (done) await fresh().catch(() => {}); if (jcPic !== me || $('#bulk').hidden) return toast(e.message); set(false); note.className = 'err'; note.textContent = e.message; note.scrollIntoView({block:'nearest'}); }
+}
 async function jcUseImage(job) {
   const {id} = jcPic, c = jcList.find(c => c.id === id), note = $('#picnote'), set = on => $('#bulk').querySelectorAll('button, input').forEach(x => x.disabled = on); let old = null;
   set(true); note.hidden = false; note.className = 'muted'; note.textContent = T('Das Bild wird übertragen …');
@@ -3171,7 +3255,7 @@ function toggleTile(a) {
 function closeBulk() {
   if (logFind) { clearTimeout(findTimer); logFind = null; if (!logEdit) setTimeout(() => $('#bulk').hidden && $('#main [data-act=logfind]')?.focus({preventScroll:true})); }
   if (logEdit) { const k = logEdit.k; logEdit = null; $('#detail').inert = false; if (openKey) renderDetail(); else if (['gesehen', 'statistik'].includes(view)) { const y = scrollY; renderView(); scrollTo(0, y); } setTimeout(() => $('#bulk').hidden && $(`${openKey ? '#detail' : '#main'} [data-act=logopen][data-v="${CSS.escape(k)}"]`)?.focus({preventScroll:true})); }
-  if (jcPic) { const id = jcPic.id; jcPic = null; setTimeout(() => $('#bulk').hidden && $(`[data-jc="${CSS.escape(id)}"] [data-act=jcpicopen]`)?.focus({preventScroll:true})); }
+  if (jcPic) { const id = jcPic.id, book = jcPic.book; jcPic = null; clearTimeout(picTimer); setTimeout(() => $('#bulk').hidden && $(book ? `[data-act=coveropen][data-v="${CSS.escape(id)}"]` : `[data-jc="${CSS.escape(id)}"] [data-act=jcpicopen]`)?.focus({preventScroll:true})); }
   if (jcOne) { jcOne = ''; $('#detail').inert = false; if (openKey) setTimeout(() => $('#bulk').hidden && $('#detail [data-act=jcmenu]')?.focus({preventScroll:true})); }
   autoSet = null; endScan(); pdf.run++; pdf.file = null; $('#bulk').hidden = true; $('#bulk').innerHTML = ''; $('#main').inert = $('#selbar').inert = $('nav').inert = false; if (!openKey) document.documentElement.classList.remove('locked');
 }
@@ -4651,7 +4735,7 @@ function route() {
     return;
   }
   endSelect(); closeBulk(); askField = fieldError = '';
-  const lib = h.match(/^bibliothek\/([\w-]+)$/); if (lib && lib[1] !== libId) { libId = lib[1]; libQ = ''; libError = ''; }
+  const lib = h.match(/^bibliothek\/([\w-]+)$/); if (lib && lib[1] !== libId) { libId = lib[1]; libQ = ''; libError = ''; libBare = false; }
   const pick = h.match(/^statistik\/(all|movie|tv|wish)\/(\w+)\/(.+)$/), was = view;
   if (pick) try { statPick = {id:pick[2], label:decodeURIComponent(pick[3])}; statScope = pick[1]; } catch { location.hash = 'statistik'; return; }
   const wasOpen = !!openKey, next = pick ? 'treffer' : lib ? 'bibliothek' : ['filme', 'serien', 'wunschliste', 'suche', 'mehr', 'empfehlungen'].includes(h) || (PARENT[h] && h !== 'treffer') ? h : 'filme', same = next === view;
@@ -4767,6 +4851,9 @@ const actions = {
   goalopen(b) { goalYear = +b.dataset.v; openSheet(renderGoal); },
   goalsave() { const v = $('#goaln').value; if (!okNum(v)) { const e = $('#goalerr'); e.textContent = T('Gib eine Zahl von 1 bis 999 ein.'); e.hidden = false; return; } return goalDone(+v); },
   goaldel() { return goalDone(0); },
+  coveropen(b) { const book = coverOf(b.dataset.v); if (!book) return; jcPic = {id:book.id, book, q:coverTerm(book), run:0}; openSheet(renderCover); findCovers(); },
+  coveruse(b) { const imageUrl = coverSize(b.dataset.v, 1200); return useCover(async () => id => jfAsk(`/Items/${encodeURIComponent(id)}/RemoteImages/Download`, {type:'Primary', imageUrl}, undefined, 'POST')); },
+  libbare() { libBare = !libBare; drawLib(); $('[data-act=libbare]')?.focus({preventScroll:true}); },
   libload() { return loadLib(libId); },
   seenyear(b) { seenYear = +b.dataset.v; location.hash = 'gesehen'; },
   seenset(b) { seenYear = +b.dataset.v; openSeen(); $(`[data-act=seenset][data-v="${seenYear}"]`).focus({preventScroll:true}); },
@@ -5009,6 +5096,7 @@ document.addEventListener('input', e => {
   if (t.dataset.jcq !== undefined) return jcSearch(t);
   if (t.id === 'libq') { libQ = t.value; return drawLib(); }
   if (t.id === 'logq') { logFind.q = t.value; clearTimeout(findTimer); findTimer = setTimeout(() => logFind && findTitles(), 350); return; }
+  if (t.id === 'covq') { jcPic.q = t.value; clearTimeout(picTimer); picTimer = setTimeout(() => jcPic && findCovers(), 600); return; }
   if (t.id === 'picq') { jcPic.q = t.value; clearTimeout(picTimer); picTimer = setTimeout(() => jcPic && findPics(), 400); return; }
   if (t.id === 'rname') { rEdit.name = t.value; return; }
   if (t.dataset.rv) { condAt(t.dataset.rv).v = t.value; if (t.list) fillHints(t); clearTimeout(ruleTimer); ruleTimer = setTimeout(rulePreview, 250); return; }
@@ -5045,7 +5133,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'note' || t.dataset.ctext || t.dataset.cnum) { const it = current(); if (t.dataset.cnum) t.value = numText(field(t.dataset.cnum), it?.custom?.[t.dataset.cnum]); if (it && inShelf(it)) await save(it); }
   else if (t.dataset.box) { scan.box.picks[t.dataset.box].on = t.checked; scan.box.q = $('#scanq').value; scan.keep = true; renderScan(); $(`[data-box="${t.dataset.box}"]`).focus({preventScroll:true}); }
   else if (t.id === 'multi') { multi = multiPref = t.checked; try { localStorage.setItem('sammelscan', multi ? '1' : ''); } catch {} scan.note = ''; renderScan(); $('#multi').focus(); if (multi) runStack(); }
-  else if (t.id === 'picfile' && t.files[0]) { const f = t.files[0]; await jcUseImage(async id => jcUpload(id, await jcFile(f))); t.value = ''; }
+  else if (t.id === 'picfile' && t.files[0]) { const f = t.files[0]; if (jcPic.book) await useCover(async send => { const blob = await jcFile(f); return id => send(id, blob); }); else await jcUseImage(async id => jcUpload(id, await jcFile(f))); t.value = ''; }
   else if (t.id === 'shot' && t.files[0]) readPhoto(t.files[0]);
   else if (t.id === 'file' && t.files[0]) readImport(await t.files[0].text());
 });
