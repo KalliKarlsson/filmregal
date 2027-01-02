@@ -363,7 +363,7 @@ ol.steps{padding-left:22px;margin:0 0 14px} ol.steps li{margin-bottom:6px}
 :root[data-theme="bauhaus"] .tile[aria-checked=true] .case{outline:5px solid var(--red);outline-offset:1px}
 .designs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 /* ---------- Übersicht unter „Mehr“ in den einzelnen Designs ---------- */
-:root[data-theme="16bit"] .micon{border-radius:0;background:var(--deep);box-shadow:0 0 0 2px var(--line)} :root[data-theme="16bit"] .menu li:nth-child(1) .micon{color:#8ccf9a} :root[data-theme="16bit"] .menu li:nth-child(2) .micon{color:#9dbbe8} :root[data-theme="16bit"] .menu li:nth-child(3) .micon{color:#f0c48f} :root[data-theme="16bit"] .menu li:nth-child(4) .micon{color:#d1b9ee} :root[data-theme="16bit"] .menu li:nth-child(5) .micon{color:#f0adc0} :root[data-theme="16bit"] .menu li:nth-child(6) .micon{color:#8fd3cf} :root[data-theme="16bit"] .up svg.px{width:18px;height:18px;margin:0 4px 0 0} :root[data-theme="16bit"] .menu li+li{border-top:3px solid var(--line)}
+:root[data-theme="16bit"] .micon{border-radius:0;background:var(--deep);box-shadow:0 0 0 2px var(--line)} :root[data-theme="16bit"] .menu li:nth-child(1) .micon{color:#8ccf9a} :root[data-theme="16bit"] .menu li:nth-child(2) .micon{color:#9dbbe8} :root[data-theme="16bit"] .menu li:nth-child(3) .micon{color:#f0c48f} :root[data-theme="16bit"] .menu li:nth-child(4) .micon{color:#d1b9ee} :root[data-theme="16bit"] .menu li:nth-child(5) .micon{color:#f0adc0} :root[data-theme="16bit"] .menu li:nth-child(6) .micon{color:#8fd3cf} :root[data-theme="16bit"] .menu li:nth-child(7) .micon{color:#e6d98c} :root[data-theme="16bit"] .up svg.px{width:18px;height:18px;margin:0 4px 0 0} :root[data-theme="16bit"] .menu li+li{border-top:3px solid var(--line)}
 :root[data-theme="brutal"] .micon{border-radius:0;background:#000;color:#fff} :root[data-theme="brutal"] .menu li+li{border-top:3px solid #000}
 :root[data-theme="bauhaus"] .micon{border-radius:0;background:var(--blue);color:#fff} :root[data-theme="bauhaus"] .menu li:nth-child(3n+2) .micon{background:var(--red);border-radius:50%} :root[data-theme="bauhaus"] .menu li:nth-child(3n) .micon{background:var(--yellow);color:#000}
 /* „Export“ neben langen Überschriften auf schmalen Geräten */
@@ -399,6 +399,12 @@ var Zebra=(()=>{var H=Object.defineProperty;var gt=Object.getOwnPropertyDescript
    Die deutschen Texte stehen direkt im Code. T(...) liefert die Übersetzung, {0} ist ein Platzhalter,
    „a|b“ sind Einzahl und Mehrzahl. Eine weitere Sprache braucht nur eine weitere Tabelle in WORDS. */
 const WORDS = {en:{
+  'Vergleich und Sammlungen': 'Comparison and collections',
+  'Nicht verbunden': 'Not connected',
+  'Noch keine Bibliotheken gewählt': 'No libraries chosen yet',
+  'Noch nicht verglichen': 'Not compared yet',
+  'Anlegen, füllen, sortieren und automatisieren': 'Create, fill, sort and automate',
+  'Zu den Konten': 'Go to accounts',
   'Auch Titel, die nicht in deiner Sammlung sind.': 'Also titles that are not in your collection.',
   'Ziel erreicht: {0} von {1} Filmen': 'Goal reached: {0} of {1} films',
   '{0} von {1} Filmen': '{0} of {1} films',
@@ -543,8 +549,6 @@ const WORDS = {en:{
   'Vorhandene Sammlungen': 'Existing collections',
   '{0} Titel liegen jetzt in „{1}“.': '{0} title is now in “{1}”.|{0} titles are now in “{1}”.',
   'Sammlungen': 'Collections',
-  'Lege Sammlungen auf deinem Server an und bestimme, welche Titel hineingehören.': 'Create collections on your server and decide which titles belong in them.',
-  'Sammlungen verwalten': 'Manage collections',
   'Sammlung angelegt.': 'Collection created.',
   'Wieder hinzugefügt.': 'Added back.',
   '„{0}“ herausgenommen.': '“{0}” taken out.',
@@ -597,12 +601,8 @@ const WORDS = {en:{
   'Liegt auf dem Server, fehlt aber in deiner Sammlung.': 'On the server, but missing from your collection.',
   'Nicht zugeordnet': 'Not matched',
   'Für diese Titel kennt Jellyfin keine Nummer, die TMDB übersetzen kann.': 'Jellyfin has no ID for these titles that TMDB can translate.',
-  'Verbindung': 'Connection',
   'Verbindung trennen': 'Disconnect',
   'Verbindung getrennt.': 'Disconnected.',
-  'Vergleiche deine Sammlung mit deinem eigenen Jellyfin-Server.': 'Compare your collection with your own Jellyfin server.',
-  'Jellyfin verwalten': 'Manage Jellyfin',
-  'Jellyfin einrichten': 'Set up Jellyfin',
   'In Jellyfin öffnen': 'Open in Jellyfin',
   'Trage die Adresse mit https:// ein. Sie muss auf .ts.net enden, also von Tailscale stammen.': 'Enter the address with https://. It must end in .ts.net, i.e. come from Tailscale.',
   'Trage deinen Benutzernamen ein.': 'Enter your username.',
@@ -2533,10 +2533,10 @@ function renderAuto() {
   $('#bulk').innerHTML = `<div class="sheet autos">${h}</div>`; if (!$('#bulk').hidden) $('#bulk h2').focus({preventScroll:true});
 }
 /* ---------- Mehr: Übersicht und Unterseiten ---------- */
-const VERSION = '1.63';
+const VERSION = '1.64';
 // Zu welcher Seite eine Unterseite gehört. Darüber laufen Rückweg und die Markierung in der Leiste.
-const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', gesehen:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'konten', sammlungen:'jellyfin', regel:'sammlungen'};
-const PAGE = {mehr:T('Mehr'), statistik:T('Statistik'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
+const PARENT = {konten:'mehr', einstellungen:'mehr', backup:'mehr', info:'mehr', lose:'mehr', statistik:'mehr', treffer:'statistik', gesehen:'statistik', metadaten:'einstellungen', zuordnen:'backup', jellyfin:'mehr', vergleich:'jellyfin', sammlungen:'jellyfin', regel:'sammlungen'};
+const PAGE = {mehr:T('Mehr'), statistik:T('Statistik'), konten:T('Konten'), einstellungen:T('Einstellungen'), backup:T('Backup'), info:T('Über Filmregal'), jellyfin:'Jellyfin', vergleich:T('Vergleich'), sammlungen:T('Sammlungen'), lose:T('Weitere Titel')};
 const pageHead = title => `<div class="top"><h1${title.length > 9 ? ' class="long"' : ''}>${title}</h1></div>${PARENT[view] ? `<p class="up"><a href="#${PARENT[view]}">${BACK}${PAGE[PARENT[view]]}</a></p>` : ''}`;
 const menuIcon = (d, rows) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><svg class="px" viewBox="0 0 12 12" aria-hidden="true"><path d="${rows.map((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
 const MENU_ICONS = {
@@ -2544,6 +2544,8 @@ const MENU_ICONS = {
   konten:menuIcon('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.500c.6-4 3.6-6 7.5-6s6.9 2 7.5 6', ['............', '....####....', '...######...', '...######...', '...######...', '....####....', '............', '..########..', '.##########.', '.##########.', '.##########.', '............']),
   einstellungen:menuIcon('M4 7h9M18 7h2M4 17h2M11 17h9M15.5 9.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8.5 19.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z', ['............', '.......###..', '.......###..', '###########.', '.......###..', '.......###..', '............', '..###.......', '..###.......', '###########.', '..###.......', '..###.......']),
   backup:menuIcon('M4 5h16v5H4ZM5.5 10v9.500h13V10M9.5 14h5', ['............', '############', '############', '############', '............', '.##########.', '.###....###.', '.##########.', '.##########.', '.##########.', '.##########.', '............']),
+  vergleich:menuIcon('M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', ['............', '.......##...', '.......###..', '.##########.', '.......###..', '.......##...', '...##.......', '..###.......', '.##########.', '..###.......', '...##.......', '............']),
+  sammlungen:menuIcon('M4 10h16v10H4ZM6.5 7h11M9 4h6', ['............', '...######...', '............', '..########..', '............', '############', '#..........#', '#..........#', '#..........#', '#..........#', '############', '............']),
   lose:menuIcon('M8 8h12v12H8ZM16 8V4H4v12h4', ['#########...', '#.......#...', '#.......#...', '#..#########', '#..#########', '#..#########', '#..#########', '#..#########', '############', '...#########', '...#########', '...#########']),
   info:menuIcon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5.500M12 7.500v.1', ['...######...', '.####..####.', '.####..####.', '############', '####...#####', '#####..#####', '#####..#####', '#####..#####', '#####..#####', '.###....###.', '.##########.', '...######...'])
 };
@@ -2556,10 +2558,13 @@ function menuNote(id) {
     const last = Math.max(lastBackup ? +new Date(lastBackup) : 0, auto?.state?.last ? +new Date(auto.state.last) : 0);
     return last ? [T('Letztes Backup: {0}', new Date(last).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}))] : [T('Noch kein Backup')];
   }
+  if (id === 'jellyfin') return [jf.token ? T('Vergleich und Sammlungen') : T('Nicht verbunden')];
+  if (id === 'vergleich') return !jf.libs.length ? [T('Noch keine Bibliotheken gewählt'), true] : [jf.last ? T('Zuletzt verglichen: {0}', new Date(jf.last).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'})) : T('Noch nicht verglichen')];
+  if (id === 'sammlungen') return [T('Anlegen, füllen, sortieren und automatisieren')];
   return [{statistik:T('Formate, Länder, Jahrzehnte, Bewertungen und mehr'), einstellungen:T('Sprache, Metadaten, Design'), lose:T('{0} Titel ohne Liste', loose().length), info:T('Datenquellen, Version {0}', VERSION)}[id]];
 }
-const menuHtml = () => ['statistik', 'konten', 'einstellungen', 'backup', ...(loose().length ? ['lose'] : []), 'info'].map(id => {
-  const [text, warn] = menuNote(id); return `<li><a href="#${id}"><span class="micon">${MENU_ICONS[id]}</span><span class="mtext"><strong>${id === 'statistik' ? T('Statistik') : PAGE[id]}</strong><span class="${warn ? 'err' : 'muted'}">${text}</span></span><span class="mgo">${BACK}</span></a></li>`; }).join('');
+const menuHtml = (ids = ['statistik', 'jellyfin', 'konten', 'einstellungen', 'backup', ...(loose().length ? ['lose'] : []), 'info']) => ids.map(id => {
+  const [text, warn] = menuNote(id); return `<li><a href="#${id}"><span class="micon">${id === 'jellyfin' ? JELLY : MENU_ICONS[id]}</span><span class="mtext"><strong>${id === 'statistik' ? T('Statistik') : PAGE[id]}</strong><span class="${warn ? 'err' : 'muted'}">${text}</span></span><span class="mgo">${BACK}</span></a></li>`; }).join('');
 function renderMore() {
   const last = lastBackup ? new Date(lastBackup).toLocaleString(LOCALE, {dateStyle:'medium', timeStyle:'short'}) : T('noch keins');
   const body = {
@@ -2567,7 +2572,8 @@ function renderMore() {
     konten:() => `${Sync.on ? `<section id="sync">${syncHtml()}</section>` : ''}
   <section><h2>${T('TMDB-Zugang')}</h2>${token ? `<p>${T('Verbunden.')}</p><div class="row"><button class="btn danger" data-act="untoken">${T('Token entfernen')}</button></div>` : tokenForm()}</section>
   ${token ? `<section>${omdbHtml()}</section>
-  <section><h2>Jellyfin</h2><p>${jf.token ? T('Verbunden.') : T('Vergleiche deine Sammlung mit deinem eigenen Jellyfin-Server.')}</p><div class="row"><a href="#jellyfin"><button class="btn${jf.token ? '' : ' main'}" tabindex="-1">${jf.token ? T('Jellyfin verwalten') : T('Jellyfin einrichten')}</button></a></div></section>` : ''}`,
+  <section>${jfAccount()}</section>` : ''}`,
+    jellyfin:() => jf.token ? `<section><ul class="menu">${menuHtml(['vergleich', 'sammlungen'])}</ul></section>` : `<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#konten"><button class="btn main" tabindex="-1">${T('Zu den Konten')}</button></a></div></section>`,
     einstellungen:() => `<section><h2>Sprache / Language</h2><div class="designs" role="group" aria-label="Sprache / Language">${[['de', 'Deutsch'], ['en', 'English']].map(([k, l]) => `<button class="btn${LANG === k ? ' main' : ''}" data-act="language" data-v="${k}" lang="${k}" aria-pressed="${LANG === k}">${l}</button>`).join('')}</div></section>
   <section>${infoHead('metadaten', T('Metadaten'), T('Lege fest, welche Angaben es gibt, auf welchen Listen sie stehen und wonach du filtern kannst.'))}<div class="row"><a href="#metadaten"><button class="btn" tabindex="-1">${T('Metadaten anpassen')}</button></a></div></section>
   <section>${infoHead('design', T('Design'), T('Gilt nur für dieses Gerät.'))}<div class="designs" role="group" aria-label="${T('Design')}">${DESIGNS.map(([k, l]) => `<button class="btn${design() === k ? ' main' : ''}" data-act="design" data-v="${k}" aria-pressed="${design() === k}">${l}</button>`).join('')}</div></section>`,
@@ -2636,8 +2642,8 @@ async function jfMatch(i, type) {
   return '';
 }
 async function jfCompare() {
-  const run = ++jfRun, live = () => run === jfRun, say = t => { jfBusy = t; if (view === 'jellyfin') { const el = $('#jfbusy'); if (el) el.textContent = t; else renderJf(); } };
-  jfError = ''; jfData = null; say(T('Bibliotheken werden gelesen …')); if (view === 'jellyfin') renderJf();
+  const run = ++jfRun, live = () => run === jfRun, say = t => { jfBusy = t; if (view === 'vergleich') { const el = $('#jfbusy'); if (el) el.textContent = t; else renderJf(); } };
+  jfError = ''; jfData = null; say(T('Bibliotheken werden gelesen …')); if (view === 'vergleich') renderJf();
   try {
     const found = {movie:new Map, tv:new Map}, unknown = [], kinds = new Set, map = {};
     for (const lib of jf.all.filter(l => jf.libs.includes(l.id))) {
@@ -2667,7 +2673,7 @@ async function jfCompare() {
     if (!live()) return;
     jfData = {movie:found.movie, tv:found.tv, unknown, kinds}; jf.map = map; jf.last = Date.now(); jfSkip.clear(); await saveJf(); setTimeout(runRules);
   } catch (e) { if (!live()) return; jfError = e.message; }
-  jfBusy = ''; if (view === 'jellyfin') { const y = scrollY; renderJf(); scrollTo(0, y); }
+  jfBusy = ''; if (view === 'vergleich') { const y = scrollY; renderJf(); scrollTo(0, y); }
 }
 // Vergleich mit der Sammlung. Wird bei jeder Anzeige neu berechnet, damit er zu den aktuellen Titeln passt.
 function jfGroups() {
@@ -2715,14 +2721,16 @@ function jfList(id, title, list, text, pick) {
   return `<details class="jfgroup" data-id="${id}"${jfOpen.has(id) ? ' open' : ''}><summary><strong>${title}</strong> <span class="count">${list.length}</span></summary><p class="muted">${text}</p>${list.map(row).join('')}${all}</details>`;
 }
 const jfApplyLabel = g => T('{0} Änderungen übernehmen', jfChosen(g, 'rip').length + jfChosen(g, 'seen').length);
-function renderJf() {
-  let body;
-  if (!jf.token) body = `<section><h2>${T('Verbinden')}</h2><p>${T('Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Deine Filme und Serien dort bleiben unverändert, bearbeiten kannst du nur Sammlungen.')}</p>
+// Anmeldung unter „Mehr / Konten“
+const jfAccount = () => jf.token ? `<h2>Jellyfin</h2><p>${T('Angemeldet als {0}', esc(jf.user))}<br><span class="muted">${esc(jf.url.replace(/^https:\/\//, ''))}</span></p><div class="row"><button class="btn danger" data-act="jfoff">${T('Verbindung trennen')}</button></div>` : `<h2>Jellyfin</h2><p>${T('Filmregal liest von deinem Server, welche Titel dort liegen und was du gesehen hast. Deine Filme und Serien dort bleiben unverändert, bearbeiten kannst du nur Sammlungen.')}</p>
     <label for="jurl">${T('Adresse des Servers')}</label><input type="text" id="jurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://name.tailnet.ts.net" value="${esc(jf.url)}">
     <label for="juser">${T('Benutzername bei Jellyfin')}</label><input type="text" id="juser" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(jf.user)}">
     <label for="jpw">${T('Passwort')}</label><input type="password" id="jpw" autocomplete="current-password">
     <div class="row"><button class="btn main" data-act="jfon">${T('Verbinden')}</button></div><p class="err" id="jferr" role="alert" hidden></p>
-    <p class="muted">${T('Das Passwort wird nicht gespeichert. Adresse und Anmeldung bleiben in diesem Browser.')}</p></section>`;
+    <p class="muted">${T('Das Passwort wird nicht gespeichert. Adresse und Anmeldung bleiben in diesem Browser.')}</p>`;
+function renderJf() {
+  let body;
+  if (!jf.token) body = `<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#konten"><button class="btn main" tabindex="-1">${T('Zu den Konten')}</button></a></div></section>`;
   else if (jfBusy) body = `<section><h2>${T('Vergleich')}</h2><p id="jfbusy" role="status">${jfBusy}</p><div class="row"><button class="btn" data-act="jfstop">${T('Abbrechen')}</button></div></section>`;
   else if (jfPick || !jf.libs.length) body = `<section><h2>${T('Bibliotheken')}</h2><p>${T('Welche Bibliotheken gehören zu deiner Sammlung? Nur diese werden verglichen, alle anderen bleiben außen vor.')}</p>${jf.all.map(l => `<label class="sw"><span>${esc(l.name)}</span><input type="checkbox" data-jflib="${esc(l.id)}"${jf.libs.includes(l.id) ? ' checked' : ''}></label>`).join('') || `<p>${T('Keine Bibliotheken gefunden.')}</p>`}
     ${jfError ? `<p class="err" role="alert">${esc(jfError)}</p>` : ''}<div class="row"><button class="btn main" data-act="jfgo"${jf.libs.length ? '' : ' disabled'}>${T('Vergleichen')}</button></div></section>`;
@@ -2737,9 +2745,7 @@ function renderJf() {
       ${jfList('lost', T('Digitalisiert, aber nicht gefunden'), g.lost, T('In Filmregal als digitalisiert markiert, in den gewählten Bibliotheken aber nicht vorhanden.'))}${jfList('extra', T('Nicht in deiner Sammlung'), g.extra, T('Liegt auf dem Server, fehlt aber in deiner Sammlung.'))}
       ${jfList('unknown', T('Nicht zugeordnet'), g.unknown, T('Für diese Titel kennt Jellyfin keine Nummer, die TMDB übersetzen kann.'))}${jfList('hidden', T('Ignoriert'), g.hidden, T('Diese Titel hast du aus dem Vergleich genommen. Hier holst du sie zurück.'))}</section>` : ''}` : ''}`;
   }
-  if (jf.token && !jfBusy) body += `<section><h2>${T('Sammlungen')}</h2><p>${T('Lege Sammlungen auf deinem Server an und bestimme, welche Titel hineingehören.')}</p><div class="row"><a href="#sammlungen"><button class="btn" tabindex="-1">${T('Sammlungen verwalten')}</button></a></div></section>
-  <section><h2>${T('Verbindung')}</h2><p>${T('Angemeldet als {0}', esc(jf.user))}</p><div class="row"><button class="btn danger" data-act="jfoff">${T('Verbindung trennen')}</button></div></section>`;
-  $('#main').innerHTML = `${pageHead('Jellyfin')}<div class="settings">${body}</div>`;
+  $('#main').innerHTML = `${pageHead(T('Vergleich'))}<div class="settings">${body}</div>`;
 }
 async function jfApply() {
   const g = jfGroups(), rip = jfChosen(g, 'rip'), seen = jfChosen(g, 'seen'), old = new Map, next = new Map, now = Date.now();
@@ -2913,7 +2919,7 @@ async function jcEdit(box, id, item, add) {
 }
 function renderJc() {
   const draw = body => $('#main').innerHTML = `${pageHead(T('Sammlungen'))}<div class="settings">${body}</div>`;
-  if (!jf.token) return void draw(`<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#jellyfin"><button class="btn main" tabindex="-1">${T('Jellyfin einrichten')}</button></a></div></section>`);
+  if (!jf.token) return void draw(`<section><p>${T('Verbinde zuerst deinen Jellyfin-Server.')}</p><div class="row"><a href="#konten"><button class="btn main" tabindex="-1">${T('Zu den Konten')}</button></a></div></section>`);
   draw(`<section><h2>${T('Neue Sammlung')}</h2><label for="jcn">${T('Name')}</label><input type="text" id="jcn" maxlength="120" autocomplete="off"><div class="row"><button class="btn main" data-act="jcnew">${T('Anlegen')}</button></div><p class="err" id="jcerr" role="alert" hidden></p></section>
   <section id="rules">${rulesHtml()}</section>
   <section><h2>${T('Auf deinem Server')}</h2>${jcError ? `<p class="err" role="alert">${esc(jcError)}</p><div class="row"><button class="btn" data-act="jcretry">${T('Erneut versuchen')}</button></div>` : !jcList ? `<p role="status">${T('Sammlungen werden gelesen …')}</p>` : !jcList.length ? `<p>${T('Noch keine Sammlungen vorhanden.')}</p>`
@@ -4557,7 +4563,7 @@ async function assignSearch() {
 }
 
 /* ---------- Navigation ---------- */
-function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderJf, sammlungen:openJc, regel:openRule, zuordnen:renderAssign, metadaten:renderFields, statistik:openStats, gesehen:openSeen, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
+function renderView() { ({filme:renderShelf, serien:renderShelf, wunschliste:renderShelf, suche:renderSearch, mehr:renderMore, konten:renderMore, einstellungen:renderMore, backup:renderMore, info:renderMore, lose:renderMore, jellyfin:renderMore, vergleich:renderJf, sammlungen:openJc, regel:openRule, zuordnen:renderAssign, metadaten:renderFields, statistik:openStats, gesehen:openSeen, empfehlungen:renderRecs, treffer:renderPicks})[view](); }
 // Jeder Reiter merkt sich, wie weit gescrollt war. Unterseiten beginnen immer oben.
 const spots = {}, TABS = ['filme', 'serien', 'wunschliste', 'suche', 'mehr'];
 history.scrollRestoration = 'manual';
@@ -4860,10 +4866,10 @@ const actions = {
       const d = await jfAsk('/Users/AuthenticateByName', {}, {Username:user, Pw:pw});
       Object.assign(jf, {token:d.AccessToken, uid:d.User.Id, user:d.User.Name || user, server:d.ServerId || ''}); await jfViews();
     } catch (e) { jf = {...was, url, user}; return fail(e.status === 401 ? T('Benutzername oder Passwort stimmt nicht.') : e.message); }
-    jfData = null; jfError = ''; jfPick = !jf.libs.length; await saveJf(); toast(T('Jellyfin verbunden.')); if (view === 'jellyfin') { document.activeElement?.blur(); renderJf(); scrollTo(0, 0); }
+    jfData = null; jfError = ''; jfPick = !jf.libs.length; await saveJf(); toast(T('Jellyfin verbunden.')); if (view === 'konten') { document.activeElement?.blur(); location.hash = 'jellyfin'; }
   },
-  async jfoff() { const gone = jf.token ? jfAsk('/Sessions/Logout', {}, {}).catch(() => {}) : null; jfRun++; jfBusy = jfError = ''; jfData = null; jf = {...JF0, url:jf.url, user:jf.user, device:jf.device, libs:jf.libs, ignore:jf.ignore, ids:jf.ids}; await saveJf(); renderJf(); scrollTo(0, 0); toast(T('Verbindung getrennt.')); await gone; },
-  async jflibs(b) { b.disabled = true; jfError = ''; try { await jfViews(); await saveJf(); } catch (e) { jfError = e.message; } jfPick = true; if (view === 'jellyfin') { renderJf(); scrollTo(0, 0); } },
+  async jfoff() { const gone = jf.token ? jfAsk('/Sessions/Logout', {}, {}).catch(() => {}) : null; jfRun++; jfBusy = jfError = ''; jfData = null; jf = {...JF0, url:jf.url, user:jf.user, device:jf.device, libs:jf.libs, ignore:jf.ignore, ids:jf.ids}; await saveJf(); if (view === 'konten') { const y = scrollY; renderMore(); scrollTo(0, y); } toast(T('Verbindung getrennt.')); await gone; },
+  async jflibs(b) { b.disabled = true; jfError = ''; try { await jfViews(); await saveJf(); } catch (e) { jfError = e.message; } jfPick = true; if (view === 'vergleich') { renderJf(); scrollTo(0, 0); } },
   jfgo() { jfPick = false; jfCompare(); }, jfstop() { jfRun++; jfBusy = ''; renderJf(); }, jfapply(b) { b.disabled = true; return jfApply(); },
   jfign(b) { return jfIgnore([b.dataset.v], true, b); }, jfback(b) { return jfIgnore([b.dataset.v], false, b); },
   jfignall(b) { return jfIgnore(jfGroups()[b.dataset.v].map(r => jfId(b.dataset.v, r)), true, b); }, jfbackall(b) { return jfIgnore(jf.ignore, false, b); },
